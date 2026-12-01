@@ -60,6 +60,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The one-way-door hook's event-system rule now matches only code files (`.ts`,
+  `.js`, `.py`, `.go`, `.rb`, `.java`) with `pubsub`, `queue`, `kafka` or `rabbit`
+  at a name boundary. Before, it refused any file whose name contained the word,
+  such as `handoff-mbp-njqueue.md`.
 - Replaced the superjawn homepage announcement with recent additions, led by
   `surface-completeness` and `goal-progress-bar`. Kept the Codex review field guide.
 - `goal-progress-bar` accepts Windows-written UTF-8 BOM files and prevents

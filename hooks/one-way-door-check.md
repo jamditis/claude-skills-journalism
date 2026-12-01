@@ -38,10 +38,12 @@ Before any pattern check, the hook early-exits an explicit safelist of always-re
 | Infrastructure | `docker-compose*`, `Dockerfile`, `*.tf`, `terraform*`, `pulumi*`, `cdk*`, `cloudformation*`, `k8s*`, `helm*` |
 | Auth / security | `auth.{ts,js,py}`, `firestore.rules`, `storage.rules`, `*.rules`, `security.{ts,js,py,json,rules,yaml,yml}`, `rbac.{ts,js,py,json}`, `permissions.{ts,js,py,json}` |
 | API contracts | `openapi*`, `swagger*`, `*.proto`, `*.graphql`, `api-schema*`, `routes.ts`, `routes.py` |
-| Event systems | `events.ts`, `eventbus.py`, `eventemitter.ts`, `pubsub*`, `queue*`, `kafka*`, `rabbit*` |
+| Event systems | `events.ts`, `eventbus.py`, `eventemitter.ts`, and code files (`.ts`, `.js`, `.py`, `.go`, `.rb`, `.java`) whose name has `pubsub`, `queue`, `kafka` or `rabbit` at a name boundary, such as `queue.ts` or `job-queue.py` |
 | Dependencies | `package.json`, `Cargo.toml`, `go.mod`, `requirements.txt`, `pyproject.toml`, `Gemfile` |
 | Cloud configs | `firebase.json`, `.firebaserc`, `firestore.indexes*` |
 | CI/CD | Files in `.github/`, `.gitlab/`, `.circleci/`, `Jenkinsfile`, `.travis.yml`, `cloudbuild*` |
+
+Known false positive, fixed Dec. 1, 2026: the event-system pattern used to match any filename that contained `queue`, `pubsub`, `kafka` or `rabbit`, so it refused files such as `handoff-mbp-njqueue.md`. It now matches only code files with the word at a name boundary.
 
 ### Patterns that pass through (two-way doors)
 
@@ -181,7 +183,7 @@ if echo "$FILENAME_LOWER" | grep -qE "openapi|swagger|\.proto$|\.graphql$|api-sc
 fi
 
 # Event systems and message queues
-if echo "$FILENAME_LOWER" | grep -qE "event(s|bus|emitter|handler)\.(ts|js|py)$|pubsub|queue|kafka|rabbit"; then
+if echo "$FILENAME_LOWER" | grep -qE "event(s|bus|emitter|handler)\.(ts|js|py)$|(^|[-_.])(pubsub|queue|kafka|rabbit)[^/]*\.(ts|js|py|go|rb|java)$"; then
     ONE_WAY=1
     REASON="event system / message bus"
 fi

@@ -95,7 +95,7 @@ if ($FILENAME_LOWER -match 'openapi|swagger|\.proto$|\.graphql$|api-schema|route
 }
 
 # Event systems and message queues
-if ($FILENAME_LOWER -match 'event(s|bus|emitter|handler)\.(ts|js|py)$|pubsub|queue|kafka|rabbit') {
+if ($FILENAME_LOWER -match 'event(s|bus|emitter|handler)\.(ts|js|py)$|(^|[-_.])(pubsub|queue|kafka|rabbit)[^/]*\.(ts|js|py|go|rb|java)$') {
     $ONE_WAY = $true; $REASON = "event system / message bus"
 }
 
