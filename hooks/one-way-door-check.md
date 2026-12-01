@@ -43,7 +43,7 @@ Before any pattern check, the hook early-exits an explicit safelist of always-re
 | Cloud configs | `firebase.json`, `.firebaserc`, `firestore.indexes*` |
 | CI/CD | Files in `.github/`, `.gitlab/`, `.circleci/`, `Jenkinsfile`, `.travis.yml`, `cloudbuild*` |
 
-Known false positive, fixed Dec. 1, 2026: the event-system pattern used to match any filename that contained `queue`, `pubsub`, `kafka` or `rabbit`, so it refused files such as `handoff-mbp-njqueue.md`. It now matches only code files with the word at a name boundary.
+Known false positive, fixed Dec. 1, 2026: the event-system pattern used to match any non-Markdown filename that contained `queue`, `pubsub`, `kafka` or `rabbit`, so it refused files such as `queue-notes.txt` and `rabbitmq.yml`. It now matches only code files with the word at a name boundary.
 
 ### Patterns that pass through (two-way doors)
 
