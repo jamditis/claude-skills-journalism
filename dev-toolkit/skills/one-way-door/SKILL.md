@@ -61,7 +61,7 @@ Published APIs are promises to consumers. Breaking changes require versioning, d
 
 ### Event systems and message buses
 
-Files matching: `events.ts`, `eventbus.ts`, `eventemitter.py`, `eventhandler.py`, `pubsub*`, `queue*`, `kafka*`, `rabbit*`
+Files matching: `events.ts`, `eventbus.ts`, `eventemitter.py`, `eventhandler.py`, and code files (`.ts`, `.js`, `.py`, `.go`, `.rb`, `.java`) whose name has `pubsub`, `queue`, `kafka` or `rabbit` at a name boundary
 
 Event schemas are contracts between producers and consumers. Once multiple services subscribe to an event, changing its shape requires coordinated deploys. Event ordering assumptions become architectural constraints.
 
