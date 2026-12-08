@@ -297,50 +297,45 @@
   function inject() {
     var component = createComponent();
 
-    // Inject into the right side of the nav.
-    // On subpages with a GitHub link in a justify-between container, group
-    // the widget with the GitHub link so it stays on the right.
-    // On index pages, append to the last flex child (right-side links).
+    // Inject next to the nav's right-hand link: the GitHub link when there is
+    // one, otherwise the last link. Join that link's row instead of the <nav>
+    // itself, which on some pages is only an outer band around a container.
+    // Layout is read from computed style, not class names, because some pages
+    // carry their own CSS instead of Tailwind utilities.
     var nav = document.querySelector('nav[role="navigation"], nav#main-nav, header nav, nav');
     if (!nav) return;
 
-    var githubLink = nav.querySelector('a[href*="github.com"]');
-    if (githubLink && githubLink.parentElement) {
-      var parent = githubLink.parentElement;
-      var cls = typeof parent.className === 'string' ? parent.className : '';
-      if (cls.indexOf('flex') !== -1 && cls.indexOf('justify-between') !== -1) {
-        // Subpage: wrap GitHub link + Ask AI together on the right
+    var links = nav.querySelectorAll('a');
+    var anchor = nav.querySelector('a[href*="github.com"]') || links[links.length - 1];
+    if (!anchor || !anchor.parentElement) {
+      nav.appendChild(component);
+    } else {
+      var parent = anchor.parentElement;
+      if (window.getComputedStyle(parent).justifyContent === 'space-between') {
+        // A spread row would push a new item into the middle; keep the widget
+        // grouped with the link so both stay on the right.
         var group = document.createElement('span');
         group.style.cssText = 'display:inline-flex;align-items:center;gap:0.75rem;';
-        parent.replaceChild(group, githubLink);
-        group.appendChild(githubLink);
+        parent.replaceChild(group, anchor);
+        group.appendChild(anchor);
         group.appendChild(component);
       } else {
-        parent.insertBefore(component, githubLink.nextSibling);
-      }
-    } else {
-      var flexChildren = nav.querySelectorAll(':scope > [class*="flex"]');
-      if (flexChildren.length > 1) {
-        flexChildren[flexChildren.length - 1].appendChild(component);
-      } else if (flexChildren.length === 1) {
-        flexChildren[0].appendChild(component);
-      } else {
-        nav.appendChild(component);
+        parent.insertBefore(component, anchor.nextSibling);
       }
     }
 
-    // Derive trigger color from a sibling link in the same container
-    var container = component.parentElement;
-    if (container) {
-      var links = container.querySelectorAll('a');
-      for (var j = 0; j < links.length; j++) {
-        if (!links[j].closest('[data-ask-ai]')) {
-          var computed = window.getComputedStyle(links[j]);
-          var btn = component.querySelector('button');
-          if (btn) { btn.style.color = computed.color; COLORS.triggerColor = computed.color; }
-          break;
-        }
-      }
+    // Derive trigger color from a plain text link, nearest first. A link with
+    // its own background is a button, and its text color would vanish on the
+    // nav background.
+    var candidates = Array.prototype.slice.call(component.parentElement.querySelectorAll('a'))
+      .concat(Array.prototype.slice.call(links));
+    for (var j = 0; j < candidates.length; j++) {
+      if (candidates[j].closest('[data-ask-ai]')) continue;
+      var computed = window.getComputedStyle(candidates[j]);
+      if (computed.backgroundColor !== 'rgba(0, 0, 0, 0)' && computed.backgroundColor !== 'transparent') continue;
+      var btn = component.querySelector('button');
+      if (btn) { btn.style.color = computed.color; COLORS.triggerColor = computed.color; }
+      break;
     }
   }
 

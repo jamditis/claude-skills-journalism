@@ -43,6 +43,16 @@
     transform: rotate(-1.8deg);
 }
 
+/* Spacing lives here as well as in the stamper's Tailwind class (mt-4, mt-5),
+   so pages that carry their own CSS instead of Tailwind get the same gap. */
+.updated-tape-card {
+    margin-top: 1rem;
+}
+
+.updated-tape-hero {
+    margin-top: 1.25rem;
+}
+
 /* On a card the tape sits over paper, so it multiplies into the stock. */
 .updated-tape-card {
     mix-blend-mode: multiply;
