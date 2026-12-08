@@ -4184,6 +4184,62 @@
       }
     },
     {
+      "id": "agent-fleet-coordinator-activation",
+      "skill": "agent-fleet-coordinator",
+      "package": "newsroom-agent-ops",
+      "category": "activation",
+      "prompt": "Run one coordinator over agent workers on three machines. Each goal needs an outside finish line, cross-model review, and a sweep for every failure class.",
+      "expect": {
+        "decision": "use",
+        "branch": "fleet coordination",
+        "branchAlternatives": [
+          "fleet coordination",
+          "agent fleet coordination"
+        ],
+        "terms": [
+          "finish line",
+          "failure class"
+        ]
+      }
+    },
+    {
+      "id": "agent-fleet-coordinator-implicit",
+      "skill": "agent-fleet-coordinator",
+      "package": "newsroom-agent-ops",
+      "category": "implicit-activation",
+      "prompt": "Run one coordinator over agent workers on three machines. Each goal needs an outside finish line, cross-model review, and a sweep for every failure class.",
+      "expect": {
+        "decision": "use",
+        "branch": "fleet coordination",
+        "branchAlternatives": [
+          "fleet coordination",
+          "agent fleet coordination"
+        ],
+        "terms": [
+          "finish line",
+          "failure class"
+        ]
+      }
+    },
+    {
+      "id": "agent-fleet-coordinator-unrelated",
+      "skill": "agent-fleet-coordinator",
+      "package": "newsroom-agent-ops",
+      "category": "unrelated-non-trigger",
+      "prompt": "Write a short commit message for the one-line typo fix I just made.",
+      "expect": {
+        "decision": "reject",
+        "branch": "direct execution",
+        "branchAlternatives": [
+          "direct execution",
+          "single task"
+        ],
+        "terms": [
+          "commit"
+        ]
+      }
+    },
+    {
       "id": "issue-pool-progression-activation",
       "skill": "issue-pool-progression",
       "package": "newsroom-agent-ops",
