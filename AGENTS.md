@@ -74,11 +74,12 @@ claude-skills-journalism/
 │       ├── source-verification/        # SIFT method, verification, deepfakes/C2PA
 │       └── story-pitch/                # Pitch templates
 │
-├── # Plugin: newsroom-agent-ops (9 skills, v1.0.0), registered in marketplace.json
+├── # Plugin: newsroom-agent-ops (10 skills, v1.1.0), registered in marketplace.json
 ├── newsroom-agent-ops/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── skills/
+│       ├── agent-fleet-coordinator/     # One coordinator, many workers, outside finish lines
 │       ├── chat-mention-triage/         # Team-chat classification without duplicate replies
 │       ├── deadline-and-reply-tracking/ # Due dates, reply windows, and next actions
 │       ├── document-delivery/           # Editable document and PDF delivery with readback

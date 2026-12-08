@@ -18,6 +18,7 @@ const NETWORK_FACING_SKILLS = [
   'journalism-core/skills/meeting-transcript-actions/SKILL.md',
   'journalism-core/skills/social-media-intelligence/SKILL.md',
   'journalism-core/skills/source-verification/SKILL.md',
+  'newsroom-agent-ops/skills/agent-fleet-coordinator/SKILL.md',
   'newsroom-agent-ops/skills/chat-mention-triage/SKILL.md',
   'newsroom-agent-ops/skills/deadline-and-reply-tracking/SKILL.md',
   'newsroom-agent-ops/skills/email-request-intake/SKILL.md',

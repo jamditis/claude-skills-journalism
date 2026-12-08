@@ -63,7 +63,7 @@ Then restart Claude Code (close and reopen). See the [PDF Playground README](./p
 | [autocontext](./autocontext/) | Cross-session knowledge persistence with skill evolution. Lessons accumulate per-skill, and `/autocontext:evolve` folds them back into skill files | `/autocontext:setup`, `/autocontext:init`, `/autocontext:review`, `/autocontext:status`, `/autocontext:evolve` | Nov 4, 2026 |
 | [dev-toolkit](./dev-toolkit/) | Fifteen development-focused skills for journalists, researchers, and small newsroom dev teams: accessibility, context management, minimal-code implementation, UI completeness, directed multi-agent execution, Electron, mobile debugging, Python pipelines, ethical scraping, no-build frontends, web UI craft, TV device cleanup, and project instruction maintenance | `/dev-toolkit:director`; other skills model-selected | Dec 8, 2026 |
 | [journalism-core](./journalism-core/) | Sixteen core journalism skills, including AP-style writing, AI-slop detoxing, source verification (deepfakes/C2PA), FOIA + NJ OPRA requests, Brazilian LAI requests, fact-checking, interview prep, transcription + meeting actions, story pitches, editorial workflow, crisis communications, newsletter publishing with current Gmail / Yahoo / Outlook bulk-sender requirements, and embedded photo metadata for wire distribution | n/a, skills only | Nov 4, 2026 |
-| [newsroom-agent-ops](./newsroom-agent-ops/) | Nine skills for safe recurring newsroom work: unattended runs, briefings, intake, delivery, coordination, reconciliation, chat triage, deadline tracking, and issue progression | n/a, skills only | Nov 4, 2026 |
+| [newsroom-agent-ops](./newsroom-agent-ops/) | Ten skills for safe recurring newsroom work: unattended runs, briefings, intake, delivery, coordination, fleet coordination, reconciliation, chat triage, deadline tracking, and issue progression | n/a, skills only | Nov 4, 2026 |
 | [okf-wiki](./okf-wiki/) | Scaffold an Open Knowledge Format (OKF) knowledge base: one-concept-per-file markdown with YAML frontmatter, directory navigation, and a validator. Generates a starter wiki that passes its own conformance and secret-leak checks, ships session-start hooks that orient Claude on the knowledge base before it works, and includes an optional GitHub-wiki bootstrap. For newsroom institutional memory, research atlases, decision logs, and infrastructure maps | n/a, skill only | Nov 4, 2026 |
 | [pdf-design](./pdf-design/) | PDF report and proposal design system with brand variables, budget tables, and reusable content blocks (stats strips, three-column, four-tile pillars, partner grids) | n/a, skill-only | Nov 4, 2026 |
 | [pdf-playground](./pdf-playground/) | Create branded proposals, reports, one-pagers, newsletters, slides, and event materials with an interactive control panel for live design editing (colors, fonts, spacing, sections) and a guided wizard for proposals | `/pdf-playground:proposal`, `/pdf-playground:report`, `/pdf-playground:onepager`, `/pdf-playground:newsletter`, `/pdf-playground:slides`, `/pdf-playground:event`, `/pdf-playground:preview` | Nov 4, 2026 |
@@ -193,7 +193,7 @@ These sixteen skills ship together as the [journalism-core](./journalism-core/) 
 
 ### Newsroom agent operations skills
 
-These nine skills ship together as the [newsroom-agent-ops](./newsroom-agent-ops/) plugin.
+These ten skills ship together as the [newsroom-agent-ops](./newsroom-agent-ops/) plugin.
 
 | Skill | Description | Updated |
 |-------|-------------|---------|
@@ -205,6 +205,7 @@ These nine skills ship together as the [newsroom-agent-ops](./newsroom-agent-ops
 | [chat-mention-triage](./newsroom-agent-ops/skills/chat-mention-triage/) | Classify team-chat mentions without duplicating the designated live responder | Oct 23, 2026 |
 | [record-reconciliation](./newsroom-agent-ops/skills/record-reconciliation/) | Reconcile task, contact, and interaction records with privacy controls and readback | Oct 23, 2026 |
 | [multi-agent-coordinator](./newsroom-agent-ops/skills/multi-agent-coordinator/) | Coordinate workers with durable prompts, event-driven watches, review gates, and cleanup | Oct 23, 2026 |
+| [agent-fleet-coordinator](./newsroom-agent-ops/skills/agent-fleet-coordinator/) | Run one coordinator over many agent workers with outside finish lines, cross-model review, and failure classes | |
 | [issue-pool-progression](./newsroom-agent-ops/skills/issue-pool-progression/) | Advance claimed issues through review, release, deployment, and live verification | Oct 23, 2026 |
 
 ### Research and academic skills (in `research-toolkit` plugin)

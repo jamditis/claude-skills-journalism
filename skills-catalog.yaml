@@ -127,6 +127,9 @@ skills:
   - name: story-pitch
     package: journalism-core
     path: journalism-core/skills/story-pitch
+  - name: agent-fleet-coordinator
+    package: newsroom-agent-ops
+    path: newsroom-agent-ops/skills/agent-fleet-coordinator
   - name: chat-mention-triage
     package: newsroom-agent-ops
     path: newsroom-agent-ops/skills/chat-mention-triage

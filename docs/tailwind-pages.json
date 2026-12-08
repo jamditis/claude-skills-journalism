@@ -1583,6 +1583,31 @@
       }
     }
   },
+  "agent-fleet-coordinator/index.html": {
+    "theme": {
+      "extend": {
+        "fontFamily": {
+          "display": [
+            "Fraunces",
+            "serif"
+          ],
+          "body": [
+            "Plus Jakarta Sans",
+            "sans-serif"
+          ]
+        },
+        "colors": {
+          "canvas": "#f3efe3",
+          "ink": "#17231f",
+          "clay": "#3b4a43",
+          "mist": "#66756e",
+          "panel": "#fffaf0",
+          "accent": "#c67b3c",
+          "accentDark": "#74431b"
+        }
+      }
+    }
+  },
   "issue-pool-progression/index.html": {
     "theme": {
       "extend": {

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Agent fleet coordinator"
+  short_description: "Run many agent workers with outside finish lines and review."

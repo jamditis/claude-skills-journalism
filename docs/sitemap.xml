@@ -382,6 +382,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://skills.amditis.tech/agent-fleet-coordinator/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://skills.amditis.tech/issue-pool-progression/</loc>
     <lastmod>2026-10-23</lastmod>
     <changefreq>monthly</changefreq>

@@ -1,6 +1,6 @@
 # skills
 
-Every skill the marketplace ships, one concept per file, grouped by [plugin](../plugins/index.md). 76 skills across 13 plugins.
+Every skill the marketplace ships, one concept per file, grouped by [plugin](../plugins/index.md). 77 skills across 13 plugins.
 
 ## [journalism-core](../plugins/journalism-core.md)
 - [ai-writing-detox](ai-writing-detox.md)
@@ -21,6 +21,7 @@ Every skill the marketplace ships, one concept per file, grouped by [plugin](../
 - [story-pitch](story-pitch.md)
 
 ## [newsroom-agent-ops](../plugins/newsroom-agent-ops.md)
+- [agent-fleet-coordinator](agent-fleet-coordinator.md)
 - [chat-mention-triage](chat-mention-triage.md)
 - [deadline-and-reply-tracking](deadline-and-reply-tracking.md)
 - [document-delivery](document-delivery.md)
