@@ -560,6 +560,17 @@ passed (October 2026)". Pages for skills with a miss keep their earlier label.
 | `web-design-picker` | 1.0.1; one root skill; 16 Python scripts; optional browser and media runtimes | Not assessed for Codex | Include no Codex runtime claim. Repository structure, plugin metadata, deterministic scaffold, build, validation, and packaging are locally checked; Codex activation and runtime behavior remain untested. | [Wdp-structure-1](#wdp-structure-1-web-design-picker-repository-preflight) | Run paired activation, non-activation, installed-resource, disposable-project, and no-Claude-environment fixtures before making a Codex support claim. |
 | `visual-explainer` | 0.7.5; one root skill; eight source commands | Runtime pilot passed on the Codex project-standards path; command surfaces unclaimed | Include the root skill and its relative resources only through `.agents/skills`. The legacy route omits root-skill registration. Its three client-generated command wrappers and all eight source commands remain outside this claim. | [V-ex-release-1](#v-ex-release-1-visual-explainer-root-skill-runtime-pilot), [V-phase-1](#v-phase-1-repaired-standards-baseline), and [Cv-base-1](#cv-base-1-codex-creator-helper-comparison) | Add a no-Claude-environment gate and scheduled runtime regression before a broader package claim; test command wrappers only in a separately scoped issue. |
 
+### Standalone goal-progress-bar verification
+
+Codex CLI 0.174.0 on Linux discovered `goal-progress-bar` in
+`~/.agents/skills` after a clean user-level copy with skills CLI 1.10.1.
+The skills list included the `SKILL.md` description and the
+`agents/openai.yaml` display name and short description.
+Two `codex exec` runs resolved `scripts/progress.py` from the installed skill
+and produced the exact plain and `--chat` output for the
+[four-row example](https://skills.amditis.tech/goal-progress-bar/).
+See the [Codex install locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+
 ## Pilot fixtures
 
 These fixtures define the minimum behavior to test. Store raw outputs or CI

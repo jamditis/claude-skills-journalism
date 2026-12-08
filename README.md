@@ -138,6 +138,14 @@ npx skills@latest add jamditis/claude-skills-journalism \
   --skill fact-check-workflow --agent codex --copy -g -y
 ```
 
+Use this command to install [goal-progress-bar](https://skills.amditis.tech/goal-progress-bar/). Its renderer requires Python 3.
+
+```text
+npx skills@latest add jamditis/claude-skills-journalism --skill goal-progress-bar --agent codex --copy -g -y
+```
+
+Start Codex in the folder that holds your tracker and ask it to use `$goal-progress-bar`. Codex CLI 0.174.0 on Linux discovered the standalone skill and ran its bundled renderer in both plain and chat modes. See the [Codex skill discovery guide](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+
 Codex desktop can [import skills from another agent](https://learn.chatgpt.com/docs/import.md). Import leaves the source installation in place. Until duplicate-identity and uninstall behavior has been tested for this repository, do not import a skill and also install the same skill through `npx skills` or the package route.
 
 Codex's bundled skill installer writes to a different Codex-specific directory and is not a tested installation path for this repository. Codex does not deduplicate same-name skills across install roots, so don't combine it with the `.agents/skills` route above.

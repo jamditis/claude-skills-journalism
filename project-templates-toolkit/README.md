@@ -16,14 +16,22 @@ Four skills for setting up, tracking, and closing out journalism projects, the i
 All four skills use client-neutral instructions. `project-memory` resolves
 the canonical project instruction file and keeps paired merge, nested-scope,
 trigger, and non-trigger fixtures for Claude Code and Codex. Runtime evidence is
-still required before the package classification can change.
+still required before the package classification can change. The standalone
+`goal-progress-bar` skill passed a clean install and both rendering modes in
+Codex CLI 0.174.0 on Linux.
 
 ## Installation
+
+### Claude Code
 
 ```
 /plugin marketplace add jamditis/claude-skills-journalism
 /plugin install project-templates-toolkit@claude-skills-journalism
 ```
+
+### Codex
+
+Follow the [standalone goal-progress-bar install and usage guide](https://skills.amditis.tech/goal-progress-bar/#install).
 
 ## See also
 

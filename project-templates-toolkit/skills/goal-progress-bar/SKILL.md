@@ -1,6 +1,6 @@
 ---
 name: goal-progress-bar
-description: Use to show weighted progress for a multi-step task and update it from recorded evidence.
+description: Render a weighted progress bar and status rows from a JSON tracker. Use for multi-step goals with progress checkpoints or updates based on recorded evidence.
 ---
 
 # Goal progress bar
@@ -39,22 +39,25 @@ beside the tracker without adding fields to its row format.
 
 ## Render the tracker
 
-Run the script from the task folder. Replace `<skill-root>` with the folder
-that contains this `SKILL.md`:
+Resolve `scripts/progress.py` relative to this installed `SKILL.md`. In Codex,
+use the `SKILL.md` path in the skills list. Pass the resolved script path and
+keep the task folder as the working directory so relative tracker paths work.
+For example, with `skill_root` set to the folder containing this file:
 
 ```bash
-python3 <skill-root>/scripts/progress.py <goal>-progress.json "<Goal name>"
+python3 "$skill_root/scripts/progress.py" "my-goal-progress.json" "Goal name"
 ```
 
-On Windows, use `py -3` or your installed Python 3 command instead of `python3`.
-Quote paths containing spaces. The same script accepts UTF-8 trackers with or
-without a byte-order mark, including files written by Windows PowerShell.
+The script requires Python 3 and uses only the standard library. In Windows
+PowerShell, use `py -3 -X utf8` with the quoted script path, or
+`python -X utf8` if `python --version` reports Python 3. The script accepts
+UTF-8 trackers with or without a byte-order mark.
 
 Add `--chat` for emoji codes suited to chat systems that render common emoji
 shortcodes:
 
 ```bash
-python3 <skill-root>/scripts/progress.py <goal>-progress.json "<Goal name>" --chat
+python3 "$skill_root/scripts/progress.py" "my-goal-progress.json" "Goal name" --chat
 ```
 
 The chat bar uses green squares for complete work, one yellow square for
