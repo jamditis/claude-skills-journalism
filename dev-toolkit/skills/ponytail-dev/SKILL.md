@@ -22,7 +22,7 @@ points.
 For a bug, find the root cause and inspect relevant callers. Fix a shared cause
 when the evidence supports that scope.
 
-### Fix the class of failure
+## Fix the class of failure
 
 Name the class of failure and check where else it can occur. Fix it at the
 shared point and choose a default that handles unseen cases. Base the shared
