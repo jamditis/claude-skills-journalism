@@ -106,22 +106,33 @@
 
         <section class="mb-12 bg-white/60 border border-mist/40 rounded-xl p-6">
             <h2 class="text-2xl font-semibold mb-3">Run the script</h2>
-            <pre tabindex="0" aria-label="Progress commands" class="bg-ink text-white rounded-xl p-4 overflow-x-auto"><code>python3 &lt;skill-root&gt;/scripts/progress.py my-goal-progress.json "Goal name"
-python3 &lt;skill-root&gt;/scripts/progress.py my-goal-progress.json "Goal name" --chat
+            <p class="text-clay mb-4">In your task folder, save the tracker as <code>my-goal-progress.json</code>. Use <code>[name, weight, fraction]</code> for each row. Add <code>"blocked"</code> as the fourth field on any unfinished row that cannot move.</p>
+            <pre tabindex="0" aria-label="Example JSON tracker" class="bg-ink text-white rounded-xl p-4 overflow-x-auto"><code>[
+  ["Research", 1, 1],
+  ["Build", 1, 0.5],
+  ["Review", 1, 0.25, "blocked"],
+  ["Publish", 1, 0]
+]</code></pre>
+            <p class="text-clay mt-4 mb-4">Start Codex in the task folder and ask it to use <code>$goal-progress-bar</code> to render <code>my-goal-progress.json</code>. Ask for chat mode to get emoji shortcodes. To run the script directly, use the command for your shell from that folder.</p>
+            <pre tabindex="0" aria-label="Progress commands" class="bg-ink text-white rounded-xl p-4 overflow-x-auto"><code># macOS and Linux after the Codex install below
+python3 "$HOME/.agents/skills/goal-progress-bar/scripts/progress.py" "my-goal-progress.json" "Site release"
 
 # Windows PowerShell
-py -3 "&lt;skill-root&gt;/scripts/progress.py" my-goal-progress.json "Goal name"</code></pre>
-            <p class="text-clay mt-4">Run it from the task folder that holds the tracker. <code>&lt;skill-root&gt;</code> is the installed skill folder. The plain mode uses an ASCII bar. The optional chat mode uses common emoji shortcodes. An empty tracker reports 0% without an error.</p>
+$script = Join-Path $HOME '.agents/skills/goal-progress-bar/scripts/progress.py'
+py -3 -X utf8 "$script" "my-goal-progress.json" "Site release"</code></pre>
+            <p class="text-clay mt-4">Append <code>--chat</code> to either command for emoji shortcodes. If PowerShell has <code>python</code> instead of <code>py</code>, check that <code>python --version</code> reports Python 3 and use <code>python -X utf8</code>. For another install location, use <code>scripts/progress.py</code> from the folder containing the installed <code>SKILL.md</code>.</p>
         </section>
 
         <section class="mb-12 bg-white/60 border border-mist/40 rounded-xl p-6">
             <h2 class="text-2xl font-semibold mb-3">Works in</h2>
-            <p class="text-clay"><strong>Claude Code:</strong> Marketplace skill. <a class="text-accentDark underline" href="https://github.com/jamditis/claude-skills-journalism/blob/master/plans/codex-compatibility-matrix.md">Codex: adapter required; runtime fixtures pending</a>.</p>
+            <p class="text-clay"><strong>Claude Code</strong> offers this skill through the Marketplace. <strong>Codex CLI 0.174.0 on Linux</strong> discovered a clean standalone install and ran the bundled script through <code>codex exec</code> in both plain and <code>--chat</code> modes.</p>
         </section>
 
-        <section class="border-t border-mist/40 pt-8">
+        <section id="install" class="border-t border-mist/40 pt-8">
             <h2 class="text-2xl font-semibold mb-4">Install</h2>
-            <pre tabindex="0" aria-label="Install command" class="bg-ink text-white rounded-xl p-4 overflow-x-auto"><code>npx skills add jamditis/claude-skills-journalism --skill goal-progress-bar</code></pre>
+            <p class="text-clay mb-4">The renderer requires Python 3 and uses only the standard library. Install the standalone Codex skill with <code>npx</code> from Node.js.</p>
+            <pre tabindex="0" aria-label="Codex install command" class="bg-ink text-white rounded-xl p-4 overflow-x-auto"><code>npx skills@latest add jamditis/claude-skills-journalism --skill goal-progress-bar --agent codex --copy -g -y</code></pre>
+            <p class="text-clay mt-4">Codex discovers user skills in <code>~/.agents/skills</code>. See the <a class="text-accentDark underline" href="https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills">Codex skill discovery guide</a>. For Claude Code, <a class="text-accentDark underline" href="https://github.com/jamditis/claude-skills-journalism/tree/master/project-templates-toolkit#claude-code">install the project-templates-toolkit plugin</a>.</p>
         </section>
     </main>
 
