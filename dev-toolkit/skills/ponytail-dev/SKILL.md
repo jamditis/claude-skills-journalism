@@ -22,6 +22,17 @@ points.
 For a bug, find the root cause and inspect relevant callers. Fix a shared cause
 when the evidence supports that scope.
 
+## Fix the class of failure
+
+Name the class of failure and check where else it can occur. Fix it at the
+shared point and choose a default that handles unseen cases. Base the shared
+fix on a demonstrated failure and remove the per-case logic it replaces.
+
+For example, if an idempotent deployment step misses a transient service
+failure because it enumerates retryable responses, check other calls that use
+the same rule. Use the service's failure semantics to make a shared retry
+decision across transient failures and stop on known permanent errors.
+
 ## Verification
 
 Use the smallest evidence that proves the result. Prefer an existing relevant
