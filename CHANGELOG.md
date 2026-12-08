@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added `agent-fleet-coordinator` to newsroom-agent-ops 1.1.0. It describes one coordinator over many agent workers on several machines: outside finish lines, written task files, review by a different model family, event-driven waits, failure classes, and drag fixes. Includes an adapt-it section with placeholders and a public docs page.
 - Added `tv-debloat` to dev-toolkit 2.2.0 for reversible Google TV and Android TV cleanup, launcher setup, reduced motion, restart recovery, and saved rollback. Includes a device reference, public docs page, and social graphic.
 
 - Added a 1024 px listing icon to all 14 plugins for the Claude plugin

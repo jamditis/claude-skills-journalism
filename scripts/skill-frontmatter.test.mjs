@@ -128,7 +128,7 @@ test('published package versions stay aligned with the marketplace', () => {
     ['autocontext', '1.1.2'],
     ['dev-toolkit', '2.2.0'],
     ['journalism-core', '1.7.0'],
-    ['newsroom-agent-ops', '1.0.0'],
+    ['newsroom-agent-ops', '1.1.0'],
     ['okf-wiki', '0.8.4'],
     ['pdf-design', '1.1.4'],
     ['pdf-playground', '1.3.8'],

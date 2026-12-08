@@ -1,6 +1,6 @@
 # Newsroom agent ops
 
-Nine skills for recurring newsroom operations work that an agent performs with
+Ten skills for recurring newsroom operations work that an agent performs with
 bounded authority, durable state, and verified external actions.
 
 ## Skills in this plugin
@@ -15,6 +15,7 @@ bounded authority, durable state, and verified external actions.
 | chat-mention-triage | Team-chat classification without duplicate replies |
 | record-reconciliation | Canonical task, contact, and interaction records with privacy controls |
 | multi-agent-coordinator | Durable coordination, watches, review gates, handoffs, and cleanup |
+| agent-fleet-coordinator | One coordinator over many workers and machines: outside finish lines, cross-model review, failure classes, and drag fixes |
 | issue-pool-progression | Safe progression of claimed issues through merge, deployment, and live verification |
 
 ## Shared requirements
