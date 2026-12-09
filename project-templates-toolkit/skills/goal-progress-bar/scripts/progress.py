@@ -2,7 +2,7 @@
 """Render a weighted goal tracker.
 
 Usage:
-    python3 scripts/progress.py <tracker.json> ["<title>"] [--chat]
+    python3 scripts/progress.py <tracker.json> ["<title>"] [--chat | --telegram]
 
 The tracker is a JSON list of [name, weight, fraction] rows. Fractions range
 from 0.0 to 1.0. An optional fourth field, "blocked", marks a row that cannot
@@ -14,7 +14,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-USAGE = 'usage: progress.py <tracker.json> ["<title>"] [--chat]'
+USAGE = 'usage: progress.py <tracker.json> ["<title>"] [--chat | --telegram]'
 
 
 def row_percent(fraction):
@@ -37,9 +37,12 @@ def status(row):
 
 def main(argv):
     """Validate arguments and print the current tracker."""
-    chat = "--chat" in argv
-    args = [arg for arg in argv if arg != "--chat"]
-    if len(args) not in (1, 2) or argv.count("--chat") > 1:
+    flags = [arg for arg in argv if arg in ("--chat", "--telegram")]
+    chat = bool(flags)
+    # Telegram shows ":emoji_code:" and "*bold*" as literal text, so it gets real characters.
+    telegram = "--telegram" in flags
+    args = [arg for arg in argv if arg not in flags]
+    if len(args) not in (1, 2) or len(flags) > 1:
         print(USAGE, file=sys.stderr)
         return 2
 
@@ -103,10 +106,15 @@ def main(argv):
 
     if chat:
         partial = 0 if total == 0 else int(fill < width and done * width > fill * total)
-        bar = ":large_green_square:" * fill + ":large_yellow_square:" * partial
-        bar += ":white_large_square:" * (width - fill - partial)
-        print(f"*{title}*: {bar} {pct}%\n")
+        g, y, w = ("\U0001F7E9", "\U0001F7E8", "\u2B1C") if telegram else (
+            ":large_green_square:", ":large_yellow_square:", ":white_large_square:")
+        bar = g * fill + y * partial + w * (width - fill - partial)
+        heading = title if telegram else f"*{title}*"
+        print(f"{heading}: {bar} {pct}%\n")
         circle = {
+            "done": "\U0001F7E2", "in progress": "\U0001F7E1",
+            "not started": "\u26AA", "blocked": "\U0001F534",
+        } if telegram else {
             "done": ":large_green_circle:",
             "in progress": ":large_yellow_circle:",
             "not started": ":white_circle:",
