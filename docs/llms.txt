@@ -12,7 +12,7 @@ Source: https://github.com/jamditis/claude-skills-journalism
 Joe Amditis, associate director of operations, Center for Cooperative Media, Montclair State University.
 Personal site: https://jamditis.com
 
-## Skills (78 total)
+## Skills (79 total)
 
 ### Journalism and verification
 - source-verification, SIFT method, verification trails, source credibility, deepfakes/C2PA
@@ -98,6 +98,7 @@ Personal site: https://jamditis.com
 - video-transcribe, transcribe audio and video with local Whisper workflows
 - video-frames, extract and inspect representative video frames
 - video-dashboard, build a local dashboard from transcript and frame analysis
+- create-capture-tutorial, record, edit, and review a silent screen-recorded software tutorial
 
 ### Workflow patterns (superjawn)
 - using-superjawn, establishes how to find and use skills
@@ -169,7 +170,7 @@ codex plugin add journalism-core@claude-skills-journalism
 
 This repository does not ship native Codex manifests. The route does not convert Claude-specific commands, agents, hooks, or root-level skills into Codex components.
 
-Plugins (14): `journalism-core` (16 skills), `newsroom-agent-ops` (10), `research-toolkit` (6), `dev-toolkit` (15), `security-toolkit` (5 skills + /hotpatch command), `project-templates-toolkit` (4), `pdf-design` (1), `pdf-playground` (1), `web-design-picker` (1), `visual-explainer` (1), `video-toolkit` (4), `okf-wiki` (1), `superjawn` (13), `autocontext` (cross-session knowledge persistence, hooks, commands, and agents rather than skills).
+Plugins (14): `journalism-core` (16 skills), `newsroom-agent-ops` (10), `research-toolkit` (6), `dev-toolkit` (15), `security-toolkit` (5 skills + /hotpatch command), `project-templates-toolkit` (4), `pdf-design` (1), `pdf-playground` (1), `web-design-picker` (1), `visual-explainer` (1), `video-toolkit` (5), `okf-wiki` (1), `superjawn` (13), `autocontext` (cross-session knowledge persistence, hooks, commands, and agents rather than skills).
 
 ## Alternate installation
 

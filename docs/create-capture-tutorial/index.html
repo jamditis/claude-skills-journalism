@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create capture tutorial | Video toolkit</title>
+    <meta name="description" content="Record a real software workflow, edit it into a silent walkthrough with lower-third cues, and review the final export before staff see it.">
+    <link rel="canonical" href="https://skills.amditis.tech/create-capture-tutorial/">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../assets/tailwind/create-capture-tutorial.css" data-tailwind-build="3.4.19">
+    <link rel="stylesheet" href="../updated.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta property="og:title" content="Create capture tutorial">
+    <meta property="og:description" content="Silent, screen-recorded software tutorials from real footage, reviewed before delivery.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://skills.amditis.tech/create-capture-tutorial/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Create capture tutorial">
+    <meta name="twitter:description" content="Silent, screen-recorded software tutorials from real footage, reviewed before delivery.">
+    <script src="../ask-ai.js" defer></script>
+    <style>body{font-family:"Plus Jakarta Sans",sans-serif}h1,h2,h3{font-family:"Fraunces",serif}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:1rem;top:1rem;padding:.75rem;background:#17231f;color:#fff}:focus-visible{outline:3px solid #3730a3;outline-offset:3px}</style>
+</head>
+<body class="bg-canvas text-ink">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <nav class="border-b border-ink/10 bg-panel" aria-label="Primary"><div class="max-w-4xl mx-auto px-6 py-4 flex justify-between"><a class="font-semibold text-accentDark hover:underline" href="../video-toolkit/">Video toolkit</a><a class="font-semibold text-accentDark hover:underline" href="https://github.com/jamditis/claude-skills-journalism/tree/master/video-toolkit/skills/create-capture-tutorial">Source</a></div></nav>
+    <header class="bg-gradient-to-br from-accentDark to-ink text-white"><div class="max-w-4xl mx-auto px-6 py-16"><p class="text-sm font-semibold text-white/80">Video skill</p><h1 class="break-words text-4xl sm:text-5xl font-bold mt-4">Create capture tutorial</h1>
+    <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-09T11:00:21-05:00" data-updated-slug="create-capture-tutorial">Updated <time datetime="2026-12-09T11:00:21-05:00">Dec 9, 2026</time></p>
+<p class="text-xl text-white/85 mt-6">Make a training video that feels like watching a colleague use the computer. Record the real workflow, cut it into a silent walkthrough, and watch the final file before anyone else does.</p><p class="mt-5 text-sm text-white/80"><strong>Works in:</strong> Claude Code and Codex. Codex with the Capture plugin uses Capture's own recorder and editor.</p></div></header>
+    <main id="main" class="max-w-4xl mx-auto px-6 py-12">
+        <section class="mb-12" aria-labelledby="real-heading"><h2 id="real-heading" class="text-3xl font-bold">Real footage only</h2><p class="text-clay mt-4">A slideshow, a montage of screenshots, or small video windows on static slides does not teach a workflow. The skill records the live interface: real clicks, paced typing, real scrolling and the confirmation that proves the step worked. When a path fails, the video says so and teaches a verified alternative.</p></section>
+
+        <section class="mb-12" aria-labelledby="steps-heading"><h2 id="steps-heading" class="text-3xl font-bold">Four steps</h2>
+            <ol class="grid md:grid-cols-2 gap-5 mt-5">
+                <li class="rounded-xl bg-panel border border-ink/10 p-6"><h3 class="text-xl font-bold">1. Confirm the workflow</h3><p class="text-clay mt-2">Name the audience, the task, the entry paths and the expected result. Fill in a scene sheet with the start, action, visible response and result for each branch.</p></li>
+                <li class="rounded-xl bg-panel border border-ink/10 p-6"><h3 class="text-xl font-bold">2. Record live interaction</h3><p class="text-clay mt-2">Test the recorder with a short clip first. Then record at a stable scale, with the pointer moving straight to each target and a pause before every click.</p></li>
+                <li class="rounded-xl bg-panel border border-ink/10 p-6"><h3 class="text-xl font-bold">3. Edit for a first-time viewer</h3><p class="text-clay mt-2">Cut idle time, add quick eased zooms, and put short instructions in lower thirds. No narration. One cursor, and no fake clicks or success states.</p></li>
+                <li class="rounded-xl bg-panel border border-ink/10 p-6"><h3 class="text-xl font-bold">4. Watch the final export</h3><p class="text-clay mt-2">Watch the whole file at normal speed and at the size viewers will use. A decode check or contact sheet cannot prove that the video teaches.</p></li>
+            </ol>
+        </section>
+
+        <section class="mb-12" aria-labelledby="routes-heading"><h2 id="routes-heading" class="text-3xl font-bold">Pick a recorder that works here</h2><p class="text-clay mt-4">The skill chooses the recorder from what the agent and the machine can do.</p>
+            <div class="mt-5 overflow-x-auto rounded-xl border border-ink/10 bg-panel" tabindex="0" role="region" aria-labelledby="routes-heading">
+                <table class="w-full text-left text-sm">
+                    <caption class="sr-only">Recorder for each runtime or machine</caption>
+                    <thead class="bg-accentLight text-ink"><tr><th scope="col" class="p-4 font-semibold">Runtime or machine</th><th scope="col" class="p-4 font-semibold">Recorder</th></tr></thead>
+                    <tbody class="text-clay">
+                        <tr class="border-t border-ink/10"><th scope="row" class="p-4 font-semibold text-ink">Codex with the Capture plugin</th><td class="p-4">Capture's demo video skills and its bundled recorder. The preferred route where it exists.</td></tr>
+                        <tr class="border-t border-ink/10"><th scope="row" class="p-4 font-semibold text-ink">macOS</th><td class="p-4"><code>screencapture -v</code>, the same system recorder as QuickTime. Needs Screen &amp; System Audio Recording permission.</td></tr>
+                        <tr class="border-t border-ink/10"><th scope="row" class="p-4 font-semibold text-ink">Windows</th><td class="p-4">FFmpeg <code>gdigrab</code> or Snipping Tool, run inside the signed-in desktop session.</td></tr>
+                        <tr class="border-t border-ink/10"><th scope="row" class="p-4 font-semibold text-ink">Browser-only workflow</th><td class="p-4">Browser automation with video recording, driven by element references. A cursor is added only from real pointer events.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-12" aria-labelledby="review-heading"><h2 id="review-heading" class="text-3xl font-bold">Two questions before delivery</h2>
+            <div class="grid md:grid-cols-2 gap-5 mt-5">
+                <article class="rounded-xl bg-panel border border-ink/10 p-6"><h3 class="text-xl font-bold">Would a professional video editor approve it?</h3><p class="text-clay mt-2">Natural movement, clean zooms, smooth cuts, readable type, consistent framing, and no frozen filler or duplicate pointers.</p></article>
+                <article class="rounded-xl bg-panel border border-ink/10 p-6"><h3 class="text-xl font-bold">Could someone who rarely uses these tools follow it?</h3><p class="text-clay mt-2">Without the brief, a viewer knows which app is on screen, where to click or type, what success looks like and which path applies to them.</p></article>
+            </div>
+            <p class="text-clay mt-5">If either answer is no, the skill fixes the scene and rewatches it in the final export.</p>
+        </section>
+
+        <section class="rounded-xl bg-ink text-white p-6" aria-labelledby="boundary-heading"><h2 id="boundary-heading" class="text-2xl font-bold">Privacy and authorization</h2><p class="text-white/80 mt-3">Record in a clean demo workspace or with labeled test records. Credentials, unrelated records and notifications stay off camera, and password entry is never recorded. A request to record does not grant permission to write data, send messages or trigger notifications. Chat apps keep their full workspace framing only when that view is safe for the audience. Nothing goes to staff or the public without the needed approval.</p></section>
+
+        <section class="mt-12" aria-labelledby="install-heading"><h2 id="install-heading" class="text-3xl font-bold">Install</h2>
+            <p class="text-clay mt-4">Claude Code, as part of the <code>video-toolkit</code> plugin:</p>
+            <pre class="mt-3 rounded-xl bg-ink text-white p-5 overflow-x-auto text-sm" tabindex="0"><code>/plugin marketplace add jamditis/claude-skills-journalism
+/plugin install video-toolkit@claude-skills-journalism</code></pre>
+            <p class="text-clay mt-4">Codex, or any agent that reads Agent Skills from <code>.agents/skills</code>:</p>
+            <pre class="mt-3 rounded-xl bg-ink text-white p-5 overflow-x-auto text-sm" tabindex="0"><code>npx skills@latest add jamditis/claude-skills-journalism \
+  --skill create-capture-tutorial --agent codex --copy -g -y</code></pre>
+            <p class="text-clay mt-4">The skill includes a scene and review sheet for planning each scene and checking playback.</p>
+        </section>
+    </main>
+    <footer class="border-t border-ink/10"><div class="max-w-4xl mx-auto px-6 py-8 text-sm text-clay flex flex-wrap gap-4 justify-between"><span>Joe Amditis</span><span class="flex gap-6"><a class="hover:underline" href="../">All skills</a><a class="hover:underline" href="https://github.com/jamditis/claude-skills-journalism">GitHub repository</a></span></div></footer>
+    <script defer src="../updated.js"></script>
+</body>
+</html>

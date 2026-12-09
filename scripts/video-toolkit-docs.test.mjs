@@ -20,11 +20,11 @@ test('video toolkit docs explain the four-stage reporting pipeline and its bound
     /<link rel="stylesheet" href="\.\.\/assets\/tailwind\/video-toolkit\.css" data-tailwind-build="3\.4\.19">/u,
   );
   assert.doesNotMatch(page, /cdn\.tailwindcss\.com|\btailwind\.config\s*=/u);
-  assert.match(page, /Plugin · v1\.0\.6/u);
+  assert.match(page, /Plugin · v1\.1\.0/u);
   assert.match(page, /\/plugin install video-toolkit@claude-skills-journalism/u);
   assert.match(page, /data-updated-slug="video-toolkit"/u);
 
-  for (const skill of ['video-download', 'video-transcribe', 'video-frames', 'video-dashboard']) {
+  for (const skill of ['video-download', 'video-transcribe', 'video-frames', 'video-dashboard', 'create-capture-tutorial']) {
     assert.match(page, new RegExp(`\\b${skill}\\b`, 'u'));
   }
 

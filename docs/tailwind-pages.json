@@ -1682,5 +1682,31 @@
         }
       }
     }
+  },
+  "create-capture-tutorial/index.html": {
+    "theme": {
+      "extend": {
+        "fontFamily": {
+          "display": [
+            "Fraunces",
+            "serif"
+          ],
+          "body": [
+            "Plus Jakarta Sans",
+            "sans-serif"
+          ]
+        },
+        "colors": {
+          "canvas": "#f6f5fb",
+          "ink": "#17231f",
+          "clay": "#3b4a43",
+          "mist": "#66756e",
+          "panel": "#ffffff",
+          "accent": "#4f46e5",
+          "accentDark": "#3730a3",
+          "accentLight": "#e0e7ff"
+        }
+      }
+    }
   }
 }

@@ -136,7 +136,7 @@ test('published package versions stay aligned with the marketplace', () => {
     ['research-toolkit', '1.1.4'],
     ['security-toolkit', '1.3.0'],
     ['superjawn', '2.1.0'],
-    ['video-toolkit', '1.0.6'],
+    ['video-toolkit', '1.1.0'],
     ['web-design-picker', '1.0.1'],
     ['visual-explainer', '0.7.5'],
   ]);

@@ -250,6 +250,9 @@ skills:
   - name: writing-skills
     package: superjawn
     path: superjawn/skills/writing-skills
+  - name: create-capture-tutorial
+    package: video-toolkit
+    path: video-toolkit/skills/create-capture-tutorial
   - name: video-dashboard
     package: video-toolkit
     path: video-toolkit/skills/video-dashboard

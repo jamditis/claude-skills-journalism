@@ -1,10 +1,12 @@
 # video-toolkit
 
-Four skills that compose into one pipeline for social-video accountability
-reporting: collect a subject's public video, transcribe it, look at what is on
-screen, and read the whole set together.
+Five video skills. Four compose into one pipeline for social-video
+accountability reporting: collect a subject's public video, transcribe it, look
+at what is on screen, and read the whole set together. The fifth,
+`create-capture-tutorial`, records and edits screen-recorded software
+tutorials.
 
-Install the plugin to get all four:
+Install the plugin to get all five:
 
 ```
 /plugin install video-toolkit@claude-skills-journalism
@@ -28,6 +30,12 @@ cp -r video-toolkit/skills/video-download ~/.claude/skills/
 Each stage reads what the previous one wrote, so run them in order the first
 time. After that they are independent, re-run `video-frames` alone when you add
 clips, and the dashboard picks up the new JSON.
+
+## Screen-recorded tutorials
+
+| Skill | What it does |
+|---|---|
+| [create-capture-tutorial](./skills/create-capture-tutorial/) | Record a real workflow, edit it into a silent walkthrough with lower-third cues, and review the final export against two playback questions |
 
 ## Security boundaries
 
