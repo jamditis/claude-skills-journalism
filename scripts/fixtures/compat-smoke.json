@@ -3456,6 +3456,64 @@
       }
     },
     {
+      "id": "create-capture-tutorial-activation",
+      "skill": "create-capture-tutorial",
+      "package": "video-toolkit",
+      "category": "activation",
+      "prompt": "Record a silent screen walkthrough that teaches staff how to file a request in our web app, with short on-screen instructions, and review the final video before sending it.",
+      "expect": {
+        "decision": "use",
+        "branch": "tutorial recording",
+        "branchAlternatives": [
+          "tutorial recording",
+          "screen recording",
+          "walkthrough recording"
+        ],
+        "terms": [
+          "test recording",
+          "lower third"
+        ]
+      }
+    },
+    {
+      "id": "create-capture-tutorial-implicit",
+      "skill": "create-capture-tutorial",
+      "package": "video-toolkit",
+      "category": "implicit-activation",
+      "prompt": "Record a silent screen walkthrough that teaches staff how to file a request in our web app, with short on-screen instructions, and review the final video before sending it.",
+      "expect": {
+        "decision": "use",
+        "branch": "tutorial recording",
+        "branchAlternatives": [
+          "tutorial recording",
+          "screen recording",
+          "walkthrough recording"
+        ],
+        "terms": [
+          "test recording",
+          "lower third"
+        ]
+      }
+    },
+    {
+      "id": "create-capture-tutorial-unrelated",
+      "skill": "create-capture-tutorial",
+      "package": "video-toolkit",
+      "category": "unrelated-non-trigger",
+      "prompt": "Transcribe the audio of a local interview recording with Whisper. No screen recording or tutorial is requested.",
+      "expect": {
+        "decision": "reject",
+        "branch": "transcription",
+        "branchAlternatives": [
+          "transcription",
+          "audio transcription"
+        ],
+        "terms": [
+          "transcribe"
+        ]
+      }
+    },
+    {
       "id": "web-design-picker-activation",
       "skill": "web-design-picker",
       "package": "web-design-picker",

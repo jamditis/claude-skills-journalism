@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added `create-capture-tutorial` to video-toolkit 1.1.0. It records a real software workflow, edits it into a silent walkthrough with lower-third cues, and reviews the final export with two playback questions. It names a recorder route for Codex with the Capture plugin, macOS, Windows, and browser-only flows. Includes a scene and review sheet and a public docs page.
 - Added `agent-fleet-coordinator` to newsroom-agent-ops 1.1.0. It describes one coordinator over many agent workers on several machines: outside finish lines, written task files, review by a different model family, event-driven waits, failure classes, and drag fixes. Includes an adapt-it section with placeholders and a public docs page.
 - Added `tv-debloat` to dev-toolkit 2.2.0 for reversible Google TV and Android TV cleanup, launcher setup, reduced motion, restart recovery, and saved rollback. Includes a device reference, public docs page, and social graphic.
 

@@ -6,6 +6,7 @@ import test from 'node:test';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SKILL_NAMES = [
+  'create-capture-tutorial',
   'video-dashboard',
   'video-download',
   'video-frames',
@@ -103,7 +104,7 @@ test('catalog and installable video plugin versions advance together', () => {
     readFileSync(join(ROOT, 'video-toolkit/.claude-plugin/plugin.json'), 'utf8'),
   );
   const listing = marketplace.plugins.find(({ name }) => name === 'video-toolkit');
-  assert.equal(plugin.version, '1.0.6');
+  assert.equal(plugin.version, '1.1.0');
   assert.equal(listing?.version, plugin.version);
 });
 

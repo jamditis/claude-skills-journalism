@@ -137,11 +137,12 @@ claude-skills-journalism/
 ├── pdf-design/                  # PDF reports, proposals, brand system
 │   └── templates/               # HTML templates (Democracy Day, etc.)
 │
-├── # Plugin: video-toolkit (4 skills, v1.0.6), registered in marketplace.json
+├── # Plugin: video-toolkit (5 skills, v1.1.0), registered in marketplace.json
 ├── video-toolkit/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── skills/
+│       ├── create-capture-tutorial/ # Screen-recorded software tutorials
 │       ├── video-dashboard/     # Interactive transcript and frame analysis
 │       ├── video-download/      # Public social-video collection
 │       ├── video-frames/        # Frame extraction and vision analysis

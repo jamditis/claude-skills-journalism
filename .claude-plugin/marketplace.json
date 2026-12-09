@@ -130,8 +130,8 @@
     },
     {
       "name": "video-toolkit",
-      "description": "Four composable skills for social-video accountability reporting: downloading public video from X, TikTok, YouTube, Instagram, and Facebook, transcribing it with a provenance record, extracting and vision-analyzing frames, and building an interactive dashboard.",
-      "version": "1.0.6",
+      "description": "Five video skills. Four compose into a social-video accountability reporting pipeline: downloading public video from X, TikTok, YouTube, Instagram, and Facebook, transcribing it with a provenance record, extracting and vision-analyzing frames, and building an interactive dashboard. The fifth records, edits, and reviews screen-recorded software tutorials from real footage.",
+      "version": "1.1.0",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"

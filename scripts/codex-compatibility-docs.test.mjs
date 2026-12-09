@@ -54,7 +54,7 @@ test('the compatibility matrix classifies every marketplace package', () => {
   ]);
   assert.match(matrix, /`pdf-playground` \| 1\.3\.7/u);
   assert.match(matrix, /`security-toolkit` \| 1\.3\.0;/u);
-  assert.match(matrix, /`video-toolkit` \| 1\.0\.6;/u);
+  assert.match(matrix, /`video-toolkit` \| 1\.1\.0;/u);
   assert.match(matrix, /V-phase-1: repaired standards baseline/u);
   assert.match(matrix, /J-release-1: paired journalism-core runtime pilot/u);
   assert.match(matrix, /V-ex-release-1: visual-explainer root-skill runtime pilot/u);
