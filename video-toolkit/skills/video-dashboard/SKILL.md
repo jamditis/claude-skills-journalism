@@ -56,20 +56,21 @@ Topic analysis uses keyword matching against transcripts. The default categories
 
 ```python
 TOPIC_KEYWORDS = {
-    "politics": ["government", "policy", "legislation", "law", "vote"],
-    "economy": ["job", "business", "economy", "wage", "worker", "tax"],
+    "politics": ["government", "policy", "policies", "legislation", "law", "vote"],
+    "economy": ["job", "business", "economy", "economic", "wage", "worker", "tax"],
     "health": ["health", "hospital", "mental health", "doctor", "care"],
-    "education": ["school", "student", "teacher", "education", "university"],
+    "education": ["school", "student", "teacher", "education", "university", "universities"],
     "environment": ["climate", "green", "pollution", "sustainability"],
-    "technology": ["tech", "digital", "software", "AI", "data"],
-    "community": ["community", "neighborhood", "local", "together"],
+    "technology": ["tech", "technology", "digital", "software", "AI", "data"],
+    "community": ["community", "communities", "neighborhood", "local", "together"],
     "safety": ["crime", "police", "safety", "violence", "security"],
 }
 ```
 
-Match whole words and phrases without regard to case, for example
-`re.search(r"\b" + re.escape(term) + r"\b", text, re.IGNORECASE)`. A plain
-substring test finds "AI" in "said" and "law" in "flaw".
+Match whole words with an optional plural, without regard to case, for example
+`re.findall(r"\b" + re.escape(term) + r"(?:e?s)?\b", text, re.IGNORECASE)`. A
+plain substring test finds "AI" in "said" and "law" in "flaw". List other forms,
+such as "policies" or "voting", as their own terms.
 
 Ask the user: "Want to customize the topic categories for this subject, or use the defaults?" If the subject is a politician, suggest political topic categories (housing, transit, budget, immigration, etc.).
 
