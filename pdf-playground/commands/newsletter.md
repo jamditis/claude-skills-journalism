@@ -12,7 +12,7 @@ Read the plugin version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` 
 
 ## Setup
 
-1. Check for brand configuration at `.claude/pdf-playground.local.md`
+1. Check for brand configuration at `pdf-playground.local.md` in the project root, then at `.claude/pdf-playground.local.md`
 2. If found, parse the YAML frontmatter for brand settings
 3. Load the newsletter template from `${CLAUDE_PLUGIN_ROOT}/templates/newsletter-template.html`
 
@@ -21,7 +21,8 @@ Read the plugin version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` 
 HTML emails have special requirements:
 - Use tables for layout (not CSS grid/flexbox)
 - Inline CSS styles
-- Max width: 600px
+- Max width: 600px on desktop, full width on phones (keep the template's media query)
+- Keep the file under 100 KB: Gmail clips longer messages at about 102 KB
 - Web-safe fonts with fallbacks
 - Alt text for all images
 

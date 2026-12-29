@@ -1,7 +1,7 @@
 ---
 name: pdf-playground
 description: Interactive PDF design playground - create and refine reports with live preview
-user_invocable: true
+user-invocable: true
 ---
 
 # PDF Playground
@@ -27,7 +27,7 @@ For proposals (and eventually other templates), the process has four phases:
 
 **Phase 2, Design:** I'll ask about color scheme, typography, and visual style. Pick from presets or go custom.
 
-**Phase 3, Review:** I generate the HTML, open a live preview in the browser, and inject an interactive control panel. You can tweak colors, fonts, spacing, and sections in real time. When you're satisfied with a set of changes, click "Copy all changes" in the panel, it puts a prompt on your clipboard. Paste it back here and I'll apply those changes to the HTML source.
+**Phase 3, Review:** I generate the HTML, open a live preview in the browser, and inject an interactive control panel. You can tweak colors, fonts, spacing, and sections in real time. When you're satisfied with a set of changes, click "Copy changes" in the panel, it puts a prompt on your clipboard. Paste it back here and I'll apply those changes to the HTML source.
 
 **Phase 4, Finalization:** Save the file, get PDF export instructions, or go back for more changes.
 
@@ -43,7 +43,7 @@ When previewing a document, a wrapper page opens with your document in an iframe
 - **Layout**, Button groups for stat columns, select for heading case
 - **Undo/Redo**, Step backward and forward through your changes
 
-Changes apply instantly to the preview. A "Pending changes" list at the bottom tracks everything you've adjusted. Click "Copy changes" to get a prompt you can paste back into the conversation. The panel collapses to a thin sidebar tab when you don't need it.
+Changes apply instantly to the preview. A "Changes" list at the bottom tracks everything you've adjusted. Click "Copy changes" to get a prompt you can paste back into the conversation. The panel collapses to a thin sidebar tab when you don't need it.
 
 ## Interactive commands
 
@@ -53,9 +53,7 @@ During a session, use these:
 |---------|--------------|
 | `preview` | Show current document as screenshot |
 | `preview page 2` | Show specific page |
-| `regenerate` | Rebuild PDF from HTML |
 | `save` | Save to working directory |
-| `upload` | Upload to Google Drive |
 | `export` | Copy HTML to clipboard/file |
 | `start over` | Reset and begin fresh |
 
@@ -77,7 +75,7 @@ Claude: [Generates HTML based on your choices]
 
         The proposal is ready with the interactive control panel
         loaded. Adjust anything you'd like in the panel, then click
-        "Copy all changes" and paste the prompt here.
+        "Copy changes" and paste the prompt here.
 
 You: [Pastes prompt from control panel]
      Apply the following changes to the proposal:
@@ -125,7 +123,7 @@ Claude: [Saves file, cleans up server]
 ## Technical details
 
 ### Version
-The current version is 1.1.1. To check your installed version, run `/pdf-playground:update`. To update, run `claude plugin update pdf-playground@claude-skills-journalism` in your terminal.
+To check your installed version, run `/pdf-playground:update`. To update, run `claude plugin update pdf-playground@claude-skills-journalism` in your terminal.
 
 ### Preview system
 - Uses a local HTTP server (Python) to serve HTML files
@@ -154,7 +152,7 @@ To add control panel support for a new template, create a new template map file.
 2. **Use the control panel**, It's faster than describing changes in words for visual tweaks
 3. **Preview often**, Check after each change
 4. **Iterate**, Good design takes rounds of refinement
-5. **Copy and paste**, The control panel's "Copy all changes" button is the fastest way to communicate design changes
+5. **Copy and paste**, The control panel's "Copy changes" button is the fastest way to communicate design changes
 
 ## Quick start templates
 

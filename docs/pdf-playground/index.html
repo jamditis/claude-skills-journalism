@@ -611,7 +611,7 @@ style:
                         </details>
                         <details class="feature-card rounded-xl overflow-hidden">
                             <summary class="p-6 cursor-pointer hover:bg-ink/5 transition-colors font-semibold">Plugin installed but commands don't show up</summary>
-                            <div class="px-6 pb-6 text-mist text-sm">Did you restart Claude Code? Close your current session and open a new one. The plugin loads at startup, so it won't appear until you start a fresh session.</div>
+                            <div class="px-6 pb-6 text-mist text-sm">Run <code>/reload-plugins</code>, or close your current session and open a new one.</div>
                         </details>
                         <details class="feature-card rounded-xl overflow-hidden">
                             <summary class="p-6 cursor-pointer hover:bg-ink/5 transition-colors font-semibold">Documents look generic (no branding)</summary>
@@ -719,7 +719,7 @@ style:
                     </div>
                     <h3 class="font-display text-xl font-bold mb-2">Interactive control panel + brand system</h3>
                     <p class="text-mist text-sm">
-                        Live preview with tweakable controls for colors, fonts, and spacing. The shared skill reads project-root <code>pdf-playground.local.md</code>; Claude Code commands read <code>.claude/pdf-playground.local.md</code>. Six document templates.
+                        Live preview with tweakable controls for colors, fonts, and spacing. The brand config lives in <code>pdf-playground.local.md</code> in your project directory. Six document templates.
                     </p>
                 </div>
             </div>

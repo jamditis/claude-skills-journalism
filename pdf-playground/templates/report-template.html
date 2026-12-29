@@ -40,7 +40,7 @@
 
         .page {
             width: 8.5in;
-            min-height: 11in;
+            height: 11in;
             background: var(--white);
             margin: 0 auto 20px;
             display: grid;
@@ -125,10 +125,6 @@
         }
 
         /* Content pages */
-        .content-page {
-            /* Grid child styles only, padding/overflow on .page-body */
-        }
-
         .page-body {
             padding: 0.3in 0.75in 0.3in;
             overflow: hidden;
@@ -188,20 +184,20 @@
         /* Metrics grid */
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 0.2in;
             margin: 0.3in 0;
         }
 
         .metric-card {
             background: var(--gray-100);
-            padding: 0.25in;
+            padding: 0.25in 0.15in;
             text-align: center;
         }
 
         .metric-number {
             font-family: 'Playfair Display', Georgia, serif;
-            font-size: 32pt;
+            font-size: 28pt;
             font-weight: 700;
             color: var(--red);
             line-height: 1;

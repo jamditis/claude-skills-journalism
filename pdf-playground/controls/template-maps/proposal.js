@@ -109,7 +109,7 @@
         id: "page-padding",
         label: "Page padding",
         property: "padding-left",
-        targets: [".content-page"],
+        targets: [".page-header", ".page-body", ".page-footer"],
         unit: "in",
         min: 0.4,
         max: 1.0,

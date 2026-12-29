@@ -12,7 +12,7 @@ Read the plugin version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` 
 
 ## Setup
 
-1. Check for brand configuration at `.claude/pdf-playground.local.md`
+1. Check for brand configuration at `pdf-playground.local.md` in the project root, then at `.claude/pdf-playground.local.md`
 2. If found, parse the YAML frontmatter for brand settings
 3. Load the slides template from `${CLAUDE_PLUGIN_ROOT}/templates/slides-template.html`
 
@@ -113,7 +113,7 @@ Content MUST NOT touch or overlap the slide footer.
 Save HTML file in current working directory alongside a `photos/` folder for any hero/divider images.
 
 To export:
-- **PDF**: `chromium --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer --print-to-pdf=out.pdf "file://$(pwd)/slides.html"`
+- **PDF**: `chromium --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=out.pdf "file://$(pwd)/slides.html"`
 - **Google Slides / PowerPoint**: Screenshot each slide to PNG via `pdftoppm`, then assemble with python-pptx as full-bleed images. Upload the resulting `.pptx` to Google Drive with `mimeType: application/vnd.google-apps.presentation` to convert. This gives pixel-perfect fidelity across all three formats from a single HTML source.
 - **Text-editable PowerPoint**: Build a parallel python-pptx file with native text shapes. Use the same palette and structure but accept minor spacing differences, the trade-off is editability.
 

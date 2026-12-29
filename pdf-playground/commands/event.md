@@ -12,7 +12,7 @@ Read the plugin version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` 
 
 ## Setup
 
-1. Check for brand configuration at `.claude/pdf-playground.local.md`
+1. Check for brand configuration at `pdf-playground.local.md` in the project root, then at `.claude/pdf-playground.local.md`
 2. If found, parse the YAML frontmatter for brand settings
 3. Load the event template from `${CLAUDE_PLUGIN_ROOT}/templates/event-template.html`
 

@@ -66,7 +66,7 @@ claude plugin install pdf-playground@claude-skills-journalism
 
 ### Step 3: Restart Claude Code
 
-Close your Claude Code session and open a new one. The plugin loads when Claude Code starts, so you need a fresh session for it to appear.
+Close your Claude Code session and open a new one, or run `/reload-plugins` in the open session.
 
 That's it, you can start creating documents now. Brand customization (below) is optional.
 
@@ -80,7 +80,7 @@ To get the latest features and fixes:
 claude plugin update pdf-playground@claude-skills-journalism
 ```
 
-Then restart Claude Code (close and reopen).
+Then run `/reload-plugins`, or close and reopen Claude Code.
 
 You can also run `/pdf-playground:update` inside Claude Code to check your version and update automatically.
 
@@ -126,7 +126,7 @@ The proposal command (`/pdf-playground:proposal`) includes a step-by-step wizard
 
 **Phase 2, Design:** Pick a color scheme, typography style, and visual style. Presets are available (brand colors, professional blue, bold red/black) or go fully custom.
 
-**Phase 3, Review:** The proposal generates and opens in a live preview with an interactive control panel on the right side. You can tweak colors, fonts, spacing, and toggle sections on or off in real time. Click "Copy all changes" in the panel, paste the prompt back into the conversation, and the changes get applied to the HTML source.
+**Phase 3, Review:** The proposal generates and opens in a live preview with an interactive control panel on the right side. You can tweak colors, fonts, spacing, and toggle sections on or off in real time. Click "Copy changes" in the panel, paste the prompt back into the conversation, and the changes get applied to the HTML source.
 
 **Phase 4, Finalization:** Save the file, get PDF export instructions, or go back for more tweaks.
 
@@ -146,7 +146,7 @@ When you use `/pdf-playground:preview` to open a document, a wrapper page opens 
 - **Layout**, Button groups for stat columns, dropdown for heading case
 - **Undo/Redo**, Step backward and forward through your changes
 
-Every change you make applies instantly in the preview. A "Pending changes" list at the bottom tracks your adjustments. When you're ready, click **Copy changes**, it puts a formatted prompt on your clipboard that you can paste back into the conversation. Claude applies those changes to the actual HTML source file.
+Every change you make applies instantly in the preview. A "Changes" list at the bottom tracks your adjustments. When you're ready, click **Copy changes**, it puts a formatted prompt on your clipboard that you can paste back into the conversation. Claude applies those changes to the actual HTML source file.
 
 The panel collapses to a thin sidebar tab when you don't need it. It's hidden during print, so it won't appear if you print to PDF. Your document HTML stays completely unchanged, the controls live in the wrapper page, separate from your document.
 
@@ -162,13 +162,10 @@ By default, PDF Playground uses generic styling. To use your organization's colo
 
 ### Where the config file goes
 
-The path depends on your client. Both paths are relative to the project directory:
-
-- **Claude Code commands:** `.claude/pdf-playground.local.md`
-- **Codex and the shared document-design skill:** `pdf-playground.local.md`
-
-If both files exist, the shared skill uses the project-root file. Claude Code
-commands continue to read the file in `.claude/`.
+Save it as `pdf-playground.local.md` in your project directory. The Claude Code
+commands and the shared document-design skill both read it there. A file at the
+older path, `.claude/pdf-playground.local.md`, still works; if both exist, the
+project-root file is used.
 
 ### How to create the config file
 
@@ -176,9 +173,9 @@ commands continue to read the file in `.claude/`.
 
 > "Create a brand config for PDF Playground. My organization is called [your org name] and our main color is [your color]."
 
-Claude creates the file at `.claude/pdf-playground.local.md`, the path the Claude Code commands read. If you also use Codex, copy it to `pdf-playground.local.md` at the project root, or keep only one file and use one client.
+Claude creates `pdf-playground.local.md` in your project directory.
 
-**Option B, Create it yourself:** Open a text editor (VS Code, Notepad, TextEdit, nano, any editor works) and create the file at the path for your client with this content:
+**Option B, Create it yourself:** Open a text editor (VS Code, Notepad, TextEdit, nano, any editor works) and create `pdf-playground.local.md` with this content:
 
 ```yaml
 ---
@@ -312,7 +309,7 @@ Try each step in order:
 
 ### Plugin installed but commands don't work
 
-Did you restart Claude Code after installing? Close your session and open a new one. The plugin loads at startup.
+Run `/reload-plugins`, or close your session and open a new one.
 
 ### Documents look unstyled or generic
 

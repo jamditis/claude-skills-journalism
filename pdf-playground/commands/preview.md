@@ -38,7 +38,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/playground.py setup <html-file> --template
 
 This creates `playground-controls/` and `playground-wrapper.html` in the same directory as the HTML file and prints the wrapper path to open.
 
-If the command prints that the control panel is missing, tell the user to run this command and restart Claude Code, then STOP:
+If the command prints that the control panel is missing, tell the user to run this command and then `/reload-plugins` (or restart Claude Code), then STOP:
 
 ```
 claude plugin update pdf-playground@claude-skills-journalism
