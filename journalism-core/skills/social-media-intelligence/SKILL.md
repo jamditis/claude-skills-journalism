@@ -125,12 +125,13 @@ from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 
 # Thai, Lao, Burmese, Khmer, Japanese, and Chinese do not put spaces between words
-UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]")
+UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 
 
 def normalize(text: str) -> str:
     """Drop links, mentions, case, and punctuation so small edits still match."""
-    text = re.sub(r"https?://[!-~]+|@[a-z0-9_.-]+", " ", text.lower())
+    # Stop at unspaced scripts, so text directly after a link or mention stays
+    text = re.sub(rf"https?://[^\s{UNSPACED}]+|@[^\W{UNSPACED}]+", " ", text.lower())
     return " ".join(re.sub(r"[^\w\s#]", " ", text).split())
 
 
@@ -142,7 +143,7 @@ def similar_text_clusters(posts, window=timedelta(minutes=30), similarity=0.9,
         if post["time"].tzinfo is None:
             raise ValueError(f"No time zone on {post['url']}")
         text = normalize(post["text"])
-        if len(text.split()) >= min_words or len(UNSPACED.findall(text)) >= min_unspaced:
+        if len(text.split()) >= min_words or len(re.findall(f"[{UNSPACED}]", text)) >= min_unspaced:
             rows.append((post["time"], text, post))
         else:
             skipped += 1  # short posts match by chance

@@ -41,6 +41,10 @@ test('the similar-text screen finds near copies and reports the posts that it sk
     { sizes: [3], message: '' },
   );
 
+  const russian = 'город закрывает школьные столовые уже со вторника';
+  const handles = ['@иван_петров', '@мария_соколова', 'https://пример.рф/новости'];
+  assert.deepEqual(screen(handles.map((handle) => `${handle} ${russian}`)), { sizes: [3], message: '' });
+
   assert.deepEqual(screen(['good morning', 'good morning', 'good morning']), {
     sizes: [],
     message: '3 posts were too short to compare',
