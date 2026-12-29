@@ -1,16 +1,18 @@
 # Vendored template runtime
 
-`mermaid-11.16.0.mjs` is the browser bundle imported by the two HTML templates in the parent directory. It is committed so a copied or directly opened template does not depend on a runtime CDN or a missing generated file.
+The flowchart and slide-deck templates load `mermaid-11.17.2.min.js`. It is the unmodified browser build from the `mermaid` npm package, committed so a copied template does not depend on a CDN.
 
-Rebuild from exact packages:
+It is a classic script, not a module, on purpose. Browsers block module imports in a page opened from disk (`file://`), and that is how most generated pages are opened.
+
+Rebuild from the exact package:
 
 ```bash
-npm install --save-exact mermaid@11.16.0
-npm install --save-dev --save-exact esbuild@0.28.1
-npx esbuild node_modules/mermaid/dist/mermaid.esm.min.mjs --bundle \
-  --format=esm --platform=browser --minify --legal-comments=external \
-  --outfile=visual-explainer/templates/vendor/mermaid-11.16.0.mjs
+npm install --save-exact mermaid@11.17.2
+cp node_modules/mermaid/dist/mermaid.min.js \
+  visual-explainer/templates/vendor/mermaid-11.17.2.min.js
 (cd visual-explainer/templates/vendor && sha256sum -c SHA256SUMS)
 ```
 
-Mermaid's MIT license is retained in `MERMAID-LICENSE`. Bundled third-party notices are retained in `mermaid-11.16.0.mjs.LEGAL.txt`.
+Mermaid's MIT license is in `MERMAID-LICENSE`. Notices for the code bundled into Mermaid are inside the script.
+
+Do not use 11.16.0 or earlier in the 11.x line: 11.16.1 fixed five published security advisories. Mermaid 12 and later change the default layout and colors, so test both templates before moving to them.

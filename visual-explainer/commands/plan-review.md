@@ -6,7 +6,7 @@ Load the visual-explainer skill, then generate a comprehensive visual plan revie
 Follow the visual-explainer skill workflow. Read the reference template, CSS patterns, and mermaid theming references before generating. Use a blueprint/editorial aesthetic with current-state vs. planned-state panels, but vary fonts and palette from previous diagrams.
 
 **Inputs:**
-- Plan file: `$1` (path to a markdown plan, spec, or RFC document)
+- Plan file: the first argument (path to a markdown plan, spec, or RFC document)
 - Codebase: `$2` if provided, otherwise the current working directory
 
 **Data gathering phase**, read and cross-reference these before generating:
@@ -83,4 +83,4 @@ Include responsive section navigation. Use a current-vs-planned visual language 
 
 Ultrathink.
 
-$@
+Arguments: $ARGUMENTS

@@ -146,6 +146,8 @@
     transition: width 0.3s ease; pointer-events: none;
   }
 
+  .mermaidTooltip { position: fixed !important; }
+
   .deck-dots {
     position: fixed; right: clamp(12px, 2vw, 24px); top: 50%;
     transform: translateY(-50%); display: flex; flex-direction: column;
@@ -579,6 +581,11 @@
   }
 
   @media (max-width: 768px) {
+    /* Swipe and the counter replace the dots, which would cover text here. */
+    .deck-dots { display: none; }
+    .slide__code-block code { font-size: 12px; }
+    .slide__code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .data-table th, .data-table td { padding: 10px; }
     .slide--content .slide__inner { grid-template-columns: 1fr; }
     .slide--content .slide__aside { display: none; }
     .slide--split .slide__panels { grid-template-columns: 1fr; }
@@ -601,7 +608,7 @@
       <line x1="0" y1="120" x2="40" y2="120" stroke="var(--accent)" stroke-width="2" opacity="0.15"/>
     </svg>
     <div class="reveal">
-      <p class="slide__subtitle" style="margin-bottom:clamp(16px,2vh,32px);">Engineering Review &mdash; Q1 2026</p>
+      <p class="slide__subtitle" style="margin-bottom:clamp(16px,2vh,32px);">Engineering review</p>
     </div>
     <h1 class="slide__display reveal">API Gateway Redesign</h1>
     <div class="reveal">
@@ -789,15 +796,14 @@ graph LR
     <div class="slide__content">
       <p class="slide__label reveal" style="color:rgba(255,255,255,0.6);">Next Steps</p>
       <h2 class="slide__heading reveal">Ship Shadow Mode This Week</h2>
-      <p class="slide__subtitle reveal" style="color:rgba(255,255,255,0.6); margin-top:12px;">Full cutover targeted for end of Q1</p>
+      <p class="slide__subtitle reveal" style="color:rgba(255,255,255,0.6); margin-top:12px;">Full cutover follows after two clean weeks</p>
     </div>
   </section>
 
 </div><!-- /deck -->
 
-<script type="module">
-  import mermaid from './vendor/mermaid-11.16.0.mjs';
-
+<script src="./vendor/mermaid-11.17.2.min.js"></script>
+<script>
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   mermaid.initialize({
     startOnLoad: false,
@@ -847,9 +853,16 @@ graph LR
     });
   }
 
-  mermaid.run().then(function() {
-    autoFit();
-    new SlideEngine();
+  // Wait for the scripts below. A diagram error must not stop the deck.
+  document.addEventListener('DOMContentLoaded', function() {
+    // A left-to-right diagram is too small to read on a phone, so draw it top-down there.
+    if (window.innerWidth <= 768) document.querySelectorAll('.mermaid').forEach(el => {
+      el.innerHTML = el.innerHTML.replace(/^(\s*(?:graph|flowchart)) LR/, '$1 TD');
+    });
+    mermaid.run().catch(console.error).then(function() {
+      autoFit();
+      new SlideEngine();
+    });
   });
 </script>
 
@@ -936,7 +949,7 @@ graph LR
   SlideEngine.prototype.buildChrome=function(){
     var bar=document.createElement('div');bar.className='deck-progress';document.body.appendChild(bar);this.bar=bar;
     var dots=document.createElement('div');dots.className='deck-dots';var self=this;
-    this.slides.forEach(function(_,i){var d=document.createElement('button');d.className='deck-dot';d.title='Slide '+(i+1);d.onclick=function(){self.goTo(i);};dots.appendChild(d);});
+    this.slides.forEach(function(_,i){var d=document.createElement('button');d.className='deck-dot';d.type='button';d.title='Slide '+(i+1);d.setAttribute('aria-label',d.title);d.onclick=function(){self.goTo(i);};dots.appendChild(d);});
     document.body.appendChild(dots);this.dots=[].slice.call(dots.children);
     var ctr=document.createElement('div');ctr.className='deck-counter';document.body.appendChild(ctr);this.counter=ctr;
     var hints=document.createElement('div');hints.className='deck-hints';hints.textContent='\u2190 \u2192 or scroll to navigate';document.body.appendChild(hints);this.hints=hints;

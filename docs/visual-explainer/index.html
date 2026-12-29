@@ -217,8 +217,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <p class="text-sm text-clay/70">Architecture, flowcharts, sequence diagrams, data tables, timelines, dashboards, source networks, investigation maps, and more.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
-                    <h3 class="font-semibold mb-2">3 reference templates</h3>
-                    <p class="text-sm text-clay/70">Architecture (terracotta/sage), Mermaid flowchart (teal/cyan, hand-drawn), and data table (rose/cranberry) with deliberately different palettes.</p>
+                    <h3 class="font-semibold mb-2">4 reference templates</h3>
+                    <p class="text-sm text-clay/70">Architecture (terracotta/sage), Mermaid flowchart (teal/cyan, hand-drawn), data table (rose/cranberry), and slide deck, with deliberately different palettes.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">CSS pattern library</h3>
@@ -230,18 +230,19 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Interactive Mermaid</h3>
-                    <p class="text-sm text-clay/70">Zoom/pan controls on every diagram. Ctrl+scroll zoom, click-and-drag panning, reset button.</p>
+                    <p class="text-sm text-clay/70">Zoom/pan controls on every diagram. Ctrl+scroll zoom, click-and-drag panning, a reset button, and a full-size view.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Accessible by default</h3>
-                    <p class="text-sm text-clay/70">WCAG 2.1 AA contrast ratios, semantic tables, data table alternatives for charts, keyboard navigation, <code>prefers-reduced-motion</code>.</p>
+                    <p class="text-sm text-clay/70">WCAG 2.2 AA contrast ratios, semantic tables, data table alternatives for charts, keyboard navigation, <code>prefers-reduced-motion</code>.</p>
                 </div>
             </div>
         </section>
 
         <!-- Prompt commands -->
         <section class="mb-12">
-            <h2 class="font-display text-2xl font-semibold mb-4">Prompt templates</h2>
+            <h2 class="font-display text-2xl font-semibold mb-4">Commands</h2>
+            <p class="text-clay/70 mb-4">These commands work in Claude Code. In Codex, invoke <code>$visual-explainer</code> and name the workflow.</p>
             <div class="bg-white rounded-xl border border-mist/30 overflow-hidden">
                 <table class="w-full">
                     <thead>
@@ -252,24 +253,36 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     </thead>
                     <tbody class="divide-y divide-mist/20">
                         <tr>
-                            <td class="px-5 py-3 font-mono text-sm">/generate-web-diagram</td>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:generate-web-diagram</td>
                             <td class="px-5 py-3 text-clay/70">Generate an HTML diagram for any topic</td>
                         </tr>
                         <tr>
-                            <td class="px-5 py-3 font-mono text-sm">/diff-review</td>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:diff-review</td>
                             <td class="px-5 py-3 text-clay/70">Visual diff review with architecture comparison, code review, and decision log</td>
                         </tr>
                         <tr>
-                            <td class="px-5 py-3 font-mono text-sm">/plan-review</td>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:plan-review</td>
                             <td class="px-5 py-3 text-clay/70">Compare a plan against the codebase with risk assessment</td>
                         </tr>
                         <tr>
-                            <td class="px-5 py-3 font-mono text-sm">/project-recap</td>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:project-recap</td>
                             <td class="px-5 py-3 text-clay/70">Context-switching snapshot with architecture diagram and decision log</td>
                         </tr>
                         <tr>
-                            <td class="px-5 py-3 font-mono text-sm">/fact-check</td>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:fact-check</td>
                             <td class="px-5 py-3 text-clay/70">Verify accuracy of a document against actual code</td>
+                        </tr>
+                        <tr>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:generate-visual-plan</td>
+                            <td class="px-5 py-3 text-clay/70">Turn a feature plan into a visual page with state diagrams and code snippets</td>
+                        </tr>
+                        <tr>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:generate-slides</td>
+                            <td class="px-5 py-3 text-clay/70">Build a slide deck on any topic</td>
+                        </tr>
+                        <tr>
+                            <td class="px-5 py-3 font-mono text-sm">/visual-explainer:share-page</td>
+                            <td class="px-5 py-3 text-clay/70">Publish a page to a temporary public Vercel URL, after you confirm</td>
                         </tr>
                     </tbody>
                 </table>
@@ -279,17 +292,15 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <!-- Aesthetic directions -->
         <section class="mb-12">
             <h2 class="font-display text-2xl font-semibold mb-4">Aesthetic directions</h2>
-            <p class="text-clay/70 mb-4">Each diagram picks a distinctive visual direction. The skill includes 13 options and encourages variety across generations.</p>
+            <p class="text-clay/70 mb-4">Each diagram picks a distinctive visual direction. The skill includes 11 options and encourages variety across generations.</p>
             <div class="flex flex-wrap gap-2">
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Monochrome terminal</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Editorial broadsheet</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Blueprint</span>
-                <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Neon dashboard</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Paper and ink</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Hand-drawn sketch</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">IDE-inspired</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Data-dense / wire service</span>
-                <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Gradient mesh</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Newsroom board</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Investigation wall</span>
                 <span class="bg-white rounded-full px-3 py-1.5 text-sm border border-mist/30">Magazine feature</span>
@@ -348,18 +359,19 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 ├── SKILL.md                         # Core skill instructions
 ├── references/
 │   ├── css-patterns.md              # Themes, cards, grids, animations
+│   ├── diagram-types.md             # How to build each content type
 │   ├── libraries.md                 # Mermaid, Chart.js, anime.js, fonts
-│   └── responsive-nav.md           # Sticky sidebar TOC pattern
+│   ├── responsive-nav.md            # Sticky sidebar TOC pattern
+│   └── slide-patterns.md            # Slide types and presets
 ├── templates/
 │   ├── architecture.html            # CSS Grid cards (terracotta/sage)
 │   ├── mermaid-flowchart.html       # Mermaid + hand-drawn (teal/cyan)
-│   └── data-table.html             # Tables + KPIs (rose/cranberry)
-└── prompts/
-    ├── generate-web-diagram.md      # Generate HTML diagram
-    ├── diff-review.md               # Visual diff review
-    ├── plan-review.md               # Plan vs codebase comparison
-    ├── project-recap.md             # Context-switching recap
-    └── fact-check.md                # Verify claims against code</code></pre>
+│   ├── data-table.html              # Tables + KPIs (rose/cranberry)
+│   ├── slide-deck.html              # Full-screen slides
+│   └── vendor/                      # Pinned local Mermaid build
+├── scripts/
+│   └── share.sh                     # Publish with the Vercel CLI
+└── commands/                        # The eight commands above</code></pre>
             </div>
         </section>
 

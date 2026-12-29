@@ -526,14 +526,17 @@ test('checksum manifests are not generated from globs that include themselves', 
   assert.deepEqual(violations, []);
 });
 
-test('visual-explainer templates ship the Mermaid module they import', () => {
-  const bundle = join(ROOT, 'visual-explainer/templates/vendor/mermaid-11.16.0.mjs');
-  const legal = bundle + '.LEGAL.txt';
-  const mermaidLicense = join(ROOT, 'visual-explainer/templates/vendor/MERMAID-LICENSE');
-  assert.equal(existsSync(bundle), true);
-  assert.equal(existsSync(legal), true);
-  assert.equal(existsSync(mermaidLicense), true);
-  assert.ok(statSync(bundle).size > 100_000);
+test('visual-explainer templates load the shipped Mermaid build as a classic script', () => {
+  const templates = join(ROOT, 'visual-explainer/templates');
+  for (const name of ['mermaid-flowchart.html', 'slide-deck.html']) {
+    const source = readFileSync(join(templates, name), 'utf8');
+    const script = source.match(/<script src="\.\/(vendor\/mermaid-[\d.]+\.min\.js)"><\/script>/u)?.[1];
+    assert.ok(script, `${name} must load Mermaid from vendor/`);
+    assert.ok(statSync(join(templates, script)).size > 100_000);
+    // Browsers block module imports in pages opened from file://.
+    assert.doesNotMatch(source, /type="module"/u, name);
+  }
+  assert.equal(existsSync(join(templates, 'vendor/MERMAID-LICENSE')), true);
 });
 
 test('CDN version parser distinguishes exact versions from mutable tags', () => {

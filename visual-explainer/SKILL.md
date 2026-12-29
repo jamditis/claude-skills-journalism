@@ -1,6 +1,6 @@
 ---
 name: visual-explainer
-description: HTML explainers, diagrams, architecture, timelines, source maps, slide decks, comparison tables, recaps, plan and diff reviews.
+description: Builds HTML explainers, diagrams, timelines, source maps, comparison tables, and slide decks. Use to visualize a system, story, plan, or code diff, or when a table is too large for the terminal.
 license: MIT
 metadata:
   author: nicobailon (upstream); journalism adaptations by jamditis
@@ -18,7 +18,7 @@ Generate self-contained HTML files for technical diagrams, editorial visualizati
 
 ## Available commands
 
-Detailed prompt templates in `./commands/`. In Claude Code, namespaced (`/visual-explainer:diff-review`). In Pi, these are slash commands (`/diff-review`). In Codex, use `/prompts:diff-review` (if installed to `~/.codex/prompts/`) or invoke `$visual-explainer` and describe the workflow.
+Detailed prompt templates in `./commands/`. In Claude Code, namespaced (`/visual-explainer:diff-review`). In Pi, these are slash commands (`/diff-review`). In Codex, invoke `$visual-explainer` and name the workflow; it reads the matching file in `commands/`.
 
 | Command | What it does |
 |---------|-------------|
@@ -29,7 +29,7 @@ Detailed prompt templates in `./commands/`. In Claude Code, namespaced (`/visual
 | `plan-review` | Compare a plan against the codebase with risk assessment |
 | `project-recap` | Mental model snapshot for context-switching back to a project |
 | `fact-check` | Verify accuracy of a document against actual code |
-| `share-page` | Deploy an HTML page to Vercel and get a live URL |
+| `share-page` | Publish an HTML page to a temporary public Vercel URL |
 
 ## Workflow
 
@@ -106,13 +106,13 @@ Vary the choice each time. If the last diagram was dark and technical, make the 
 | Investigation map | CSS Grid cards + Mermaid | Connect entities, documents, and events in investigative work |
 | Story structure | CSS Grid | Visualize narrative arc, sections, sourcing distribution before publication |
 
-**Mermaid theming.** Always use `theme: 'base'` with custom `themeVariables` so colors match your page palette. Use `layout: 'elk'` for complex graphs (requires the locally bundled `@mermaid-js/layout-elk` package, see `./references/libraries.md`). Override Mermaid's SVG classes with CSS for pixel-perfect control. See `./references/libraries.md` for the full theming guide.
+**Mermaid theming.** Always use `theme: 'base'` with custom `themeVariables` so colors match your page palette. Use `layout: 'elk'` for complex graphs (requires the separate local ELK script, see `./references/libraries.md`). Override Mermaid's SVG classes with CSS for pixel-perfect control. See `./references/libraries.md` for the full theming guide.
 
-**Mermaid containers.** Always center Mermaid diagrams with `display: flex; justify-content: center;`. Add zoom controls (+/−/reset/expand) to every `.mermaid-wrap` container. Include the click-to-expand JavaScript so clicking the diagram (or the ⛶ button) opens it full-size in a new tab.
+**Mermaid containers.** Always center Mermaid diagrams with `display: flex; justify-content: center;`. Add zoom controls (+/−/reset/expand) to every `.mermaid-wrap` container. The ⛶ button opens the diagram full size in a new tab.
 
-**Never use bare `<pre class="mermaid">`.** It renders but has no zoom/pan controls, diagrams become tiny and unusable. Always use the journalism `mermaid-flowchart.html` pattern: a `.mermaid-wrap` container with `.zoom-controls` (+/−/reset/expand buttons) wrapping a `.mermaid` element. The container's CSS handles overflow and pan affordances; the bundled JS wires zoom buttons, ctrl+scroll wheel zoom, click-and-drag panning, and click-to-expand into a new tab. Copy the template wholesale rather than reconstructing the pattern, and copy its sibling `templates/vendor/` directory so the pinned Mermaid import remains resolvable.
+**Never use bare `<pre class="mermaid">`.** It renders but has no zoom/pan controls, diagrams become tiny and unusable. Always use the journalism `mermaid-flowchart.html` pattern: a `.mermaid-wrap` container with `.zoom-controls` (+/−/reset/expand buttons) wrapping a `.mermaid` element. The container's CSS handles overflow and pan affordances; the bundled JS wires the zoom buttons, ctrl+scroll zoom, drag panning, and the button that opens the diagram in a new tab. Copy the template wholesale rather than reconstructing the pattern, and copy its sibling `templates/vendor/` directory so the page can load the pinned Mermaid script.
 
-**Mermaid scaling.** Diagrams with 10+ nodes render too small by default. For 10–12 nodes, increase `fontSize` in themeVariables to 18–20px and set `INITIAL_ZOOM` to 1.5–1.6. For 15+ elements, don't try to scale, use the hybrid pattern instead (simple Mermaid overview + CSS Grid cards). See "Architecture / system diagrams" below.
+**Mermaid scaling.** Diagrams with 10+ nodes render too small by default. For 10–12 nodes, increase `fontSize` in themeVariables to 18–20px and set `INITIAL_ZOOM` to 1.5–1.6. For 15+ elements, don't try to scale, use the hybrid pattern instead (simple Mermaid overview + CSS Grid cards). See "Architecture / system diagrams" in `./references/diagram-types.md`.
 
 **Mermaid layout direction.** Prefer `flowchart TD` (top-down) over `flowchart LR` (left-to-right) for complex diagrams. LR spreads horizontally and makes labels unreadable when there are many nodes. Use LR only for simple 3–4 node linear flows. See `./references/libraries.md` "Layout direction: TD vs LR".
 
@@ -147,7 +147,7 @@ See `./references/css-patterns.md` for image container styles (hero banners, inl
 
 Apply these principles to every diagram:
 
-**Typography is the diagram.** Pick a distinctive font pairing from the list in `./references/libraries.md`. Every page should use a different pairing from recent generations. The journalism font pairings (Playfair Display + Source Serif Pro for editorial broadsheet, Libre Baskerville + Fira Code for academic, Bitter + Inconsolata for newsroom) are listed alongside the upstream technical pairings.
+**Typography is the diagram.** Pick a distinctive font pairing from the list in `./references/libraries.md`. Every page should use a different pairing from recent generations. The journalism font pairings (Playfair Display + Source Serif 4 for editorial broadsheet, Libre Baskerville + Fira Code for academic, Bitter + Inconsolata for newsroom) are listed alongside the upstream technical pairings.
 
 **Forbidden as `--font-body`:** Inter, Roboto, Arial, Helvetica, system-ui alone. These are AI slop signals.
 
@@ -159,7 +159,7 @@ Apply these principles to every diagram:
 - Plus Jakarta Sans + Azeret Mono (rounded, approachable)
 
 **Good journalism pairings (use these for editorial / academic / newsroom contexts):**
-- Playfair Display + Source Serif Pro (classic newspaper)
+- Playfair Display + Source Serif 4 (classic newspaper)
 - DM Serif Display + DM Sans (contemporary magazine)
 - Libre Baskerville + Fira Code (research paper)
 - Bitter + Inconsolata (working newsroom document)
@@ -207,7 +207,7 @@ Put your primary aesthetic in `:root` and the alternate in the media query:
 
 Keep animations purposeful: entrance reveals, hover feedback, and user-initiated interactions. Nothing should glow or pulse on its own.
 
-**Accessibility.** All generated pages must meet WCAG 2.1 AA minimum. This means:
+**Accessibility.** All generated pages must meet WCAG 2.2 AA minimum. This means:
 - Color contrast ratios: 4.5:1 for text, 3:1 for large text and UI components
 - Status indicators use shape/text alongside color (never color alone)
 - Tables have proper `<thead>`, `<th scope>`, and `<caption>` elements
@@ -227,131 +227,11 @@ Keep animations purposeful: entrance reveals, hover feedback, and user-initiated
 
 ## Diagram types
 
-### Architecture / system diagrams
-Three approaches depending on complexity:
+Read the section for your content type in `./references/diagram-types.md` before you write the page. These rules apply to all of them:
 
-**Simple topology (under 10 elements):** Use Mermaid. A `graph TD` with custom `themeVariables` produces readable diagrams with automatic edge routing.
-
-**Text-heavy overviews (under 15 elements):** CSS Grid with explicit row/column placement. Sections as rounded cards with colored borders and monospace labels. Vertical flow arrows between sections. The reference template at `./templates/architecture.html` demonstrates this pattern with a newsroom CMS example. Use when cards need descriptions, code references, tool lists, or other rich content that Mermaid nodes can't hold.
-
-**Complex architectures (15+ elements):** Use the **hybrid pattern**, a simple Mermaid overview (5–8 nodes showing module relationships) followed by detailed CSS Grid cards for each module's internals. This gives you visual topology AND readable details. The overview diagram uses module names with `<small>` tags for key function names. The cards below show full function lists with new/modified badges. Never try to cram 15+ elements into a single Mermaid diagram, it will render unreadably small even with zoom controls.
-
-### Flowcharts / pipelines
-**Use Mermaid.** Automatic node positioning and edge routing produces proper diagrams with connecting lines, decision diamonds, and parallel branches, dramatically better than CSS flexbox with arrow characters. Prefer `graph TD` (top-down); use `graph LR` only for simple 3–4 node linear flows. Color-code node types with Mermaid's `classDef` or rely on `themeVariables` for automatic styling. Good for editorial workflows (pitch → assign → draft → edit → publish), FOIA request processes, verification workflows, story-routing pipelines.
-
-### Sequence diagrams
-**Use Mermaid.** Lifelines, messages, activation boxes, notes, and loops all need automatic layout. Use Mermaid's `sequenceDiagram` syntax. Style actors and messages via CSS overrides on `.actor`, `.messageText`, `.activation` classes. Good for showing interactions between reporters, editors, sources, and systems.
-
-### Data flow diagrams
-**Use Mermaid.** Data flow diagrams emphasize connections over boxes, exactly what Mermaid excels at. Use `graph TD` (or `graph LR` for simple linear flows) with edge labels for data descriptions. Thicker, colored edges for primary flows. Source/sink nodes styled differently from transform nodes via Mermaid's `classDef`.
-
-### Schema / ER diagrams
-**Use Mermaid.** Relationship lines between entities need automatic routing. Use Mermaid's `erDiagram` syntax with entity attributes. Style via `themeVariables` and CSS overrides on `.er.entityBox` and `.er.relationshipLine`.
-
-### State machines / decision trees
-**Use Mermaid.** Use `stateDiagram-v2` for states with labeled transitions. Supports nested states, forks, joins, and notes. Decision trees can use `graph TD` with diamond decision nodes.
-
-**`stateDiagram-v2` label caveat:** Transition labels have a strict parser, colons, parentheses, `<br/>`, HTML entities, and most special characters cause silent parse failures ("Syntax error in text"). If your labels need any of these (e.g. `cancel()`, `curate: true`, multi-line labels), use `flowchart TD` instead with rounded nodes and quoted edge labels (`|"label text"|`). Flowcharts handle all special characters and support `<br/>` for line breaks. Reserve `stateDiagram-v2` for simple single-word or plain-text labels.
-
-### Mind maps / hierarchical breakdowns
-**Use Mermaid.** Use `mindmap` syntax for hierarchical branching from a root node. Mermaid handles the radial layout automatically. Style with `themeVariables` to control node colors at each depth level.
-
-### Class diagrams
-**Use Mermaid.** Use `classDiagram` syntax for domain modeling, OOP design, and entity relationships with typed properties and methods. Supports relationships: association (`-->`), composition (`*--`), aggregation (`o--`), and inheritance (`<|--`). Add multiplicity labels (e.g. `"1" --> "*"`) and abstract/interface markers (`<<interface>>`, `<<abstract>>`). For simple entity boxes without OOP semantics (no methods, no inheritance), prefer `erDiagram` instead, it produces cleaner output for pure data modeling.
-
-### C4 architecture diagrams
-**Use Mermaid flowchart syntax, NOT native C4.** Use `graph TD` with `subgraph` blocks for C4 boundaries. Native `C4Context` hardcodes sharp corners, its own font, blue icons, and inline SVG colors that ignore `themeVariables`, it always clashes with custom palettes.
-
-**Flowchart-as-C4 pattern:** Persons → rounded nodes `(("Name"))`, systems → rectangles `["Name"]`, databases → cylinders `[("Name")]`, boundaries → `subgraph` blocks, relationships → labeled arrows `-->|"protocol"|`. Use `classDef` + `:::className` to visually differentiate external systems (e.g., dashed borders). This inherits `themeVariables`, `fontFamily`, and CSS overrides like every other Mermaid diagram.
-
-### Data tables / comparisons / audits
-Use a real `<table>` element, not CSS Grid pretending to be a table. Tables get accessibility, copy-paste behavior, and column alignment for free. The reference template at `./templates/data-table.html` demonstrates all patterns below in the context of a source verification audit.
-
-**Use proactively.** Any time you'd render an ASCII box-drawing table in the terminal, generate an HTML table instead. This includes: requirement audits (request vs plan), feature comparisons, status reports, configuration matrices, test result summaries, dependency lists, permission tables, API endpoint inventories, **source verification grids, FOIA request logs, document inventories, claim-by-claim audits**, any structured rows and columns.
-
-Layout patterns:
-- Sticky `<thead>` so headers stay visible when scrolling long tables
-- Alternating row backgrounds via `tr:nth-child(even)` (subtle, 2–3% lightness shift)
-- First column optionally sticky for wide tables with horizontal scroll
-- Responsive wrapper with `overflow-x: auto` for tables wider than the viewport
-- Column width hints via `<colgroup>` or `th` widths, let text-heavy columns breathe
-- Row hover highlight for scanability
-
-Status indicators (use styled `<span>` elements, never emoji):
-- Match/pass/yes/verified: colored dot or checkmark with green background
-- Gap/fail/no/unverified: colored dot or cross with red background
-- Partial/warning: amber indicator
-- Neutral/info: dim text or muted badge
-
-Cell content:
-- Wrap long text naturally, don't truncate or force single-line
-- Use `<code>` for technical references within cells
-- Secondary detail text in `<small>` with dimmed color
-- Keep numeric columns right-aligned with `tabular-nums`
-
-### Timeline / chronology / roadmap
-Vertical or horizontal timeline with a central line (CSS pseudo-element). Phase markers as circles on the line. Content cards branching left/right (alternating) or all to one side. Date labels on the line. Color progression from past (muted) to future (vivid). Good for investigation timelines, event chronologies, project histories.
-
-### Dashboard / metrics overview
-Card grid layout. Hero numbers large and prominent. Sparklines via inline SVG `<polyline>`. Progress bars via CSS `linear-gradient` on a div. For real charts (bar, line, pie), use the **locally vendored Chart.js asset** in `./references/libraries.md`. KPI cards with trend indicators (up/down arrows, percentage deltas). Good for newsroom analytics, grant reporting dashboards, audience metrics.
-
-### Source network
-Map relationships between sources in an investigation or story. Can use Mermaid for connection-heavy maps or CSS Grid cards for detail-heavy source profiles. Include: source name, role, credibility indicators, what they provided, cross-references to other sources. Color-code by source category (official records, named human, anonymous, document, expert).
-
-### Investigation map
-Connect entities (people, organizations, documents, events) with visual links. CSS Grid cards for entity profiles, Mermaid for relationship diagrams. Color-code by entity type. Show strength of connections. Good for investigative reporting, following the money, mapping power structures. The "investigation wall" aesthetic (red string, monochrome with red accents) suits this well.
-
-### Editorial workflow
-Mermaid flowchart showing story lifecycle: pitch → assign → research → draft → edit → legal review → copy edit → layout → publish → distribute. Color-code stages. Show decision gates (kill/revise/approve). Include role labels on transitions. The reference template at `./templates/mermaid-flowchart.html` demonstrates this pattern.
-
-### Story structure
-CSS Grid visualization of narrative arc. Show sections, word counts, source distribution, multimedia placement. Good for planning longform features or reviewing story architecture before publication.
-
-### Implementation plans
-
-For visualizing implementation plans, extension designs, or feature specifications. The goal is **understanding the approach**, not reading the full source code.
-
-**Don't dump full files.** Displaying entire source files inline overwhelms the page and defeats the purpose of a visual explanation. Instead:
-- Show **file structure with descriptions**, list functions/exports with one-line explanations
-- Show **key snippets only**, the 5–10 lines that illustrate the core logic
-- Use **collapsible sections** for full code if truly needed
-
-**Code blocks require explicit formatting.** Without `white-space: pre-wrap`, code runs together into an unreadable wall. See the "Code blocks" section in `./references/css-patterns.md` for the correct pattern.
-
-**Structure for implementation plans:**
-1. Overview/purpose (what problem does this solve?)
-2. Flow diagram (Mermaid or CSS cards)
-3. File structure with descriptions (not full code)
-4. Key implementation details (snippets)
-5. API/interface summary
-6. Usage examples
-
-### Documentation (READMEs, library docs, API references)
-
-When visualizing documentation, extract structure into visual elements:
-
-| Content | Visual treatment |
-|---------|------------------|
-| Features | Card grid (2–3 columns) |
-| Install/setup steps | Numbered cards or vertical flow |
-| API endpoints/commands | Table with sticky header |
-| Config options | Table |
-| Architecture | Mermaid diagram or CSS card layout |
-| Comparisons | Side-by-side panels or table |
-| Warnings/notes | Callout boxes |
-
-Don't just format the prose, transform it. A feature list becomes a card grid. Install steps become a numbered flow. An API reference becomes a table.
-
-### Prose accent elements
-
-Use these sparingly within visual pages to highlight key points or provide breathing room. See "Prose page elements" in `./references/css-patterns.md` for CSS patterns.
-
-- **Lead paragraph**, larger intro text to set context before diving into cards/grids
-- **Pull quote**, highlight a key insight; one per page maximum
-- **Callout box**, warnings, tips, important notes
-- **Section divider**, visual break between major sections
-
-**When to use:** A visual page explaining an essay might use a lead paragraph for the thesis, then cards for key arguments. A README visualization might use callout boxes for warnings but otherwise stay card/table-focused.
+- Use Mermaid when connections matter, and a real `<table>` for rows and columns.
+- Never put 15 or more elements in one Mermaid diagram. Use a simple overview of 5 to 8 nodes, then CSS Grid cards for the details.
+- Do not dump full source files. Show structure, key snippets, and a collapsed section when the full text is needed.
 
 ## Slide deck mode
 
@@ -378,8 +258,9 @@ An alternative output format for presenting content as a magazine-quality slide 
 Every diagram is a deployable `.html` file plus an optional local `vendor/`
 directory for lockfile-verified libraries. The Mermaid reference templates ship
 their required core bundle in `templates/vendor/`; preserve that sibling
-directory when copying a template. Do not fetch executable code from a runtime
-CDN. Structure:
+directory when copying a template. Load each library as a classic script,
+because browsers block module imports in a page opened from disk. Do not fetch
+executable code from a runtime CDN. Structure:
 
 ```html
 <!DOCTYPE html>
@@ -403,31 +284,7 @@ CDN. Structure:
 
 ## Sharing pages
 
-Share visual explainer pages instantly via Vercel when a Pi-compatible `vercel-deploy` skill is available. No account or authentication required.
-
-**Usage with the installed skill path:**
-```bash
-bash ~/.pi/agent/skills/visual-explainer/scripts/share.sh <html-file>
-```
-
-If the skill lives somewhere else, use that install path instead, such as `~/.codex/skills/visual-explainer/scripts/share.sh`, `~/.config/opencode/skill/visual-explainer/scripts/share.sh`, or `./plugins/visual-explainer/scripts/share.sh` from a repository checkout.
-
-**How it works:**
-1. Runs the `share.sh` script from the installed `visual-explainer` skill directory
-2. Copies HTML file to temp directory as `index.html`
-3. Deploys via the Pi-compatible `vercel-deploy` skill
-4. URL is live immediately, works in any browser
-
-**Requirements:**
-- vercel-deploy skill in a standard Pi-compatible skill location (in Pi: `pi install npm:vercel-deploy`)
-
-**Notes:**
-- Deployments are public, anyone with the URL can view
-- Preview deployments have configurable retention (default: 30 days)
-- Claim URL lets you transfer the deployment to your Vercel account
-- Other harnesses can generate and open HTML normally; `/share-page` depends on the Pi-compatible `vercel-deploy` script being available
-
-See `./commands/share-page.md` for the `/share-page` command template.
+`share-page` publishes a page with the Vercel CLI (`vercel deploy --temporary`), without an account. Read `./commands/share-page.md` first. The page is public, so get a clear yes from the user before you publish, and never publish unpublished or private material.
 
 ## Quality checks
 
@@ -437,36 +294,17 @@ Before delivering, verify:
 - **Both themes**: Toggle your OS between light and dark mode. Both should look intentional, not broken.
 - **Information completeness**: Does the diagram actually convey what the user asked for? Pretty but incomplete is a failure.
 - **No overflow**: Resize the browser to different widths. No content should clip or escape its container. Every grid and flex child needs `min-width: 0`. Side-by-side panels need `overflow-wrap: break-word`. Never use `display: flex` on `<li>` for marker characters, it creates anonymous flex items that can't shrink, causing lines with many inline `<code>` badges to overflow. Use absolute positioning for markers instead. See the Overflow Protection section in `./references/css-patterns.md`.
-- **Mermaid zoom controls**: Every `.mermaid-wrap` container must have zoom controls (+/−/reset/expand buttons), Ctrl/Cmd+scroll zoom, click-and-drag panning, and click-to-expand (clicking without dragging opens the diagram full-size in a new tab). The expand button (⛶) provides the same functionality. See `./references/css-patterns.md` for the full pattern including the `openMermaidInNewTab()` function.
+- **Mermaid zoom controls**: Every `.mermaid-wrap` container must have zoom controls (+/−/reset/expand buttons), Ctrl/Cmd+scroll zoom, and drag panning. The expand button (⛶) opens the diagram full size in a new tab.
 - **Accessibility**: Color contrast passes. Status indicators don't rely on color alone. Tables have proper semantic markup.
-- **File opens cleanly**: No console errors, no broken font loads, no layout shifts.
+- **File opens cleanly**: Open the file from disk and look at it. A diagram that shows raw text or "Syntax error in text" is a failure. No console errors, no broken font loads, no layout shifts.
 
 ## Anti-patterns (AI slop)
 
 These patterns are explicitly forbidden. They signal "AI-generated template" and undermine the skill's purpose of producing distinctive, high-quality diagrams. Review every generated page against this list.
 
-### Typography
+### Typography and color
 
-**Forbidden fonts as primary `--font-body`:**
-- Inter, the single most overused AI default
-- Roboto, Arial, Helvetica, generic system fallbacks promoted to primary
-- system-ui, sans-serif alone, no character, no intent
-
-**Required:** Pick from the font pairings in `./references/libraries.md`. Every generation should use a different pairing from the last.
-
-### Color palette
-
-**Forbidden accent colors:**
-- Indigo-500/violet-500 (`#8b5cf6`, `#7c3aed`, `#a78bfa`), Tailwind's default purple range
-- The cyan + magenta + pink neon gradient combination (`#06b6d4` → `#d946ef` → `#f472b6`)
-- Any palette that could be described as "Tailwind defaults with purple/pink/cyan accents"
-
-**Forbidden color effects:**
-- Gradient text on headings (`background: linear-gradient(...); background-clip: text;`), this screams AI-generated
-- Animated glowing box-shadows on cards (`box-shadow: 0 0 20px var(--glow); animation: glow 2s...`)
-- Multiple overlapping radial glows in accent colors creating a "neon haze"
-
-**Required:** Build palettes from the reference templates (terracotta/sage, teal/cyan, rose/cranberry, slate/blue) or derive from real IDE themes (Dracula, Nord, Solarized, Gruvbox, Catppuccin). Accents should feel intentional, not default.
+The forbidden fonts, accent colors, and animations are in "Style" above. Also forbidden: gradient text on headings, and overlapping radial glows that make a neon haze.
 
 ### Section headers
 
