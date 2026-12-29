@@ -1,17 +1,15 @@
 ---
 type: Reference
 title: "content-access skill"
-description: "Legal methods for accessing paywalled and geo-blocked content."
+description: "Legal ways to read paywalled or region-blocked material."
 source: ["research-toolkit/skills/content-access/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "research-toolkit"]
 ---
 # content-access skill
 
-Legal methods for accessing paywalled and geo-blocked content. Use when researching
-behind paywalls, accessing academic papers, bypassing geographic restrictions, or
-finding open access alternatives. Covers Unpaywall, library databases, VPNs, and ethical
-access strategies for journalists and researchers.
+Legal ways to read paywalled or region-blocked material. Use to find a free copy of a
+paper, get library access, or ask an author for a copy.
 
 Part of the [research-toolkit plugin](../plugins/research-toolkit.md). Source: `research-toolkit/skills/content-access/SKILL.md`.

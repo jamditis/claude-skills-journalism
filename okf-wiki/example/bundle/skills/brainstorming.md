@@ -1,16 +1,15 @@
 ---
 type: Reference
 title: "brainstorming skill"
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior."
+description: "Explores intent and design before implementation."
 source: ["superjawn/skills/brainstorming/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "superjawn"]
 ---
 # brainstorming skill
 
-You MUST use this before any creative work - creating features, building components,
-adding functionality, or modifying behavior. Explores user intent, requirements and
-design before implementation.
+Explores intent and design before implementation. MUST use before creating or modifying
+any feature, component, or behavior.
 
 Part of the [superjawn plugin](../plugins/superjawn.md). Source: `superjawn/skills/brainstorming/SKILL.md`.

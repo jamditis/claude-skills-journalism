@@ -318,7 +318,7 @@ These five skills ship together as the [video-toolkit](./video-toolkit/) plugin.
 
 Hooks are automated checks that run at specific points in your workflow. Most are **non-blocking warnings**. `one-way-door-check` and `no-ai-attribution` block until you resolve them. `prose-question-guard` blocks a stop once to move a question into `AskUserQuestion`.
 
-The 17 standalone hooks in [`hooks/`](./hooks/) are optional and installed manually from their reference files. Installing a skill package does not enable these top-level hooks. The [prose question guard](./hooks/prose-question-guard.md) uses Python 3 on Windows, macOS, and Linux; its [public guide](https://skills.amditis.tech/prose-question-guard/) includes platform-specific setup and an example from my Claude Code session.
+The 17 standalone hooks in [`hooks/`](./hooks/) are optional. Copy the hook file and its script, then add the settings shown in the file. Installing a skill package does not enable these top-level hooks. The [prose question guard](./hooks/prose-question-guard.md) uses Python 3 on Windows, macOS, and Linux; its [public guide](https://skills.amditis.tech/prose-question-guard/) includes platform-specific setup and an example from my Claude Code session.
 
 ### Writing quality hooks
 
@@ -364,7 +364,7 @@ The 17 standalone hooks in [`hooks/`](./hooks/) are optional and installed manua
 |------|-------|-------------|
 | [one-way-door-check](./hooks/one-way-door-check.md) | PreToolUse | Block creation of files representing irreversible architectural decisions |
 | [bug-report-detector](./hooks/bug-report-detector.md) | UserPromptSubmit | Detect bug reports and remind the agent to establish the failure before fixing it |
-| [pre-commit-review](./hooks/pre-commit-review.md) | PreToolUse | Surface the staged diff for line-by-line review before a commit, and flag deletions of safety-critical guardrails |
+| [pre-commit-review](./hooks/pre-commit-review.md) | PreToolUse | Show Claude the staged and unstaged changes at each commit, and ask first when a change removes a safety rule |
 | [no-ai-attribution](./hooks/no-ai-attribution.md) | PreToolUse | Block AI authorship credit in commits, PR bodies, and comments before they land |
 
 ## Skill structure

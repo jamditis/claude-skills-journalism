@@ -1,17 +1,16 @@
 ---
 type: Reference
 title: "web-scraping skill"
-description: "Web scraping with anti-bot bypass, content extraction, undocumented APIs and poison pill detection."
+description: "Collect data from public web pages that have no usable API or export."
 source: ["dev-toolkit/skills/web-scraping/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "dev-toolkit"]
 ---
 # web-scraping skill
 
-Web scraping with anti-bot bypass, content extraction, undocumented APIs and poison pill
-detection. Use when extracting content from websites, handling paywalls, implementing
-scraping cascades or processing social media. Covers requests, trafilatura, Playwright
-with stealth mode, yt-dlp and instaloader patterns.
+Collect data from public web pages that have no usable API or export. Use to write or
+fix a scraper, extract article text, render a JavaScript page, handle a 403, CAPTCHA, or
+paywall response, or archive public video and post metadata with yt-dlp.
 
 Part of the [dev-toolkit plugin](../plugins/dev-toolkit.md). Source: `dev-toolkit/skills/web-scraping/SKILL.md`.

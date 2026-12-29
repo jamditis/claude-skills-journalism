@@ -1,17 +1,15 @@
 ---
 type: Reference
 title: "Document design skill"
-description: "This skill should be used when the user asks to \"create a proposal\", \"design a report\", \"make a one-pager\", \"build a PDF\", \"create a newsletter\", \"design…"
+description: "Creates print-ready HTML that exports to PDF."
 source: ["pdf-playground/skills/document-design/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "pdf-playground"]
 ---
 # Document design skill
 
-This skill should be used when the user asks to "create a proposal", "design a report",
-"make a one-pager", "build a PDF", "create a newsletter", "design slides", "make event
-materials", "design a flyer", or needs help with print-ready HTML documents. Provides
-brand configuration, CSS patterns for print layout, and document design best practices.
+Creates print-ready HTML that exports to PDF. Use to make a proposal, report, one-pager,
+newsletter, slides, or flyer.
 
 Part of the [pdf-playground plugin](../plugins/pdf-playground.md). Source: `pdf-playground/skills/document-design/SKILL.md`.

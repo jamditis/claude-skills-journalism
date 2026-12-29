@@ -1,19 +1,17 @@
 ---
 type: Reference
 title: "vibe-coding skill"
-description: "Methodology for effective AI-assisted software development."
+description: "Plan, checkpoint, and test a build in which an AI coding agent writes most of the code."
 source: ["dev-toolkit/skills/vibe-coding/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "dev-toolkit"]
 ---
 # vibe-coding skill
 
-Methodology for effective AI-assisted software development. Use when helping users build
-software with AI coding assistants, debugging AI-generated code, planning features for
-AI implementation, managing version control in AI workflows, or when users mention "vibe
-coding," Claude Code, Cursor, GitHub Copilot, Aider, Continue, Cline, Codex, Windsurf,
-or similar AI coding tools. Provides strategies for planning, testing, debugging, and
-iterating on code written with LLM assistance.
+Plan, checkpoint, and test a build in which an AI coding agent writes most of the code.
+Use when the user asks how to run such a project, wants to recover from repeated failed
+AI fixes, or needs instruction files that several coding tools share. Not for ordinary
+coding requests.
 
 Part of the [dev-toolkit plugin](../plugins/dev-toolkit.md). Source: `dev-toolkit/skills/vibe-coding/SKILL.md`.

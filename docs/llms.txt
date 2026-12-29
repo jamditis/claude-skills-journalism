@@ -147,7 +147,7 @@ The standalone top-level hooks require manual setup from their reference files. 
 ### Development
 - one-way-door-check, blocks irreversible architectural decisions
 - bug-report-detector, detects when user is describing a bug
-- pre-commit-review, surfaces the staged diff for review before a commit and flags removed guardrails
+- pre-commit-review, shows Claude the staged and unstaged changes at each commit, and asks first when a change removes a safety rule
 - no-ai-attribution, blocks AI authorship credit in commits, PR bodies, and comments
 
 ## Plugins

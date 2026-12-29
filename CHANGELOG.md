@@ -32,7 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item sections to the retrospective templates.
 - **research-toolkit 1.2.0:** updates all six skills for December 2026: current
   funder, publisher, API, and archive rules, working code samples, and reference
-  files.
+  files. `content-access` no longer includes the bookmarklet that stripped soft
+  paywall overlays, and it stays out. Use reader mode, library access, or an open
+  copy.
 - **security-toolkit 1.4.0:** updates all five skills and hotpatch for December 2026:
   npm 12, pnpm 12, and bun 1.5 cooldowns, corrected Express and login samples, and a
   fixed hotpatch sandbox.

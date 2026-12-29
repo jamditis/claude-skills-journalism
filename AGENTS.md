@@ -318,7 +318,7 @@ The top-level hooks are optional manual installs. Follow each hook's reference f
 |------|-------|---------|
 | one-way-door-check | PreToolUse(Write) | Block irreversible architectural decisions |
 | bug-report-detector | UserPromptSubmit | Detect bug reports |
-| pre-commit-review | PreToolUse(Bash) | Surface staged diff for review; flag guardrail deletions |
+| pre-commit-review | PreToolUse(Bash) | Show Claude the staged and unstaged changes at each commit, and ask first when a change removes a safety rule |
 | no-ai-attribution | PreToolUse(Bash) | Block AI authorship credit in commits, PR bodies, and comments |
 
 ## Installation

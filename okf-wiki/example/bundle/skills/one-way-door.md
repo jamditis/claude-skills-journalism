@@ -1,17 +1,17 @@
 ---
 type: Reference
 title: "one-way-door skill"
-description: "Use this skill when creating new files that represent architectural decisions, data models, infrastructure configs, auth boundaries, API contracts, CI/CD…"
+description: "Pause for the user's decision before creating something that is costly to reverse - a database schema, public API contract, auth model, event schema, infrastructure, or CI pipeline."
 source: ["dev-toolkit/skills/one-way-door/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "dev-toolkit"]
 ---
 # one-way-door skill
 
-Use this skill when creating new files that represent architectural decisions, data
-models, infrastructure configs, auth boundaries, API contracts, CI/CD pipelines, or
-event systems. Flags irreversible decisions and forces a discussion about trade-offs
-before committing.
+Pause for the user's decision before creating something that is costly to reverse - a
+database schema, public API contract, auth model, event schema, infrastructure, or CI
+pipeline. Use before writing the first version of such a file, not for edits, styling,
+tests, or docs.
 
 Part of the [dev-toolkit plugin](../plugins/dev-toolkit.md). Source: `dev-toolkit/skills/one-way-door/SKILL.md`.

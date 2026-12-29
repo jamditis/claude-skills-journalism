@@ -1,17 +1,16 @@
 ---
 type: Reference
 title: "electron-dev skill"
-description: "Electron desktop application development with React, TypeScript, and Vite."
+description: "Build, secure, and package Electron desktop apps, including those with React, TypeScript, and Vite."
 source: ["dev-toolkit/skills/electron-dev/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "dev-toolkit"]
 ---
 # electron-dev skill
 
-Electron desktop application development with React, TypeScript, and Vite. Use when
-building desktop apps, implementing IPC communication, managing windows/tray, handling
-PTY terminals, integrating WebRTC/audio, or packaging with electron-builder. Covers
-patterns from AudioBash, Yap, and Pisscord projects.
+Build, secure, and package Electron desktop apps, including those with React,
+TypeScript, and Vite. Use for IPC, preload scripts, windows, trays, node-pty,
+electron-builder, signing, and notarization.
 
 Part of the [dev-toolkit plugin](../plugins/dev-toolkit.md). Source: `dev-toolkit/skills/electron-dev/SKILL.md`.

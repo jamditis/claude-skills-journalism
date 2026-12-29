@@ -1,18 +1,17 @@
 ---
 type: Reference
 title: "social-media-intelligence skill"
-description: "Social media monitoring, narrative tracking, and open-source intelligence for journalists."
+description: "Investigate how a claim spreads on social platforms, whether accounts act together, and which platform data a journalist can lawfully get."
 source: ["journalism-core/skills/social-media-intelligence/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "journalism-core"]
 ---
 # social-media-intelligence skill
 
-Social media monitoring, narrative tracking, and open-source intelligence for
-journalists. Use when tracking viral content spread, analyzing coordinated campaigns,
-monitoring breaking news on social platforms, investigating accounts for authenticity,
-or detecting misinformation patterns. Essential for reporters covering online narratives
-and digital investigations.
+Investigate how a claim spreads on social platforms, whether accounts act together, and
+which platform data a journalist can lawfully get. Use for narrative tracing,
+coordination analysis, account vetting, and platform API access. To authenticate one
+post, image, or video, use source-verification.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/social-media-intelligence/SKILL.md`.

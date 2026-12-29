@@ -1,16 +1,15 @@
 ---
 type: Reference
 title: "story-pitch skill"
-description: "Craft effective story pitches for different publication types and formats."
+description: "Write story pitches: daily news, features, investigations, op-eds, and freelance query letters."
 source: ["journalism-core/skills/story-pitch/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "journalism-core"]
 ---
 # story-pitch skill
 
-Craft effective story pitches for different publication types and formats. Use when
-pitching to editors, preparing query letters, or developing story angles. Includes
-templates for daily news, features, investigations, op-eds, and freelance queries.
+Write story pitches: daily news, features, investigations, op-eds, and freelance query
+letters. Use when pitching an editor or turning a topic into an angle.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/story-pitch/SKILL.md`.

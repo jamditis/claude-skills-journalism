@@ -10,7 +10,7 @@ tags: [plugin, security]
 # security-toolkit plugin
 
 Skills (pre-deployment OWASP checklist, secure authentication, API
-hardening, npm/bun supply-chain hardening, private-repo secret scanning) and the `/security-toolkit:hotpatch`
+hardening, npm, pnpm, and bun supply-chain hardening, private-repo secret scanning) and the `/security-toolkit:hotpatch`
 command for a sandboxed pre-install scan plus cooldown bypass.
 
 ## Skills

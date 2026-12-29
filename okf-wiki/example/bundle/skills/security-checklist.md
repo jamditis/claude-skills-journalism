@@ -1,18 +1,15 @@
 ---
 type: Reference
 title: "security-checklist skill"
-description: "Pre-deployment security audit for web applications, organized by OWASP Top 10:2025 categories."
+description: "Pre-deployment security audit organized by OWASP Top 10."
 source: ["security-toolkit/skills/security-checklist/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "security-toolkit"]
 ---
 # security-checklist skill
 
-Pre-deployment security audit for web applications, organized by OWASP Top 10:2025
-categories. Use when reviewing code before shipping, auditing an existing application,
-or when users mention "security review," "ready to deploy," "going to production," or
-express concern about vulnerabilities. Covers access control, supply chain,
-cryptography, injection, auth, integrity, logging, and exception handling.
+Pre-deployment security audit organized by OWASP Top 10. Use when reviewing code before
+shipping or going to production.
 
 Part of the [security-toolkit plugin](../plugins/security-toolkit.md). Source: `security-toolkit/skills/security-checklist/SKILL.md`.

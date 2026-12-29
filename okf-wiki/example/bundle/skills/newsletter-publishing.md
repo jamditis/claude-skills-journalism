@@ -1,18 +1,16 @@
 ---
 type: Reference
 title: "newsletter-publishing skill"
-description: "Email newsletter workflows for journalists and researchers."
+description: "Plan, build, and send an email newsletter: strategy, HTML template, list hygiene, Gmail/Yahoo/Outlook sender rules, consent law, platform choice, and metrics."
 source: ["journalism-core/skills/newsletter-publishing/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "journalism-core"]
 ---
 # newsletter-publishing skill
 
-Email newsletter workflows for journalists and researchers. Use when creating, managing,
-or optimizing email newsletters, building subscriber lists, designing email templates,
-analyzing engagement metrics, or planning newsletter content calendars. For independent
-journalists, academic communicators, and media organizations building direct audience
-relationships.
+Plan, build, and send an email newsletter: strategy, HTML template, list hygiene,
+Gmail/Yahoo/Outlook sender rules, consent law, platform choice, and metrics. Use when
+starting, moving, or fixing a newsletter.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/newsletter-publishing/SKILL.md`.

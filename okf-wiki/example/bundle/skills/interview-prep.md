@@ -1,17 +1,16 @@
 ---
 type: Reference
 title: "interview-prep skill"
-description: "Prepare for journalism interviews with research checklists, question frameworks, and attribution guidelines."
+description: "Prepare for a journalism interview: background research, questions, attribution terms, and one-party or all-party recording-consent law."
 source: ["journalism-core/skills/interview-prep/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "journalism-core"]
 ---
 # interview-prep skill
 
-Prepare for journalism interviews with research checklists, question frameworks, and
-attribution guidelines. Use when preparing to interview sources, planning follow-up
-questions, or managing interview logistics. Covers consent, recording laws, and
-professional protocols.
+Prepare for a journalism interview: background research, questions, attribution terms,
+and one-party or all-party recording-consent law. Use before an interview. For audio,
+transcripts, and quotes afterward, use interview-transcription.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/interview-prep/SKILL.md`.
