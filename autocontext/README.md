@@ -88,7 +88,9 @@ A merge on github.com doesn't use the driver. If GitHub reports a conflict, merg
 
 ## Settings
 
-Defaults for all projects are in `~/.claude/autocontext.json`. A project's `.autocontext/config.json` takes the same keys and wins.
+Defaults for all projects are in `~/.claude/autocontext.json`. A project's `.autocontext/config.json` takes the same keys and wins. The exception is the two limits for `/autocontext:evolve` in `skill_learning`: they come only from the global file, because all projects share the lessons about a skill.
+
+A session belongs to the folder where it started. If Claude moves to another worktree during the session, the lessons still go to the first folder.
 
 | Key | Default | Description |
 |-----|---------|-------------|

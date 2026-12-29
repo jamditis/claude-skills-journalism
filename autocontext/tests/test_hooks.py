@@ -234,6 +234,29 @@ def test_a_waiting_hook_writes_nothing_after_autocontext_is_turned_off(work):
     assert not state.parent.exists()
 
 
+def test_turning_off_works_after_the_folder_is_gone(work):
+    work.prompt("no, use pnpm instead of npm")
+    folder = work.root / ".autocontext"
+    saved = {path.name: path.read_text() for path in folder.iterdir()}
+    shutil.rmtree(folder)
+    work.cli("disable")
+    folder.mkdir()
+    for name, text in saved.items():
+        (folder / name).write_text(text)
+    assert work.hook("SessionStart", source="startup") is None
+
+
+def test_a_project_section_keeps_the_other_global_keys(work):
+    learning = {"enabled": True, "scope": "all"}
+    settings = Path(work.env["CLAUDE_CONFIG_DIR"], "autocontext.json")
+    settings.parent.mkdir(exist_ok=True)
+    settings.write_text(json.dumps({"skill_learning": learning}))
+    (work.root / ".autocontext" / "config.json").write_text(
+        json.dumps({"skill_learning": {"scope": ["web-scraping"]}}))
+    assert work.cli("status")["config"]["skill_learning"] == {
+        "enabled": True, "scope": ["web-scraping"]}
+
+
 def test_old_lessons_lose_confidence_once_not_once_per_session(work):
     path = work.root / ".autocontext" / "lessons.json"
     path.write_text(json.dumps([{"id": "old", "text": "Old", "confidence": 0.9,

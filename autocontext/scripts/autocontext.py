@@ -126,8 +126,11 @@ class Project:
         self.baselines_path = os.path.join(self.state, "baselines.json")
 
     def enabled(self):
-        return (os.path.isfile(self.consent_path) and os.path.isdir(self.dir)
+        return (self.has_consent() and os.path.isdir(self.dir)
                 and not os.path.islink(self.dir))
+
+    def has_consent(self):
+        return os.path.isfile(self.consent_path)
 
     def lock(self):
         # Beside the state folder, so that deleting the folder keeps the lock.
@@ -150,10 +153,14 @@ class Project:
         return os.path.join(self.state, f"session-{name}.json")
 
     def config(self):
-        """Defaults, then the user's global file, then the project's file."""
+        """The user's global file, then the project's file, key by key in each section."""
         merged = {}
         for path in (global_config_path(), os.path.join(self.dir, "config.json")):
-            merged.update(read_json(path, {}, dict))
+            for key, value in read_json(path, {}, dict).items():
+                old = merged.get(key)
+                if isinstance(old, dict) and isinstance(value, dict):
+                    value = {**old, **value}
+                merged[key] = value
         return merged
 
 
@@ -165,14 +172,14 @@ def global_config_path():
     return os.path.join(claude_dir(), "autocontext.json")
 
 
-def find_project(data_dir, start):
+def find_project(data_dir, start, accept=Project.enabled):
     """The enabled project that holds `start`, looking no higher than its Git root."""
     if not os.path.isdir(os.path.join(data_dir, "projects")):
         return None
     folder = os.path.realpath(start)
     while True:
         project = Project(folder, data_dir)
-        if project.enabled():
+        if accept(project):
             return project
         parent = os.path.dirname(folder)
         if parent == folder or os.path.exists(os.path.join(folder, ".git")):
@@ -703,7 +710,9 @@ def main():
         if args.action == "enable":
             result = enable(Project(os.path.realpath(args.project), args.data), args.share)
         else:
-            project = find_project(args.data, args.project)
+            # A project can be turned off after its .autocontext folder is gone.
+            accept = Project.has_consent if args.action == "disable" else Project.enabled
+            project = find_project(args.data, args.project, accept)
             if project is None:
                 print("autocontext is not enabled for this project. Run /autocontext:init.",
                       file=sys.stderr)
