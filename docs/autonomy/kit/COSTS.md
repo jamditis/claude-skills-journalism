@@ -108,4 +108,5 @@ Checked in December 2026. Check the current terms for your own accounts:
 - **Copilot review has two meters.** GitHub
   [bills Copilot in AI Credits](https://github.blog/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/)
   since June 1, 2026, and Copilot code review also uses Actions minutes on private
-  repos. A review that runs locally through a CLI uses neither.
+  repos. A local review through Claude Code or Codex uses neither. A local
+  review through Copilot CLI still uses AI Credits.
