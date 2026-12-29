@@ -146,7 +146,7 @@ When you use `/pdf-playground:preview` to open a document, a wrapper page opens 
 - **Layout**, Button groups for stat columns, dropdown for heading case
 - **Undo/Redo**, Step backward and forward through your changes
 
-Every change you make applies instantly in the preview. A "Pending changes" list at the bottom tracks your adjustments. When you're ready, click **Copy changes**, it puts a formatted prompt on your clipboard that you can paste back into the conversation. Claude applies those changes to the actual HTML source file.
+Every change you make applies instantly in the preview. A "Changes" list at the bottom tracks your adjustments. When you're ready, click **Copy changes**, it puts a formatted prompt on your clipboard that you can paste back into the conversation. Claude applies those changes to the actual HTML source file.
 
 The panel collapses to a thin sidebar tab when you don't need it. It's hidden during print, so it won't appear if you print to PDF. Your document HTML stays completely unchanged, the controls live in the wrapper page, separate from your document.
 

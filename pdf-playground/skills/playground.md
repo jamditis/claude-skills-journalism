@@ -43,7 +43,7 @@ When previewing a document, a wrapper page opens with your document in an iframe
 - **Layout**, Button groups for stat columns, select for heading case
 - **Undo/Redo**, Step backward and forward through your changes
 
-Changes apply instantly to the preview. A "Pending changes" list at the bottom tracks everything you've adjusted. Click "Copy changes" to get a prompt you can paste back into the conversation. The panel collapses to a thin sidebar tab when you don't need it.
+Changes apply instantly to the preview. A "Changes" list at the bottom tracks everything you've adjusted. Click "Copy changes" to get a prompt you can paste back into the conversation. The panel collapses to a thin sidebar tab when you don't need it.
 
 ## Interactive commands
 
