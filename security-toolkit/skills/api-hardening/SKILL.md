@@ -121,9 +121,16 @@ const loginAccountLimiter = rateLimit({
   keyGenerator: accountKey
 });
 
-// Very strict limit for password reset
-const passwordResetLimiter = rateLimit({
-  store: makeStore('rl:reset:'),
+// Password reset: a limit per IP, and a stricter one per account. Without the
+// IP limit, one caller could try a different email address on every request.
+const resetIpLimiter = rateLimit({
+  store: makeStore('rl:reset-ip:'),
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 10,
+  message: { error: 'Too many password reset requests' }
+});
+const resetAccountLimiter = rateLimit({
+  store: makeStore('rl:reset-account:'),
   windowMs: 60 * 60 * 1000, // 1 hour
   limit: 3, // 3 requests per hour
   message: { error: 'Too many password reset requests' },
@@ -133,7 +140,7 @@ const passwordResetLimiter = rateLimit({
 // Apply limiters after express.json(), because accountKey reads req.body
 app.use('/api/', apiLimiter);
 app.use('/auth/login', loginIpLimiter, loginAccountLimiter);
-app.use('/auth/forgot-password', passwordResetLimiter);
+app.use('/auth/forgot-password', resetIpLimiter, resetAccountLimiter);
 ```
 
 ### Sliding window implementation (custom)

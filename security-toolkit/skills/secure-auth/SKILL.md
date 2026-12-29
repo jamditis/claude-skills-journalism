@@ -1112,23 +1112,37 @@ app.post('/auth/reset-password', async (req, res) => {
   // Hash the provided token to compare with stored hash
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
 
-  // Claim the token in one statement, so two requests cannot both use it
-  const result = await db.query(
-    `UPDATE password_resets SET used = true
-     WHERE token_hash = $1 AND expires_at > NOW() AND used = false
-     RETURNING user_id`,
+  // Check the token first, so a bad token does not cost a slow hash
+  const valid = await db.query(
+    `SELECT 1 FROM password_resets
+     WHERE token_hash = $1 AND expires_at > NOW() AND used = false`,
     [tokenHash]
+  );
+  if (valid.rows.length === 0) {
+    return res.status(400).json({ error: 'Invalid or expired token' });
+  }
+
+  const hashedPassword = await argon2.hash(newPassword, ARGON2_OPTS);
+
+  // Claim the token and store the password in one statement. Two requests
+  // cannot both use the token, and a failure leaves the token usable.
+  const result = await db.query(
+    `WITH claimed AS (
+       UPDATE password_resets SET used = true
+       WHERE token_hash = $1 AND expires_at > NOW() AND used = false
+       RETURNING user_id
+     )
+     UPDATE users SET password_hash = $2 FROM claimed
+     WHERE users.id = claimed.user_id
+     RETURNING users.id`,
+    [tokenHash, hashedPassword]
   );
 
   if (result.rows.length === 0) {
     return res.status(400).json({ error: 'Invalid or expired token' });
   }
 
-  const userId = result.rows[0].user_id;
-
-  // Hash new password with argon2id and store it
-  const hashedPassword = await argon2.hash(newPassword, ARGON2_OPTS);
-  await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hashedPassword, userId]);
+  const userId = result.rows[0].id;
 
   // Invalidate all existing sessions and refresh-token families for this user.
   // connect-redis keys sessions by session ID, so keep a user-to-session index
@@ -1361,9 +1375,10 @@ app.post('/auth/login', async (req, res) => {
     }
 
     // Record the step. No row back means a parallel request used this code.
+    // COALESCE covers accounts that enrolled before this column existed.
     const claimed = await db.query(
       `UPDATE users SET mfa_last_step = $1
-       WHERE id = $2 AND mfa_last_step < $1 RETURNING id`,
+       WHERE id = $2 AND COALESCE(mfa_last_step, 0) < $1 RETURNING id`,
       [check.timeStep, user.id]
     );
     if (claimed.rows.length === 0) {
