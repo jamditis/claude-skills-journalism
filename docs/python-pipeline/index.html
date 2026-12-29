@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Python data processing pipelines with modular architecture. Use when building content processing workflows, implementing dispatcher patterns, integrating Google Sheets/Drive APIs, or creating batch processing systems. Covers patterns from rosen-scraper, image-analyzer, and social-scraper projects.">
+    <meta name="description" content="Build Python batch pipelines that fetch, transform, and store records, and that can stop and resume safely. Use for content processing jobs, routing by content type, rate limits, concurrent fetches, Google Sheets output, or Gemini enrichment.">
     <title>Python pipeline - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/python-pipeline.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Python pipeline - Agent skills for journalism">
-    <meta property="og:description" content="Python data processing pipelines with modular architecture. Use when building content processing workflows, implementing dispatcher patterns, integrating Google Sheets/Drive APIs, or creating batch processing systems. Covers patterns from rosen-scraper, image-analyzer, and social-scraper projects.">
+    <meta property="og:description" content="Build Python batch pipelines that fetch, transform, and store records, and that can stop and resume safely. Use for content processing jobs, routing by content type, rate limits, concurrent fetches, Google Sheets output, or Gemini enrichment.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/python-pipeline/">
     <meta property="og:image" content="https://skills.amditis.tech/python-pipeline/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Python pipeline - Agent skills for journalism">
-    <meta name="twitter:description" content="Python data processing pipelines with modular architecture. Use when building content processing workflows, implementing dispatcher patterns, integrating Google Sheets/Drive APIs, or creating batch processing systems. Covers patterns from rosen-scraper, image-analyzer, and social-scraper projects.">
+    <meta name="twitter:description" content="Build Python batch pipelines that fetch, transform, and store records, and that can stop and resume safely. Use for content processing jobs, routing by content type, rate limits, concurrent fetches, Google Sheets output, or Gemini enrichment.">
     <meta name="twitter:image" content="https://skills.amditis.tech/python-pipeline/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -159,10 +159,10 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 Development skill
             </div>
             <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">Python pipeline</h1>
-            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-10-23T22:37:32-04:00" data-updated-slug="python-pipeline">Updated <time datetime="2026-10-23T22:37:32-04:00">Oct 23, 2026</time></p>
+            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T14:14:32-05:00" data-updated-slug="python-pipeline">Updated <time datetime="2026-12-29T14:14:32-05:00">Dec 29, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
-                Python data processing pipelines with modular architecture for content processing workflows, dispatcher patterns, and batch processing systems.
+                Python batch pipelines that fetch, transform, and store records, and that can stop and resume safely.
             </p>
         </div>
             <p class="relative z-10 max-w-6xl mx-auto px-6 pt-6 text-sm text-white">
@@ -191,13 +191,13 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Integrating Google Sheets and Drive APIs
+                    Writing results to Google Sheets
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Creating batch processing systems with resume capability
+                    Running batch jobs that can stop and resume
                 </li>
             </ul>
         </section>
@@ -208,27 +208,27 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Modular architecture</h3>
-                    <p class="text-sm text-clay/70">Project structure with workflow orchestrators, dispatchers, processor classes, and service integrations.</p>
+                    <p class="text-sm text-clay/70">A small package that keeps fetching, processing, and storage apart, so that each part can be tested alone.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Dispatcher pattern</h3>
-                    <p class="text-sm text-clay/70">Route content to appropriate processors based on URL patterns and content types using Protocol classes.</p>
+                    <p class="text-sm text-clay/70">Route each item to a processor by its exact host or content type.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Google Sheets integration</h3>
-                    <p class="text-sm text-clay/70">Complete gspread patterns for reading, writing, batch updates, and finding rows by ID.</p>
+                    <p class="text-sm text-clay/70">gspread patterns for reading, batch writes, and updating a row by ID, without running scraped text as a formula.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Progress tracking</h3>
-                    <p class="text-sm text-clay/70">Resume capability with JSON-based state persistence, processed ID tracking, and error logging.</p>
+                    <p class="text-sm text-clay/70">A SQLite store that records each item, so a restarted job skips finished work and retries failures.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
-                    <h3 class="font-semibold mb-2">Gemini AI integration</h3>
-                    <p class="text-sm text-clay/70">Entity extraction, categorization, and image classification with cost tracking.</p>
+                    <h3 class="font-semibold mb-2">Gemini enrichment</h3>
+                    <p class="text-sm text-clay/70">Entity extraction with the Google Gen AI SDK and a schema that checks each answer.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Rate limiting</h3>
-                    <p class="text-sm text-clay/70">Decorators and custom rate limiters with backoff for API calls.</p>
+                    <p class="text-sm text-clay/70">A limiter for one process, a concurrency cap for async fetches, and retries that respect the server.</p>
                 </div>
             </div>
         </section>
@@ -287,7 +287,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-1 rounded">Watch out</span>
                         <div>
                             <h3 class="font-semibold">Google Sheets cell limits</h3>
-                            <p class="text-sm text-clay/70 mt-1">Max cell length is 50,000 characters. Truncate long content before writing.</p>
+                            <p class="text-sm text-clay/70 mt-1">A cell holds at most 50,000 characters. Store the full text elsewhere and write a link or an excerpt.</p>
                         </div>
                     </div>
                 </div>
@@ -296,7 +296,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-1 rounded">Watch out</span>
                         <div>
                             <h3 class="font-semibold">CSV encoding issues</h3>
-                            <p class="text-sm text-clay/70 mt-1">Always use <code>encoding='utf-8-sig'</code> for BOM handling when reading CSV files.</p>
+                            <p class="text-sm text-clay/70 mt-1">Read a CSV exported from Excel with <code>encoding='utf-8-sig'</code>, so that the first column name does not start with a hidden character.</p>
                         </div>
                     </div>
                 </div>
@@ -305,7 +305,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-1 rounded">Best practice</span>
                         <div>
                             <h3 class="font-semibold">Cache API responses</h3>
-                            <p class="text-sm text-clay/70 mt-1">Use <code>@lru_cache</code> to avoid redundant API calls and reduce costs.</p>
+                            <p class="text-sm text-clay/70 mt-1">Save each response in the job's database. An in-memory cache is lost when the process stops.</p>
                         </div>
                     </div>
                 </div>
@@ -346,7 +346,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="bg-gradient-to-br from-accent to-accentDark rounded-xl p-8 text-white">
                 <h2 class="font-display text-xl font-bold mb-3">Build data pipelines that don't break</h2>
                 <p class="text-white/80 mb-6 max-w-lg mx-auto text-sm">
-                    Modular architecture, rate limiting, and progress tracking in one skill.
+                    Dispatch, rate limits, and safe resume in one skill.
                 </p>
                 <a href="https://github.com/jamditis/claude-skills-journalism/tree/master/dev-toolkit/skills/python-pipeline" target="_blank" class="inline-flex items-center gap-2 bg-white text-accentDark px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-white/95 transition-colors" rel="noopener noreferrer">
                     View on GitHub

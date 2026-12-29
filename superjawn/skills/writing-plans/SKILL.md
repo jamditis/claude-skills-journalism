@@ -3,11 +3,10 @@ name: writing-plans
 description: Use when you have a spec or requirements for a multi-step task, before touching code
 ---
 <!--
-Adapted from obra/superpowers writing-plans skill (v5.0.7), MIT-licensed,
-copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
-v0.1.0 added a default-on research phase; v0.2.0 reverted that change
-and made writing-plans a pure consumer of the brainstorming spec
-(research belongs at the entry-point stage where work originates).
+Adapted from obra/superpowers writing-plans skill (v5.0.7, updated from v7.1.0),
+MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
+Consumer category: no research phase, since the spec already carries the
+research conclusions.
 See CREDITS.md.
 -->
 
@@ -15,16 +14,13 @@ See CREDITS.md.
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. Proportional tests. Frequent commits.
-
-Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
+A plan is the set of decisions that the implementer cannot make alone. Write it for a skilled developer who has zero context for this codebase, its tools, and its problem domain, and who may not design tests well. Tell them which files each task touches, the interfaces between tasks, the exact values from the spec, and how to check the result. DRY. YAGNI. Proportional tests. Frequent commits.
 
 **Announce at start:** "I'm using the superjawn:writing-plans skill to create the implementation plan."
 
-**Context:** This should be run in a dedicated worktree (set up via superjawn:using-git-worktrees).
-
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
+- Commit the plan by path: `git add -- "<path>" && git commit -m "<message>" -- "<path>"`. The execution skills can start a new worktree, and an uncommitted plan is not in it.
 
 ## Scope Check
 
@@ -41,9 +37,11 @@ Before defining tasks, map out which files will be created or modified and what 
 
 This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
 
-## Bite-Sized Task Granularity
+## Task and step size
 
-**Each step is one action (2-5 minutes):**
+A task is the smallest piece of work that has its own check and that a reviewer could reject while approving its neighbor. Put setup, configuration, and documentation in the task that needs them.
+
+**Each step is one action with a result you can check:**
 - "Run the check that shows the current behavior" - step
 - "Implement the minimal change" - step
 - "Run the same check and confirm the expected result" - step
@@ -60,13 +58,23 @@ specification or real data, not from the new code's output.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superjawn:subagent-driven-development (recommended) or superjawn:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superjawn:subagent-driven-development or superjawn:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
 **Architecture:** [2-3 sentences about approach]
 
 **Tech Stack:** [Key technologies/libraries]
+
+**Spec:** [Path of the spec. When the plan and the spec disagree, the spec wins]
+
+## Global Constraints
+
+[The requirements that apply to every task, one line each, with exact values copied from the spec: version floors, dependency limits, naming and copy rules, platforms]
+
+## Review Focus
+
+[Up to five inputs or failure modes that the spec implies but does not spell out, and that are most likely to hurt a real user. For each one: the input, the behavior a reasonable person expects, and the task whose check covers it]
 
 ---
 ```
@@ -78,8 +86,12 @@ specification or real data, not from the new code's output.
 
 **Files:**
 - Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py:123-145`
+- Modify: `exact/path/to/existing.py` (`function_name`)
 - Test (only when the task keeps a new test): `tests/exact/path/to/test.py`
+
+**Interfaces:**
+- Consumes: [names and signatures from earlier tasks]
+- Produces: [names, parameters, and return types that later tasks use. An implementer may see only this task]
 
 **Check:** [The command that proves this task, and why it is the cheapest faithful evidence]
 
@@ -102,12 +114,10 @@ def test_specific_behavior():
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: FAIL with "function not defined"
 
-- [ ] **Step 2: Write minimal implementation**
+- [ ] **Step 2: Implement `function(input: InputType) -> ResultType` in `src/path/file.py`**
 
-```python
-def function(input):
-    return expected
-```
+One line on the approach when the signature and the check leave a real
+choice. Add a code block only for an algorithm they do not determine.
 
 - [ ] **Step 3: Run the same check to verify the result**
 
@@ -118,25 +128,23 @@ Expected: the behavior the spec requires (for example, exit 0, or PASS)
 
 ```bash
 git add src/path/file.py  # add tests/path/test.py only if the task kept a test
-git commit -m "feat: add specific feature"
+git commit -m "Add specific feature"  # follow the repository's commit style
 ```
 ````
 
-## No Placeholders
+## What a step contains
 
-Every step must contain the actual content an engineer needs. These are **plan failures**, never write them:
-- "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without actual test code)
-- "Similar to Task N" (repeat the code, the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
-- References to types, functions, or methods not defined in any task
+A step is ready when the implementer can write only one reasonable thing from it. It must be unambiguous, not complete:
 
-## Remember
-- Exact file paths always
-- Complete code in every step, if a step changes code, show the code
-- Exact commands with expected output
-- DRY, YAGNI, proportional tests, frequent commits
+- **A test step** has the test's name and its assertions as code, with the exact values from the spec.
+- **A code step** has the exact signature, the file, and the values the spec fixes. The implementer writes the body.
+- **A verification step** has the command and the output that means success.
+- **Exact copy** that the spec fixes, such as an error message or a label, appears word for word.
+
+A plan fails in two ways:
+
+- **It decides nothing:** "TBD", "handle edge cases", "add appropriate validation", "write tests for the above", "similar to Task N", or a type or function that no task defines.
+- **It writes the program:** function bodies that the signature and the check already determine. A plan several times longer than its spec is a transcript, and its mistakes get copied into the code without thought.
 
 ## Self-Review
 
@@ -144,28 +152,27 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
 
-**2. Placeholder scan:** Search your plan for red flags, any of the patterns from the "No Placeholders" section above. Fix them.
+**2. Step scan:** Look for both failures from "What a step contains": lines that decide nothing, and code that the implementer could write alone. Fix them.
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+
+**4. Review Focus:** Does a task's check cover each line there? An empty section means that you looked and found nothing.
 
 If you find issues, fix them inline. No need to re-review, just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
-After saving the plan, offer execution choice:
+After saving the plan, ask your human partner to review it. Wait for the answer before any implementation:
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
+**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review it. Does it capture what you want, and how should I execute it?**
 
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
+**1. Subagent-driven** - A fresh subagent implements each task and a reviewer checks it before the next one starts, then one review of the whole branch. Finds defects earliest, costs the most.
 
-**2. Inline Execution** - Execute tasks in this session using superjawn:executing-plans, batch execution with checkpoints
+**2. Inline** - I implement every task in this session, then one review of the whole branch. Cheaper and faster, with no independent review until the end.
 
-**Which approach?"**
+**I recommend <one of them>, because <one reason from this plan: how independent the tasks are, how many there are, or what a shipped mistake would cost>."**
 
-**If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use superjawn:subagent-driven-development
-- Fresh subagent per task + two-stage review
+If they already chose a method, ask only for the review of the plan.
 
-**If Inline Execution chosen:**
-- **REQUIRED SUB-SKILL:** Use superjawn:executing-plans
-- Batch execution with checkpoints for review
+- **Subagent-driven:** Use superjawn:subagent-driven-development
+- **Inline:** Use superjawn:executing-plans

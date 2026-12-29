@@ -3,7 +3,7 @@ name: systematic-debugging
 description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
 ---
 <!--
-Adapted from obra/superpowers systematic-debugging skill (v5.0.7), MIT-licensed,
+Adapted from obra/superpowers systematic-debugging skill (v5.0.7, updated from v7.1.0), MIT-licensed,
 copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
 v0.3.0 adds a research phase between Phase 1 (Root Cause Investigation)
 and Phase 2 (Pattern Analysis) per the v0.2.0 architecture's
@@ -119,22 +119,22 @@ Move through the phases in order. Phase 1 is mandatory; if it produces a clear r
    ```bash
    # Layer 1: Workflow
    echo "=== Secrets available in workflow: ==="
-   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
+   [ -n "${IDENTITY:-}" ] && echo "IDENTITY: set" || echo "IDENTITY: not set"
 
    # Layer 2: Build script
    echo "=== Env vars in build script: ==="
-   env | grep IDENTITY || echo "IDENTITY not in environment"
+   printenv IDENTITY >/dev/null && echo "IDENTITY: exported" || echo "IDENTITY: not exported"
 
    # Layer 3: Signing script
    echo "=== Keychain state: ==="
    security list-keychains
-   security find-identity -v
+   security find-identity -v -p codesigning
 
    # Layer 4: Actual signing
    codesign --sign "$IDENTITY" --verbose=4 "$APP"
    ```
 
-   **This reveals:** Which layer fails (secrets → workflow ✓, workflow → build ✗)
+   **This reveals:** Which layer fails (secrets → workflow ✓, workflow → build ✗). Print whether a secret is set, never its value: logs are often public.
 
 5. **Trace Data Flow**
 
@@ -163,7 +163,7 @@ After Phase 1 (Root Cause Investigation) and before Phase 2 (Pattern Analysis), 
 | Web | Search the literal error string and the framework/library's open GitHub issues for prior reports | WebSearch + WebFetch (via subagent) |
 | Codebase prior-bugs | `git log --grep` for related historical fixes; spots regressions and prior work in the same area | Bash + Grep (via subagent) |
 | Authoritative | Fetch current live docs/spec for the API or library involved; catches "am I using this wrong" cases | WebFetch (via subagent) |
-| User-context | Check `MEMORY.md` for related debugging history | Read (inline, no subagent) |
+| User-context | Check the client's memory (in Claude Code: `MEMORY.md`) for related debugging history | Read (inline, no subagent) |
 
 #### 2. Dispatch
 
@@ -186,7 +186,7 @@ The skill creates the file on first invocation if it doesn't exist; subsequent i
 - Findings: 3-5 bullets per kind that fired, including load-bearing links/refs
 - "Considered but ruled out" notes so future-you knows what was checked
 
-Add `.superpowers/` to your project's `.gitignore` so debug logs don't get accidentally committed. The upstream `superpowers` plugin uses this convention; superjawn follows the same pattern.
+Keep the directory out of git: `mkdir -p .superpowers && printf '*\n' > .superpowers/.gitignore`.
 
 #### 4. Skip protocol
 
@@ -309,7 +309,7 @@ If you catch yourself thinking:
 
 **ALL of these mean: STOP. Return to Phase 1.**
 
-**If 3+ fixes failed:** Question the architecture (see Phase 4.5)
+**If 3+ fixes failed:** Question the architecture (see Phase 4, step 5)
 
 ## your human partner's Signals You're Doing It Wrong
 
@@ -353,7 +353,7 @@ If systematic investigation reveals issue is truly environmental, timing-depende
 3. Implement appropriate handling (retry, timeout, error message)
 4. Add monitoring/logging for future investigation
 
-**But:** 95% of "no root cause" cases are incomplete investigation.
+**But:** Most "no root cause" cases are incomplete investigation.
 
 ## Supporting Techniques
 
@@ -362,17 +362,10 @@ These techniques are part of systematic debugging and available in this director
 - **`root-cause-tracing.md`** - Trace bugs backward through call stack to find original trigger
 - **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause
 - **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling
+- **`find-polluter.sh`** - Find the test that leaves a file or directory behind: `bash find-polluter.sh '.git' 'src/**/*.test.ts'`
 
 **Related skills:**
 - **superjawn:verification-before-completion** - Verify fix worked before claiming success
-
-## Real-World Impact
-
-From debugging sessions:
-- Systematic approach: 15-30 minutes to fix
-- Random fixes approach: 2-3 hours of thrashing
-- First-time fix rate: 95% vs 40%
-- New bugs introduced: Near zero vs common
 
 ## Reference files
 

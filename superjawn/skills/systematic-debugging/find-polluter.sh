@@ -18,21 +18,20 @@ echo "🔍 Searching for test that creates: $POLLUTION_CHECK"
 echo "Test pattern: $TEST_PATTERN"
 echo ""
 
-# Get list of test files. Normalize the user-supplied pattern so it matches
-# find's ./-prefixed output: strip a leading "./" or "/", collapse "**" to
-# "*" (find's -path doesn't reliably treat ** as globstar), then prepend
-# "*/" so the pattern matches paths like "./src/foo.test.ts".
-NORMALIZED_PATTERN="${TEST_PATTERN#./}"
-NORMALIZED_PATTERN="${NORMALIZED_PATTERN#/}"
-NORMALIZED_PATTERN="${NORMALIZED_PATTERN//\*\*/\*}"
-NORMALIZED_PATTERN="*/$NORMALIZED_PATTERN"
-
-mapfile -t TEST_FILES < <(find . -type f -path "$NORMALIZED_PATTERN" 2>/dev/null | sort)
+# Get the list of test files. find prints paths with a leading "./", so strip
+# one from the pattern. find's "*" also matches "/", so "**" needs no special
+# handling, except that "src/**/*.test.ts" must also match src/top.test.ts.
+# The second pattern covers that case.
+PATTERN="${TEST_PATTERN#./}"
+TEST_FILES=()
+while IFS= read -r file; do
+  TEST_FILES+=("$file")
+done < <(find . -name node_modules -prune -o -type f \
+  \( -path "./$PATTERN" -o -path "./${PATTERN//\*\*\//}" \) -print | sort -u)
 TOTAL=${#TEST_FILES[@]}
 
 if [ "$TOTAL" -eq 0 ]; then
   echo "❌ No test files matched pattern: $TEST_PATTERN"
-  echo "   (find -path tried: $NORMALIZED_PATTERN)"
   exit 1
 fi
 

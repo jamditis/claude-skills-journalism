@@ -1,233 +1,114 @@
-## Browser extension (Manifest V3)
+# Browser extension (Manifest V3)
 
-### manifest.json
+This example adds a context menu item that shortens a link and copies the result.
+
+## manifest.json
 
 ```json
 {
   "manifest_version": 3,
   "name": "PocketLink",
   "version": "1.0.0",
-  "description": "Create shortlinks from right-click context menu",
-
-  "permissions": [
-    "contextMenus",
-    "storage",
-    "activeTab",
-    "scripting",
-    "notifications",
-    "offscreen"
-  ],
-
-  "background": {
-    "service_worker": "background.js",
-    "type": "module"
-  },
-
-  "action": {
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
-    }
-  },
-
-  "options_page": "options.html",
-
-  "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  }
+  "description": "Create short links from the right-click menu",
+  "minimum_chrome_version": "157",
+  "permissions": ["contextMenus", "storage", "notifications", "clipboardWrite"],
+  "host_permissions": ["https://api-ssl.bitly.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
 }
 ```
 
-### Service worker (background.js)
+Ask for the fewest permissions. The Chrome Web Store reviews each one, and users see a warning for broad host access.
+
+## Service worker
 
 ```javascript
-// background.js - Service Worker
-
-// Create context menu on install
+// background.js
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'create-shortlink',
-    title: 'Create Shortlink',
+    title: 'Create short link',
     contexts: ['page', 'link']
   });
 });
 
-// Handle context menu click
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus.onClicked.addListener(async (info) => {
   if (info.menuItemId !== 'create-shortlink') return;
-
-  const url = info.linkUrl || info.pageUrl;
-
   try {
-    const shortUrl = await createShortlink(url);
-    await copyToClipboard(shortUrl);
-    showNotification('Shortlink Created', shortUrl);
+    const shortUrl = await createShortlink(info.linkUrl ?? info.pageUrl);
+    await navigator.clipboard.writeText(shortUrl);
+    notify('Short link copied', shortUrl);
   } catch (error) {
-    showNotification('Error', error.message);
+    notify("Couldn't create the link", error.message);
   }
 });
 
 async function createShortlink(longUrl) {
-  const { apiToken } = await chrome.storage.sync.get('apiToken');
-  if (!apiToken) throw new Error('API token not configured');
+  const { apiToken } = await chrome.storage.local.get('apiToken');
+  if (!apiToken) throw new Error('Add an API token in the extension options.');
 
   const response = await fetch('https://api-ssl.bitly.com/v4/shorten', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiToken}`,
-      'Content-Type': 'application/json'
-    },
+    headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ long_url: longUrl })
   });
-
-  if (!response.ok) throw new Error('API request failed');
-
-  const data = await response.json();
-  return data.link;
+  if (!response.ok) throw new Error(`Bitly returned HTTP ${response.status}.`);
+  return (await response.json()).link;
 }
 
-// Clipboard methods (three fallback strategies)
-
-// Method 1: Offscreen API (preferred)
-async function copyToClipboard(text) {
-  try {
-    await copyViaOffscreen(text);
-  } catch {
-    try {
-      await copyViaContentScript(text);
-    } catch {
-      await copyViaPopup(text);
-    }
-  }
-}
-
-async function copyViaOffscreen(text) {
-  await chrome.offscreen.createDocument({
-    url: 'offscreen.html',
-    reasons: ['CLIPBOARD'],
-    justification: 'Copy shortlink to clipboard'
-  });
-
-  await chrome.runtime.sendMessage({ type: 'copy', text });
-  await chrome.offscreen.closeDocument();
-}
-
-async function copyViaContentScript(text) {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    func: (text) => navigator.clipboard.writeText(text),
-    args: [text]
-  });
-}
-
-function showNotification(title, message) {
-  chrome.notifications.create({
-    type: 'basic',
-    iconUrl: 'icons/icon48.png',
-    title,
-    message
-  });
+function notify(title, message) {
+  chrome.notifications.create({ type: 'basic', iconUrl: 'icons/icon48.png', title, message });
 }
 ```
 
-### Options page
+- Register listeners at the top level of the file. Chrome stops an idle service worker and starts it again for an event, so keep state in `chrome.storage`, not in variables.
+- Chrome 157 and later let a service worker write to the clipboard with the `clipboardWrite` permission. To support an older version, use an [offscreen document](https://developer.chrome.com/docs/extensions/reference/api/offscreen).
+- Firefox runs Manifest V3 background code as an event page (`background.scripts`), not a service worker. Test there separately.
+
+## Options page
 
 ```html
 <!-- options.html -->
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <style>
-    /* Inline CSS for extension compliance (no remote code) */
-    body {
-      font-family: system-ui, sans-serif;
-      padding: 20px;
-      max-width: 400px;
-      margin: 0 auto;
-    }
-    h1 { font-size: 1.5rem; margin-bottom: 1rem; }
-    label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
-    input {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    button {
-      margin-top: 1rem;
-      padding: 10px 20px;
-      background: #2dc8d2;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button:hover { background: #25a8b0; }
-    .status { margin-top: 1rem; padding: 10px; border-radius: 4px; }
-    .success { background: #d4edda; color: #155724; }
-    .error { background: #f8d7da; color: #721c24; }
-  </style>
+  <meta charset="UTF-8">
+  <title>PocketLink options</title>
+  <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <h1>PocketLink Settings</h1>
-
-  <label for="apiToken">Bit.ly API Token</label>
-  <input type="password" id="apiToken" placeholder="Enter your API token">
-
-  <button id="save">Save Settings</button>
-
-  <div id="status" class="status" style="display: none;"></div>
-
-  <script src="options.js"></script>
+  <h1>PocketLink options</h1>
+  <form id="settings">
+    <label for="api-token">Bitly API token</label>
+    <input type="password" id="api-token" autocomplete="off" required>
+    <button>Save</button>
+  </form>
+  <p id="status" role="status"></p>
+  <script type="module" src="options.js"></script>
 </body>
 </html>
 ```
 
 ```javascript
 // options.js
-document.addEventListener('DOMContentLoaded', async () => {
-  const tokenInput = document.getElementById('apiToken');
-  const saveButton = document.getElementById('save');
-  const status = document.getElementById('status');
+const status = document.getElementById('status');
 
-  // Load saved token
-  const { apiToken } = await chrome.storage.sync.get('apiToken');
-  if (apiToken) tokenInput.value = apiToken;
-
-  saveButton.addEventListener('click', async () => {
-    const token = tokenInput.value.trim();
-
-    if (!token) {
-      showStatus('Please enter an API token', 'error');
-      return;
-    }
-
-    // Validate token by making test request
-    try {
-      const response = await fetch('https://api-ssl.bitly.com/v4/user', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      if (!response.ok) throw new Error('Invalid token');
-
-      await chrome.storage.sync.set({ apiToken: token });
-      showStatus('Settings saved successfully!', 'success');
-    } catch {
-      showStatus('Invalid API token', 'error');
-    }
-  });
-
-  function showStatus(message, type) {
-    status.textContent = message;
-    status.className = `status ${type}`;
-    status.style.display = 'block';
-    setTimeout(() => { status.style.display = 'none'; }, 3000);
+document.getElementById('settings').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const apiToken = document.getElementById('api-token').value.trim();
+  try {
+    const response = await fetch('https://api-ssl.bitly.com/v4/user', {
+      headers: { Authorization: `Bearer ${apiToken}` }
+    });
+    if (!response.ok) throw new Error(`Bitly returned HTTP ${response.status}.`);
+    await chrome.storage.local.set({ apiToken });
+    status.textContent = 'Saved.';
+  } catch (error) {
+    status.textContent = `Not saved. ${error.message}`;
   }
 });
 ```
+
+- Extension pages block inline scripts and remote code. Put all code in packaged files.
+- `chrome.storage.sync` copies data to every browser where the user is signed in. Keep a token in `chrome.storage.local`. That storage is not encrypted, so ask for a token with limited access.

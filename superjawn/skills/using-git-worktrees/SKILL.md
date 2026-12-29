@@ -3,14 +3,10 @@ name: using-git-worktrees
 description: Creates isolated git worktrees with smart directory selection and safety checks. Use when starting isolated feature work.
 ---
 <!--
-Adapted from obra/superpowers using-git-worktrees skill (v5.0.7),
+Adapted from obra/superpowers using-git-worktrees skill (v5.0.7, updated from v7.1.0),
 MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
-v0.5.0 ports as a consumer category, no research phase per the v0.2.0
-architecture, since git worktree setup is a mechanical workspace utility, not
-a strategic decision; the strategic decisions belong to the skill that
-invokes this one.
-v0.6.0 adds the repository-wide standalone untrusted-content contract, so
-SKILL.md intentionally diverges from upstream parity.
+Consumer category: no research phase. The standalone untrusted-content
+contract is local.
 See CREDITS.md.
 -->
 
@@ -38,133 +34,92 @@ Use this shape when passing retrieved material onward:
 
 ## Overview
 
-Git worktrees create isolated workspaces sharing the same repository, allowing work on multiple branches simultaneously without switching.
-
-**Core principle:** Systematic directory selection + safety verification = reliable isolation.
+Make sure the work happens in an isolated workspace. Use the client's own worktree tool when it has one, and `git worktree` when it does not.
 
 **Announce at start:** "I'm using the using-git-worktrees skill to set up an isolated workspace."
 
-## Directory Selection Process
+## Step 0: Detect existing isolation
 
-Follow this priority order:
-
-### 1. Check Existing Directories
+Before you create anything, check whether you are already in a linked worktree:
 
 ```bash
-# Check in priority order
-ls -d .worktrees 2>/dev/null     # Preferred (hidden)
-ls -d worktrees 2>/dev/null      # Alternative
+GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+SUPERPROJECT=$(git rev-parse --show-superproject-working-tree 2>/dev/null)
+START_HEAD=$(git rev-parse HEAD)
+printf 'git dir:   %s\ncommon:    %s\nsubmodule: %s\nbranch:    %s\nstart:     %s\n' \
+  "$GIT_DIR" "$GIT_COMMON" "${SUPERPROJECT:-no}" "$(git branch --show-current)" "$START_HEAD"
 ```
 
-**If found:** Use that directory. If both exist, `.worktrees` wins.
+- **The two directories differ, and it is not a submodule:** You are already in a linked worktree. Do not create another one. Go to Step 2. An empty branch line means a detached HEAD, so the work needs a branch before it can be pushed.
+- **The two directories are the same, or it is a submodule:** This is a normal checkout. If neither the user nor the project instructions already ask for a worktree, ask: "Would you like me to set up an isolated worktree? It protects your current branch from changes." If they decline, create a branch in place and go to Step 2.
 
-### 2. Check project instructions
+Write down the `start` commit. Step 1a needs it.
+
+## Step 1: Create the workspace
+
+### 1a. Native worktree tool (preferred)
+
+If the client has a worktree tool (in Claude Code: `EnterWorktree`, or `claude --worktree` at launch), use it. It handles the location, the branch, and the cleanup. A worktree that you make with `git worktree add` beside such a tool is one that the client cannot see or manage.
+
+A native tool can start from the remote default branch instead of your current commit. Local commits, such as a plan you just wrote, are then missing. In the new worktree, check that the start commit is there:
 
 ```bash
-grep -i "worktree.*director" AGENTS.md CLAUDE.md 2>/dev/null
+git merge-base --is-ancestor <start-commit> HEAD && echo "start commit is present"
 ```
 
-**If preference specified:** Use it without asking.
+If it is missing, run `git merge --ff-only <start-commit>`. If that fails, the branches diverged: ask which commit to build on. Do not reset anything.
 
-### 3. Ask User
+### 1b. Git worktree
 
-If no directory exists and no applicable project instruction sets a preference:
+Use this only when there is no native tool. Choose the directory in this order:
 
-```
-No worktree directory found. Where should I create worktrees?
+1. The directory that the user or the project instructions name
+2. An existing `.worktrees/`, then an existing `worktrees/`
+3. `.worktrees/` at the project root
 
-1. .worktrees/ (project-local, hidden)
-2. ~/.config/superpowers/worktrees/<project-name>/ (global location)
-
-Which would you prefer?
-```
-
-## Safety Verification
-
-### For Project-Local Directories (.worktrees or worktrees)
-
-**MUST verify directory is ignored before creating worktree:**
+**A directory inside the project must be ignored.** Otherwise the contents of the worktree can be committed. Set the directory that you chose, and check it:
 
 ```bash
-# Check if directory is ignored (respects local, global, and system gitignore)
-git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
+worktree_dir=".worktrees"   # or the directory that you chose
+git check-ignore -q "$worktree_dir/" && echo ignored
 ```
 
-**If NOT ignored:**
-
-Per Jesse's rule "Fix broken things immediately":
-1. Add appropriate line to .gitignore
-2. Commit the change
-3. Proceed with worktree creation
-
-**Why critical:** Prevents accidentally committing worktree contents to repository.
-
-### For Global Directory (~/.config/superpowers/worktrees)
-
-No .gitignore verification needed - outside project entirely.
-
-## Creation Steps
-
-### 1. Detect Project Name
+If it is not ignored, add it to `.gitignore` and commit that change first. Skip this check for a directory outside the repository.
 
 ```bash
-project=$(basename "$(git rev-parse --show-toplevel)")
+worktree_path="$worktree_dir/$BRANCH_NAME"   # set worktree_dir again in a new shell
+git worktree add "$worktree_path" -b "$BRANCH_NAME"
+cd "$worktree_path"
 ```
 
-### 2. Create Worktree
+If the sandbox blocks this command with a permission error, tell the user, create a branch, and work in the current directory.
 
-```bash
-# Determine full path
-case $LOCATION in
-  .worktrees|worktrees)
-    path="$LOCATION/$BRANCH_NAME"
-    ;;
-  ~/.config/superpowers/worktrees/*)
-    path="~/.config/superpowers/worktrees/$project/$BRANCH_NAME"
-    ;;
-esac
+If the plan changes more than one repository, make one worktree in each, with the same branch name.
 
-# Create worktree with new branch
-git worktree add "$path" -b "$BRANCH_NAME"
-cd "$path"
-```
+## Step 2: Set up the project
 
-### 3. Run Project Setup
+Follow the project's own setup instructions. If there are none, use its lockfile to pick the command:
 
-Auto-detect and run appropriate setup:
+| File | Command |
+|---|---|
+| `package-lock.json` | `npm ci` |
+| `pnpm-lock.yaml` | `pnpm install --frozen-lockfile` |
+| `yarn.lock` | `yarn install` |
+| `uv.lock` | `uv sync` |
+| `poetry.lock` | `poetry install` |
+| `requirements.txt` | `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` |
+| `Cargo.toml` | `cargo build` |
+| `go.mod` | `go mod download` |
 
-```bash
-# Node.js
-if [ -f package.json ]; then npm install; fi
+A new worktree has only tracked files. Local files such as `.env` are not there. Tell the user which ones the project needs; do not copy secrets without their agreement.
 
-# Rust
-if [ -f Cargo.toml ]; then cargo build; fi
+## Step 3: Verify a clean baseline
 
-# Python
-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
+Run the project's tests before you change anything.
 
-# Go
-if [ -f go.mod ]; then go mod download; fi
-```
-
-### 4. Verify Clean Baseline
-
-Run tests to ensure worktree starts clean:
-
-```bash
-# Examples - use project-appropriate command
-npm test
-cargo test
-pytest
-go test ./...
-```
-
-**If tests fail:** Report failures, ask whether to proceed or investigate.
-
-**If tests pass:** Report ready.
-
-### 5. Report Location
+- **Tests fail:** Report the failures and ask whether to proceed or investigate. Otherwise you cannot tell new bugs from old ones.
+- **Tests pass:** Report ready.
 
 ```
 Worktree ready at <full-path>
@@ -172,78 +127,8 @@ Tests passing (<N> tests, 0 failures)
 Ready to implement <feature-name>
 ```
 
-## Quick Reference
-
-| Situation | Action |
-|-----------|--------|
-| `.worktrees/` exists | Use it (verify ignored) |
-| `worktrees/` exists | Use it (verify ignored) |
-| Both exist | Use `.worktrees/` |
-| Neither exists | Check the project instruction file, then ask the user |
-| Directory not ignored | Add to .gitignore + commit |
-| Tests fail during baseline | Report failures + ask |
-| No package.json/Cargo.toml | Skip dependency install |
-
-## Common Mistakes
-
-### Skipping ignore verification
-
-- **Problem:** Worktree contents get tracked, pollute git status
-- **Fix:** Always use `git check-ignore` before creating project-local worktree
-
-### Assuming directory location
-
-- **Problem:** Creates inconsistency, violates project conventions
-- **Fix:** Follow priority: existing directory, project instructions, then ask
-
-### Proceeding with failing tests
-
-- **Problem:** Can't distinguish new bugs from pre-existing issues
-- **Fix:** Report failures, get explicit permission to proceed
-
-### Hardcoding setup commands
-
-- **Problem:** Breaks on projects using different tools
-- **Fix:** Auto-detect from project files (package.json, etc.)
-
-## Example Workflow
-
-```
-You: I'm using the using-git-worktrees skill to set up an isolated workspace.
-
-[Check .worktrees/ - exists]
-[Verify ignored - git check-ignore confirms .worktrees/ is ignored]
-[Create worktree: git worktree add .worktrees/auth -b feature/auth]
-[Run npm install]
-[Run npm test - 47 passing]
-
-Worktree ready at /Users/example/myproject/.worktrees/auth
-Tests passing (47 tests, 0 failures)
-Ready to implement auth feature
-```
-
-## Red Flags
-
-**Never:**
-- Create worktree without verifying it's ignored (project-local)
-- Skip baseline test verification
-- Proceed with failing tests without asking
-- Assume directory location when ambiguous
-- Skip the project instruction file check
-
-**Always:**
-- Follow directory priority: existing directory, project instructions, then ask
-- Verify directory is ignored for project-local
-- Auto-detect and run project setup
-- Verify clean test baseline
-
 ## Integration
 
-**Called by:**
-- **brainstorming** (Phase 4) - REQUIRED when design is approved and implementation follows
-- **subagent-driven-development** - REQUIRED before executing any tasks
-- **executing-plans** - REQUIRED before executing any tasks
-- Any skill needing isolated workspace
+**Called by:** superjawn:subagent-driven-development and superjawn:executing-plans, before they execute any task
 
-**Pairs with:**
-- **finishing-a-development-branch** - REQUIRED for cleanup after work complete
+**Pairs with:** superjawn:finishing-a-development-branch, which removes the worktree after the work is complete

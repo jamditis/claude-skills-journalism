@@ -29,6 +29,20 @@ PID_FILE="${STATE_DIR}/server.pid"
 if [[ -f "$PID_FILE" ]]; then
   pid=$(cat "$PID_FILE")
 
+  # After a reboot the same PID can belong to another program. The server runs
+  # with its session directory as an argument, so check for that first. Compare
+  # the unique directory name, because the caller can spell the path differently.
+  if [[ -r "/proc/$pid/cmdline" ]]; then
+    command_line="$(tr '\0' ' ' < "/proc/$pid/cmdline")"
+  else
+    command_line="$(ps -ww -p "$pid" -o args= 2>/dev/null || true)"
+  fi
+  if [[ "$command_line" != *"server.cjs "*"/$(basename "$SESSION_DIR")"* ]]; then
+    rm -f "$PID_FILE"
+    echo '{"status": "not_running"}'
+    exit 0
+  fi
+
   # Try to stop gracefully, fallback to force if still alive
   kill "$pid" 2>/dev/null || true
 

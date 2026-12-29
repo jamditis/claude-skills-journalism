@@ -85,18 +85,28 @@ subscription vs. metered billing side by side, so the gap is concrete. The same
 math runs in the browser at `cost-estimator.html`, no setup. The price
 assumptions live in one editable block at the top of `estimate_cost.py`. The
 subscription defaults assume the common plan tiers, a $100/mo worker plan and a
-$20/mo reviewer plan, so swap in whichever tier ($20, $100, $200) you're
-actually on, and replace the metered figures with your observed per-session
+$20/mo reviewer plan (Claude Max 5x and ChatGPT Plus), so swap in the price of
+the plan you're actually on, and replace the metered figures with your observed per-session
 token use.
 
-## A change worth watching
+## Billing rules to know
 
-Around mid-2026, two billing shifts are relevant to a loop like this. Check the
-current terms for your own accounts:
+Checked in December 2026. Check the current terms for your own accounts:
 
-- GitHub's Copilot billing is moving toward a credit model, and Copilot's
-  automated PR review can draw on Actions minutes on private repos. Running review
-  locally via a CLI keeps it off that meter.
-- Anthropic has signaled changes to how non-interactive (`-p`) sessions count
-  against a plan, the mode this loop runs in. Worth confirming what your plan
-  currently allows for unattended `-p` runs before you raise the cadence.
+- **Unattended Claude runs use your plan.** `claude -p`, the mode this loop runs
+  in, draws on the same limits as your interactive sessions. Anthropic announced
+  a separate credit for these runs and then
+  [paused that change](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
+  in June 2026, so read that page again before you raise the cadence.
+- **An API key wins over your plan.** When `ANTHROPIC_API_KEY` is set, `claude -p`
+  [always uses it](https://code.claude.com/docs/en/authentication) and bills per
+  token. Unset it in the environment of the scheduler if you want the plan.
+- **Some Claude plans include API credits.** Max, Ultra, and Team plans get
+  [monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans).
+  They apply only to calls with an API key from the linked Console organization,
+  not to runs on the subscription login.
+- **Copilot review has two meters.** GitHub
+  [bills Copilot in AI Credits](https://github.blog/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/)
+  since June 1, 2026, and Copilot code review also uses Actions minutes on private
+  repos. A local review through Claude Code or Codex uses neither. A local
+  review through Copilot CLI still uses AI Credits.

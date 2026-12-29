@@ -7,6 +7,7 @@ on:
       - 'hooks/**.py'
       - 'hooks/*.md'
       - 'hooks/tests/**'
+      - 'autocontext/**'
       - '.github/workflows/hook-tests.yml'
 
 # This workflow only runs tests, so it needs no write access to the repository.
@@ -38,3 +39,6 @@ jobs:
       # known attribution bypass could merge green.
       - name: Run hook test suite
         run: python -m pytest hooks/tests -q
+
+      - name: Run autocontext test suite
+        run: python -m pytest autocontext/tests -q

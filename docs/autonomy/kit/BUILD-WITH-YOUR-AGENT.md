@@ -138,7 +138,7 @@ confirm the timeout wrapper actually bounds a run and flushes its log, the
 scheduler trigger really fires, and the secret store resolves. Don't report the
 build as done until you've watched one real wake complete.
 
-Two warnings that have actually bitten people:
+Three notes before you choose:
 
 - **The timeout wrapper must not kill the process tree before output flushes.**
   `--foreground` keeps the wrapped command in the same foreground process group
@@ -194,7 +194,11 @@ Two warnings that have actually bitten people:
 
 5. **Spawn the session.** Run `machine.agent_cli` on the assembled prompt,
    non-interactively, under the timeout wrapper and session host for the OS.
-   Stream output to a log. `reference/wake.reference.py` shows the loop and the
+   Stream output to a log. The idle check reads that log, so the CLI must write to
+   it while it works: Claude Code prints its default text output only when the turn
+   ends, so use `--output-format stream-json --verbose`. Deny permission prompts
+   instead of skipping all checks, unless the session runs in a container or VM.
+   `reference/wake.reference.py` shows the loop and the
    idle/hard-timeout monitoring. The hard timeout is a cost backstop for metered
    billing. If long, legitimate sessions keep hitting it on a subscription, read
    "A persistent attendant" below before you raise it.

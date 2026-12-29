@@ -6,7 +6,7 @@ Shared skills describe capabilities instead of vendor tool names. Use the platfo
 |-----------------|----------------------|
 | `Read` (file reading) | `view` |
 | `Write` (file creation) | `create` |
-| `Edit` (file editing) | `edit` |
+| `Edit` (file editing) | `edit` (some models: `apply_patch`) |
 | `Bash` (run commands) | `bash` |
 | `Grep` (search file content) | `grep` |
 | `Glob` (search files by name) | `glob` |
@@ -15,6 +15,8 @@ Shared skills describe capabilities instead of vendor tool names. Use the platfo
 | Dispatch a subagent | `task` (see [Agent types](#agent-types)) |
 | Parallel independent work | Multiple `task` calls |
 | Worker status or output | `read_agent` / `list_agents` |
+| Send more work to the same subagent | `write_agent` |
+| Ask the user a question | `ask_user` |
 | Task tracking | `sql` with the built-in `todos` table |
 | `WebSearch` | No equivalent, use `web_fetch` with a search engine URL |
 | `EnterPlanMode` / `ExitPlanMode` | No equivalent, stay in the main session |
@@ -27,7 +29,9 @@ Copilot CLI's `task` tool accepts an `agent_type` parameter:
 |-------------------|----------------------|
 | `general-purpose` | `"general-purpose"` |
 | `Explore` | `"explore"` |
-| Named plugin agents (e.g. `superpowers:code-reviewer`) | Discovered automatically from installed plugins |
+| Code reviewer | `"general-purpose"` with the filled `code-reviewer.md` template |
+
+Copilot CLI also has its own `code-review`, `security-review`, and `research` agents. A custom agent does not receive `AGENTS.md` or other instruction files by default, so put the rules it needs in the prompt.
 
 ## Async shell sessions
 
@@ -41,12 +45,4 @@ Copilot CLI supports persistent async shell sessions. Treat this as a client-spe
 | `stop_bash` | Terminate an async session |
 | `list_bash` | List all active shell sessions |
 
-## Additional Copilot CLI tools
-
-| Tool | Purpose |
-|------|---------|
-| `store_memory` | Persist facts about the codebase for future sessions |
-| `report_intent` | Update the UI status line with current intent |
-| `sql` | Query the session's SQLite database (todos, metadata) |
-| `fetch_copilot_cli_documentation` | Look up Copilot CLI documentation |
-| GitHub MCP tools (`github-mcp-server-*`) | Native GitHub API access (issues, PRs, code search) |
+See the [Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) for the current list. On Windows, the shell tools end in `_powershell`.

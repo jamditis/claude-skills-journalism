@@ -1,14 +1,11 @@
 ---
 name: dispatching-parallel-agents
-description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
+description: Use when 2+ independent problems, such as unrelated test failures, can be worked on at once without shared state
 ---
 <!--
-Adapted from obra/superpowers dispatching-parallel-agents skill (v5.0.7),
+Adapted from obra/superpowers dispatching-parallel-agents skill (v5.0.7, updated from v7.1.0),
 MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
-v0.5.0 ports as a consumer category, no research phase per the v0.2.0
-architecture, since dispatching parallel agents is a fan-out utility called by
-other skills whose research conclusions already determined that parallelism
-applies.
+Consumer category: no research phase.
 See CREDITS.md.
 -->
 
@@ -16,86 +13,42 @@ See CREDITS.md.
 
 ## Overview
 
-You delegate tasks to a subagent or parallel worker if your client supports one. Give each worker isolated, focused context. They should never inherit your session's context or history, you construct exactly what they need. This also preserves your own context for coordination work. If the client does not support workers, do the same tasks in sequence in the current session.
+Unrelated problems (different test files, different subsystems, different bugs) waste time when you investigate them one after the other. Give each one to a subagent or parallel worker, if your client supports them. Workers do not inherit your session's context or history, so you construct exactly what each one needs. This also keeps your own context free for coordination. If the client has no workers, do the same tasks in sequence in the current session.
 
-When you have multiple unrelated failures (different test files, different subsystems, different bugs), investigating them sequentially wastes time. Each investigation is independent and can happen in parallel.
+**Core principle:** One agent per independent problem domain, all dispatched together.
 
-**Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
+To execute the tasks of a written implementation plan, use superjawn:subagent-driven-development. It runs implementers one at a time because they commit to one branch.
 
 ## When to Use
 
-```dot
-digraph when_to_use {
-    "Multiple failures?" [shape=diamond];
-    "Are they independent?" [shape=diamond];
-    "Single agent investigates all" [shape=box];
-    "One agent per problem domain" [shape=box];
-    "Can they work in parallel?" [shape=diamond];
-    "Sequential agents" [shape=box];
-    "Parallel dispatch" [shape=box];
-
-    "Multiple failures?" -> "Are they independent?" [label="yes"];
-    "Are they independent?" -> "Single agent investigates all" [label="no - related"];
-    "Are they independent?" -> "Can they work in parallel?" [label="yes"];
-    "Can they work in parallel?" -> "Parallel dispatch" [label="yes"];
-    "Can they work in parallel?" -> "Sequential agents" [label="no - shared state"];
-}
-```
-
 **Use when:**
-- 3+ test files failing with different root causes
-- Multiple subsystems broken independently
-- Each problem can be understood without context from others
-- No shared state between investigations
+- 2+ failures have different root causes
+- Each problem can be understood without context from the others
+- No worker edits a file, database, port, or other resource that another worker uses
 
 **Don't use when:**
-- Failures are related (fix one might fix others)
-- Need to understand full system state
-- Agents would interfere with each other
+- The failures may be related: fixing one might fix the others, so investigate them together first
+- You need to understand the full system state, or you don't know what is broken yet
+- The workers would edit the same files. Separate worktrees prevent collisions while they work, but you still have to merge the results
 
 ## The Pattern
 
-### 1. Identify Independent Domains
+### 1. Identify independent domains
 
-Group failures by what's broken:
-- File A tests: Tool approval flow
-- File B tests: Batch completion behavior
-- File C tests: Abort functionality
+Group failures by what is broken:
+- File A tests: tool approval flow
+- File B tests: batch completion behavior
+- File C tests: abort functionality
 
-Each domain is independent - fixing tool approval doesn't affect abort tests.
+Fixing tool approval does not affect the abort tests, so each group is one domain.
 
-### 2. Create Focused Agent Tasks
+### 2. Write a focused prompt for each agent
 
-Each agent gets:
-- **Specific scope:** One test file or subsystem
-- **Clear goal:** Make these tests pass
-- **Constraints:** Don't change other code
-- **Expected output:** Summary of what you found and fixed
-
-### 3. Dispatch in Parallel
-
-```text
-Worker A: Fix agent-tool-abort.test.ts failures.
-Worker B: Fix batch-completion-behavior.test.ts failures.
-Worker C: Fix tool-approval-race-conditions.test.ts failures.
-
-Start all three with the client's parallel worker capability.
-```
-
-### 4. Review and Integrate
-
-When agents return:
-- Read each summary
-- Verify fixes don't conflict
-- Run full test suite
-- Integrate all changes
-
-## Agent Prompt Structure
-
-Good agent prompts are:
-1. **Focused** - One clear problem domain
-2. **Self-contained** - All context needed to understand the problem
-3. **Specific about output** - What should the agent return?
+Each prompt has:
+- **Scope:** one test file or subsystem
+- **Context:** the error messages and test names, pasted in
+- **Constraints:** what the agent must not change
+- **Output:** what the agent must return
 
 ```markdown
 Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
@@ -104,88 +57,39 @@ Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
 2. "should handle mixed completed and aborted tools" - fast tool aborted instead of completed
 3. "should properly track pendingToolCount" - expects 3 results but gets 0
 
-These are timing/race condition issues. Your task:
+These look like timing issues, but confirm the cause first. Your task:
 
 1. Read the test file and understand what each test verifies
-2. Identify root cause - timing issues or actual bugs?
-3. Fix by:
-   - Replacing arbitrary timeouts with event-based waiting
-   - Fixing bugs in abort implementation if found
-   - Adjusting test expectations if testing changed behavior
+2. Identify the root cause: a timing issue in the test, or a bug in the code?
+3. Fix the cause. Replace arbitrary timeouts with event-based waiting.
+   Do not just increase timeouts, and do not change an expected value
+   unless the specification says the test is wrong.
 
-Do NOT just increase timeouts - find the real issue.
+Change only this test file and src/agents/abort.ts. Do not dispatch other agents.
 
-Return: Summary of what you found and what you fixed.
+Return: the root cause, what you changed, and the test command with its result.
 ```
 
-## Common Mistakes
+| Weak prompt | Better prompt |
+|---|---|
+| "Fix all the tests" | "Fix agent-tool-abort.test.ts" |
+| "Fix the race condition" | The error messages and test names |
+| No limits on what may change | "Change only these files" |
+| "Fix it" | "Return the root cause and the changes" |
 
-**❌ Too broad:** "Fix all the tests" - agent gets lost
-**✅ Specific:** "Fix agent-tool-abort.test.ts" - focused scope
+### 3. Dispatch all of them in one response
 
-**❌ No context:** "Fix the race condition" - agent doesn't know where
-**✅ Context:** Paste the error messages and test names
+Put every dispatch call in the same response. One dispatch per response runs them one after the other.
 
-**❌ No constraints:** Agent might refactor everything
-**✅ Constraints:** "Do NOT change production code" or "Fix tests only"
-
-**❌ Vague output:** "Fix it" - you don't know what changed
-**✅ Specific:** "Return summary of root cause and changes"
-
-## When NOT to Use
-
-**Related failures:** Fixing one might fix others - investigate together first
-**Need full context:** Understanding requires seeing entire system
-**Exploratory debugging:** You don't know what's broken yet
-**Shared state:** Agents would interfere (editing same files, using same resources)
-
-## Real Example from Session
-
-**Scenario:** 6 test failures across 3 files after major refactoring
-
-**Failures:**
-- agent-tool-abort.test.ts: 3 failures (timing issues)
-- batch-completion-behavior.test.ts: 2 failures (tools not executing)
-- tool-approval-race-conditions.test.ts: 1 failure (execution count = 0)
-
-**Decision:** Independent domains - abort logic separate from batch completion separate from race conditions
-
-**Dispatch:**
-```
-Agent 1 → Fix agent-tool-abort.test.ts
-Agent 2 → Fix batch-completion-behavior.test.ts
-Agent 3 → Fix tool-approval-race-conditions.test.ts
+```text
+Worker A: Fix agent-tool-abort.test.ts failures.
+Worker B: Fix batch-completion-behavior.test.ts failures.
+Worker C: Fix tool-approval-race-conditions.test.ts failures.
 ```
 
-**Results:**
-- Agent 1: Replaced timeouts with event-based waiting
-- Agent 2: Fixed event structure bug (threadId in wrong place)
-- Agent 3: Added wait for async tool execution to complete
+### 4. Review and integrate
 
-**Integration:** All fixes independent, no conflicts, full suite green
-
-**Time saved:** 3 problems solved in parallel vs sequentially
-
-## Key Benefits
-
-1. **Parallelization** - Multiple investigations happen simultaneously
-2. **Focus** - Each agent has narrow scope, less context to track
-3. **Independence** - Agents don't interfere with each other
-4. **Speed** - 3 problems solved in time of 1
-
-## Verification
-
-After agents return:
-1. **Review each summary** - Understand what changed
-2. **Check for conflicts** - Did agents edit same code?
-3. **Run full suite** - Verify all fixes work together
-4. **Spot check** - Agents can make systematic errors
-
-## Real-World Impact
-
-From debugging session (2025-10-03):
-- 6 failures across 3 files
-- 3 agents dispatched in parallel
-- All investigations completed concurrently
-- All fixes integrated successfully
-- Zero conflicts between agent changes
+When the agents return:
+1. Read each summary, then check it against the diff. Agents can report success they did not reach, and they can make the same mistake many times.
+2. Check whether two agents changed the same code.
+3. Run the full test suite on the combined result.

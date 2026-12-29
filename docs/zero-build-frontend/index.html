@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Zero-build frontend development with locally vendored React, Tailwind CSS, and vanilla JavaScript. Use when building static web apps without a deployment build step, creating Leaflet maps, integrating Google Sheets as a database, or developing browser extensions. Covers lockfile-verified browser dependencies and patterns from rosen-frontend, NJCIC map, and PocketLink projects.">
+    <meta name="description" content="Zero-build frontend development for static apps, browser extensions, maps, and lightweight data-backed interfaces. Use when deployment must not require a build step.">
     <title>Zero-build frontend - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/zero-build-frontend.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Zero-build frontend - Agent skills for journalism">
-    <meta property="og:description" content="Zero-build frontend development with locally vendored React, Tailwind CSS, and vanilla JavaScript. Use when building static web apps without a deployment build step, creating Leaflet maps, integrating Google Sheets as a database, or developing browser extensions. Covers lockfile-verified browser dependencies and patterns from rosen-frontend, NJCIC map, and PocketLink projects.">
+    <meta property="og:description" content="Zero-build frontend development for static apps, browser extensions, maps, and lightweight data-backed interfaces. Use when deployment must not require a build step.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/zero-build-frontend/">
     <meta property="og:image" content="https://skills.amditis.tech/zero-build-frontend/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Zero-build frontend - Agent skills for journalism">
-    <meta name="twitter:description" content="Zero-build frontend development with locally vendored React, Tailwind CSS, and vanilla JavaScript. Use when building static web apps without a deployment build step, creating Leaflet maps, integrating Google Sheets as a database, or developing browser extensions. Covers lockfile-verified browser dependencies and patterns from rosen-frontend, NJCIC map, and PocketLink projects.">
+    <meta name="twitter:description" content="Zero-build frontend development for static apps, browser extensions, maps, and lightweight data-backed interfaces. Use when deployment must not require a build step.">
     <meta name="twitter:image" content="https://skills.amditis.tech/zero-build-frontend/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -159,7 +159,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 Development skill
             </div>
             <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">Zero-build frontend</h1>
-            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-08-21T15:00:39-04:00" data-updated-slug="zero-build-frontend">Updated <time datetime="2026-08-21T15:00:39-04:00">Aug 21, 2026</time></p>
+            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T14:14:32-05:00" data-updated-slug="zero-build-frontend">Updated <time datetime="2026-12-29T14:14:32-05:00">Dec 29, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
                 Build production-quality web applications without build tools, bundlers, or complex toolchains.
@@ -214,7 +214,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">React from a local ESM bundle</h3>
-                    <p class="text-sm text-clay/70">Use React 18 with htm template literals instead of JSX. No transpilation needed.</p>
+                    <p class="text-sm text-clay/70">Use React 19 with htm template literals instead of JSX. Nothing to transpile at deployment.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Leaflet.js maps</h3>
@@ -222,11 +222,11 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Google Sheets integration</h3>
-                    <p class="text-sm text-clay/70">Fetch published CSV data and merge with localStorage for real-time local state.</p>
+                    <p class="text-sm text-clay/70">Read a published CSV and merge it with local state. Anyone with the link can read a published sheet.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Browser extensions</h3>
-                    <p class="text-sm text-clay/70">Manifest V3 patterns with context menus, clipboard access, and options pages.</p>
+                    <p class="text-sm text-clay/70">Manifest V3 patterns with context menus, clipboard access, options pages, and narrow permissions.</p>
                 </div>
             </div>
         </section>
@@ -245,7 +245,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <tbody class="divide-y divide-mist/20">
                         <tr>
                             <td class="px-5 py-3 font-medium">React 19 + htm</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">/vendor/react-runtime-19.2.8.mjs</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">/vendor/react-runtime-19.3.1.mjs</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">lodash-es</td>
@@ -261,7 +261,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">MarkerCluster</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">/vendor/leaflet.markercluster-1.5.3.js</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">/vendor/leaflet.markercluster-2.0.0.js</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">PapaParse (CSV)</td>
@@ -281,7 +281,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-accent/10 text-ink text-xs font-semibold px-2.5 py-1 rounded">Data</span>
                         <div>
                             <h3 class="font-semibold">localStorage caching</h3>
-                            <p class="text-sm text-clay/70 mt-1">Cache fetched data with TTL expiration. Merge remote data with local state for offline-capable apps.</p>
+                            <p class="text-sm text-clay/70 mt-1">Cache fetched data with an expiry time, and show the cached copy when the network fails.</p>
                         </div>
                     </div>
                 </div>
@@ -337,7 +337,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <!-- CTA -->
         <section class="text-center">
             <div class="bg-gradient-to-br from-accent to-accentDark rounded-xl p-8 text-white">
-                <h2 class="font-display text-xl font-bold mb-3">Ship without npm install</h2>
+                <h2 class="font-display text-xl font-bold mb-3">Deploy without a build step</h2>
                 <p class="text-white/80 mb-6 max-w-lg mx-auto text-sm">
                     Lockfile-verified React and Leaflet assets, Google Sheets data, and browser extensions in one skill.
                 </p>
