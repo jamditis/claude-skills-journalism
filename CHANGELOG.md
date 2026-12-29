@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### December 2026 package updates
+
+- **journalism-core 1.8.0:** updates public records law, recording consent,
+  platform access, newsletter sender rules, AP style, and C2PA facts for December
+  2026. Long FOIA and social media reference text moves to `references/`.
+- **okf-wiki 0.9.0:** the validator now checks every internal link and rejects
+  descriptions with line breaks. Some bundles that passed before can fail.
+- **pdf-design 1.1.5:** corrects the sample budget label and fonts. The quick start
+  finds the installed browser.
+- **pdf-playground 1.4.0:** fixes clipped flyer and report content, the page-padding
+  control, and the brand-file location. Removes a hook and a skill file that never
+  loaded.
+- **research-toolkit 1.2.0:** updates all six skills for December 2026: current
+  funder, publisher, API, and archive rules, working code samples, and reference
+  files.
+- **security-toolkit 1.4.0:** updates all five skills and hotpatch for December 2026:
+  npm 12, pnpm 12, and bun 1.5 cooldowns, corrected Express and login samples, and a
+  fixed hotpatch sandbox.
+- **visual-explainer 0.8.0:** diagrams and slide decks now render from disk. Updates
+  Mermaid to 11.17.2 and replaces the sharing steps.
+- **web-design-picker 1.0.2:** fixes false browser QA failures and blank previews, and
+  narrows when the skill loads.
+- **Skills site:** the homepage lists the skills added since October, links the
+  autonomy guide, and marks only recent plugins as new. Small labels have more
+  contrast. The sitemap includes every public page with its last change date.
+
 ### Added
 
 - Added `create-capture-tutorial` to video-toolkit 1.1.0. It records a real software workflow, edits it into a silent walkthrough with lower-third cues, and reviews the final export with two playback questions. It names a recorder route for Codex with the Capture plugin, macOS, Windows, and browser-only flows. Includes a scene and review sheet and a public docs page.
