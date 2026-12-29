@@ -25,7 +25,7 @@
 
             /* Choose one font family pair by setting --font-heading / --font-body.
                Defaults are Playfair Display + Source Sans 3 for reports.
-               For modern, sans-only decks (like the Montclair NJ Public TV walkthrough)
+               For modern, sans-only decks
                override both to 'Montserrat'. */
             --font-heading: 'Playfair Display', Georgia, serif;
             --font-body: 'Source Sans 3', Arial, sans-serif;
@@ -238,6 +238,7 @@
         .slide-section.with-photo {
             padding: 0;
             grid-template-rows: 1fr auto;
+            justify-content: stretch;
             display: grid;
             background: var(--ink);
         }
@@ -388,6 +389,8 @@
         }
 
         .slide-footer-red {
+            position: relative;
+            z-index: 2; /* above the photo overlay */
             background: var(--red);
             color: var(--white);
             height: 0.55in;

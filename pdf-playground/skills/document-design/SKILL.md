@@ -56,7 +56,7 @@ If no config exists, use these defaults:
 
 ## Core principles
 
-1. **Print-first design**: All documents target 8.5" × 11" letter size with proper margins
+1. **Print-first design**: Documents target 8.5" × 11" letter size. Slides are 13.333" × 7.5", and newsletters are 600px-wide email HTML
 2. **Brand compliance**: Use colors and fonts from brand configuration
 3. **Sentence case by default**: Unless brand config specifies "title" case
 4. **Clean exports**: Documents must render correctly when printed to PDF
@@ -102,56 +102,27 @@ Generate CSS variables from brand config:
 }
 ```
 
-### Fixed page dimensions
+### Page grid and footer clearance
+
+Content that touches the footer is the most common fault. Let a grid reserve the
+footer's space:
 
 ```css
 .page {
     width: 8.5in;
     height: 11in;
-    padding: 0.5in 0.75in;
-    padding-bottom: 1in; /* Space for footer */
-    position: relative;
-    box-sizing: border-box;
-    overflow: hidden;
-}
-```
-
-### Fixed footers
-
-```css
-.page-footer {
-    position: absolute;
-    bottom: 0.4in;
-    left: 0.75in;
-    right: 0.75in;
-    font-size: 9pt;
-    border-top: 1px solid var(--gray-200);
-    padding-top: 0.1in;
-    background: var(--background);
-}
-```
-
-### Footer clearance (critical)
-
-Content overlapping or touching the footer is a recurring issue.
-
-**Preferred layout, grid rows `auto 1fr auto`:**
-```css
-.page {
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr auto; /* header, body, footer */
     overflow: hidden;
 }
+.page-body { padding: 0.3in 0.75in; overflow: hidden; }
+.page-footer { padding: 0.1in 0.75in 0.3in; border-top: 1px solid var(--gray-200); }
 ```
-This makes the header and footer take their natural height, and the content fills the remaining space. No magic-number `calc()` needed, the footer clearance is structural.
 
-**Required safeguards:**
-1. Use `grid-template-rows: auto 1fr auto` on the page so content automatically gets the space between header and footer
-2. Set `overflow: hidden` on the content container to prevent text bleeding past its bounds
-3. Include `padding-bottom: 0.3in` (minimum) inside the content area as a buffer
-4. Never use hardcoded `height: calc(...)` with magic numbers for header/footer heights, they drift when padding or font sizes change
-5. After rendering, always screenshot and visually verify the bottom of the page before delivering
-6. If content overflows, **reduce content**, never shrink the footer gap. Tighten the header first if you need more room.
+1. Give each page exactly three children in this order: header, body, footer. Never position the footer absolutely.
+2. Never set a header or footer height with `calc()`. It drifts when padding or type size changes.
+3. `overflow: hidden` hides text that does not fit, so it also hides the fault. After rendering, check every page: if the body's `scrollHeight` is greater than its `clientHeight`, or its `scrollWidth` is greater than its `clientWidth`, content is cut off.
+4. When content is cut off, **remove content** or add a page. Never shrink the footer gap.
 
 ## Typography patterns
 
@@ -253,6 +224,12 @@ h1, h2, h3 {
 4. Set "Margins" to "None"
 5. Enable "Background graphics"
 6. Save the file
+
+Or from a shell, with whichever Chromium-based browser is installed:
+
+```bash
+google-chrome --headless --no-pdf-header-footer --print-to-pdf=out.pdf "file://$PWD/document.html"
+```
 
 ## Additional resources
 

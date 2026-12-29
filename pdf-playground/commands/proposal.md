@@ -12,7 +12,7 @@ Read the plugin version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` 
 
 ## Setup
 
-1. Check for brand configuration at `.claude/pdf-playground.local.md`
+1. Check for brand configuration at `pdf-playground.local.md` in the project root, then at `.claude/pdf-playground.local.md`
 2. If found, parse the YAML frontmatter for brand settings
 3. If not found, ask the user for their organization name and primary brand color
 4. Load the proposal template from `${CLAUDE_PLUGIN_ROOT}/templates/proposal-template.html`
@@ -115,7 +115,7 @@ AskUserQuestion:
     - label: "Brand colors (Recommended)"
       description: "Use colors from your pdf-playground.local.md config, or the template defaults"
     - label: "Professional blue"
-      description: "Navy and steel blue, formal and institutional"
+      description: "Deep teal blue, formal and institutional"
     - label: "Bold red and black"
       description: "High contrast with red accents, CCM style"
     - label: "Custom"
@@ -187,38 +187,35 @@ Using the answers from Phases 1 and 2:
 
 **Step 2: Launch preview with control panel**
 
-1. Start a local HTTP server in the background (`run_in_background: true`). This command pre-approves only this script; if `python3` is not found (common on Windows), use `python`:
+1. Copy the control panel next to the saved file. This command pre-approves only the plugin script; if `python3` is not found (common on Windows), use `python`:
+   ```bash
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/playground.py setup <filename>.html --template proposal
+   ```
+
+2. Start a local HTTP server in the background (`run_in_background: true`):
    ```bash
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/playground.py serve .
    ```
    The script picks the first free port from 8787 upward and prints `Serving http://localhost:<port>/`. Read the port from that line.
 
-2. Open in Playwright browser: `browser_navigate` to `http://localhost:<port>/<filename>.html`
-
-3. Inject the control panel:
-   - Read `${CLAUDE_PLUGIN_ROOT}/controls/control-panel.css`
-   - Read `${CLAUDE_PLUGIN_ROOT}/controls/template-maps/proposal.js`
-   - Read `${CLAUDE_PLUGIN_ROOT}/controls/prompt-generator.js`
-   - Read `${CLAUDE_PLUGIN_ROOT}/controls/control-panel.js`
-   - Inject all four via `browser_run_code` (CSS first, then template map, then prompt generator, then control panel last)
+3. Open `http://localhost:<port>/playground-wrapper.html?doc=<filename>.html&template=proposal` with `browser_navigate`. The document stays unchanged; the panel lives in the wrapper page.
 
 4. Take a screenshot and show it to the user
 
 5. Explain the control panel:
-   > The interactive control panel is loaded on the right side. You can tweak colors, fonts, spacing, and toggle sections live. When you're happy with changes, click "Copy all changes" in the panel, it puts a prompt on your clipboard that you can paste back here and I'll apply the changes to the source HTML.
+   > The interactive control panel is loaded on the right side. You can tweak colors, fonts, spacing, and toggle sections live. When you're happy with changes, click "Copy changes" in the panel, it puts a prompt on your clipboard that you can paste back here and I'll apply the changes to the source HTML.
 
 **Step 3: Iterate with user**
 
 Wait for user feedback. They may:
 - Describe changes in words ("make the title bigger")
-- Paste a prompt from the control panel's "Copy all changes" button
+- Paste a prompt from the control panel's "Copy changes" button
 - Ask for specific adjustments
 
 For each round:
 1. Apply changes to the HTML source file
-2. Refresh the browser: `browser_navigate` to the same URL
-3. Re-inject the control panel (it's lost on page refresh)
-4. Take a new screenshot
+2. Refresh the browser: `browser_navigate` to the same wrapper URL
+3. Take a new screenshot
 
 **Q8: Satisfaction check**
 
@@ -261,7 +258,8 @@ AskUserQuestion:
 **If "Finalize and save":**
 1. Close the browser: `browser_close`
 2. Stop the HTTP server background process
-3. Report the saved file path
+3. Remove the panel files: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/playground.py clean <filename>.html`
+4. Report the saved file path
 
 **If "Export to PDF":**
 Tell the user:

@@ -15,7 +15,7 @@ Check if the PDF Playground plugin is up to date and update if needed.
    ```
 4. Read the version again to confirm it changed
 5. Tell the user:
-   > Updated successfully. Please restart Claude Code for the changes to take effect.
+   > Updated successfully. Run `/reload-plugins` or restart Claude Code for the changes to take effect.
 
    If the version didn't change:
    > You're already on the latest version.

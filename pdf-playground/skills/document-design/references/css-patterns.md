@@ -38,19 +38,6 @@
 }
 ```
 
-## Fixed page dimensions
-
-```css
-.page {
-  width: 8.5in;
-  height: 11in;
-  padding: 0.75in;
-  box-sizing: border-box;
-  position: relative;
-  overflow: hidden;
-}
-```
-
 ## Cover page layout
 
 ```css
@@ -81,29 +68,17 @@
 ## Content page layout
 
 ```css
-.content-page {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.page-header {
-  /* Document title, section name */
-  padding-bottom: 0.5in;
-}
-
-.page-body {
-  flex: 1;
+.page {
+  width: 8.5in;
+  height: 11in;
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* header, body, footer */
   overflow: hidden;
 }
 
-.page-footer {
-  /* Page number, document title */
-  position: absolute;
-  bottom: 0.5in;
-  left: 0.75in;
-  right: 0.75in;
-}
+.page-header { padding: 0.5in 0.75in 0.1in; }
+.page-body   { padding: 0.3in 0.75in; overflow: hidden; }
+.page-footer { padding: 0.1in 0.75in 0.3in; }
 ```
 
 ## Typography scale
@@ -111,7 +86,7 @@
 ```css
 :root {
   --font-heading: 'Playfair Display', Georgia, serif;
-  --font-body: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+  --font-body: 'Source Sans 3', Arial, sans-serif;
 
   /* Type scale */
   --text-xs: 0.75rem;    /* 12px - fine print */
@@ -239,18 +214,18 @@
 
 ## Chromium PDF generation
 
-Due to snap confinement on some systems, use this path for PDF generation:
+```bash
+google-chrome --headless --no-pdf-header-footer \
+  --print-to-pdf=output.pdf "file://$PWD/document.html"
+```
+
+A snap-packaged Chromium can read and write only inside its own directories.
+For that build, stage the files there:
 
 ```bash
-# Copy HTML to snap-accessible location
-cp document.html ~/snap/chromium/common/pdf-work/
-
-# Generate PDF
-chromium-browser --headless --disable-gpu \
-  --print-to-pdf="$HOME/snap/chromium/common/pdf-work/output.pdf" \
-  --no-pdf-header-footer \
-  "file://$HOME/snap/chromium/common/pdf-work/document.html"
-
-# Copy result back
-cp ~/snap/chromium/common/pdf-work/output.pdf ./
+WORK_DIR="$(mktemp -d "$HOME/snap/chromium/common/pdf-work.XXXXXX")"
+cp document.html "$WORK_DIR/"
+chromium --headless --no-pdf-header-footer \
+  --print-to-pdf="$WORK_DIR/output.pdf" "file://$WORK_DIR/document.html"
+cp "$WORK_DIR/output.pdf" ./ && rm -r "$WORK_DIR"
 ```
