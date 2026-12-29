@@ -1,100 +1,31 @@
 # Codex capability mapping
 
-Shared skills describe capabilities instead of vendor tool names. In Codex, use these tools. Tool names can change between releases; check the current tool list if a call fails.
+Shared skills describe capabilities instead of vendor tool names. Tool names differ between Codex versions and models, so trust your actual tool list when it disagrees with this file.
 
 | Skill action | Codex capability |
 |---|---|
-| Dispatch one worker | `spawn_agent` (see [Named worker dispatch](#named-worker-dispatch)) |
-| Dispatch independent work in parallel | Multiple `spawn_agent` calls before any `wait` |
-| Wait for worker results | `wait` |
-| Free a finished worker's slot | `close_agent` |
+| Dispatch a subagent | `spawn_agent` |
+| Dispatch independent work in parallel | Several `spawn_agent` calls before you wait |
+| Wait for results | `wait_agent` (older versions: `wait`) |
+| Send more work to the same subagent | `followup_task` (older versions: `send_input`) |
 | Track plan progress | `update_plan` |
 | Load a skill | Skills load natively; follow the instructions |
-| Read or edit files | Use native file tools |
-| Run commands | Use the native shell tool |
+| Read or edit files, run commands | The native file and shell tools |
 
-## Subagent dispatch requires multi-agent support
+## Subagents
 
-Add to your Codex config (`~/.codex/config.toml`):
+Current Codex releases enable subagents by default. See [Subagents](https://developers.openai.com/codex/subagents) for the settings.
 
-```toml
-[features]
-multi_agent = true
-```
+- **Built-in roles:** `default` (general purpose), `worker` (implementation and fixes), and `explorer` (reading a codebase). A skill's "general-purpose" subagent is `default` or `worker`; its `Explore` subagent is `explorer`.
+- **Clean context:** If `spawn_agent` has a `fork_turns` option, set it to `"none"`. A full fork copies your whole session into the subagent.
+- **Prompt templates:** When a skill has a template (`implementer-prompt.md`, `task-reviewer-prompt.md`, `code-reviewer.md`), fill every placeholder and send the result as the message.
+- **Models:** Set the model and the reasoning effort for each dispatch if the tool allows it. Take the model name from your own list, not from a skill.
+- **Waiting:** Do local work while subagents run. When you have none, use one long wait instead of many short ones.
 
-This enables `spawn_agent`, `wait`, and `close_agent` for skills like `dispatching-parallel-agents` and `subagent-driven-development`.
+## Worktrees and branches
 
-## Named worker dispatch
+`superjawn:using-git-worktrees` Step 0 and `superjawn:finishing-a-development-branch` Step 2 detect a linked worktree and a detached HEAD with read-only git commands.
 
-Claude Code skills can reference named agent types such as `superpowers:code-reviewer`.
-Codex does not have a named agent registry. Its worker capability creates generic agents
-from built-in roles (`default`, `explorer`, `worker`).
+In the Codex app, `git worktree add` leaves the task attached to the original checkout, so its diff and pull request controls show the wrong tree. Look for a native worktree tool first.
 
-When a skill says to dispatch a named agent type:
-
-1. Find the agent's prompt file (e.g., `agents/code-reviewer.md` or the skill's
-   local prompt template like `code-quality-reviewer-prompt.md`)
-2. Read the prompt content
-3. Fill any template placeholders (`{BASE_SHA}`, `{WHAT_WAS_IMPLEMENTED}`, etc.)
-4. Spawn a `worker` agent with the filled content as the `message`
-
-| Skill instruction | Codex equivalent |
-|-------------------|------------------|
-| `Task` tool (`superpowers:code-reviewer`) | `spawn_agent(agent_type="worker", message=...)` with the filled `code-reviewer.md` content |
-| `Task` tool (`general-purpose`) with inline prompt | `spawn_agent(message=...)` with the same prompt |
-
-### Message framing
-
-The `message` parameter is user-level input, not a system prompt. Structure it
-for maximum instruction adherence:
-
-```
-Your task is to perform the following. Follow the instructions below exactly.
-
-<agent-instructions>
-[filled prompt content from the agent's .md file]
-</agent-instructions>
-
-Execute this now. Output ONLY the structured response following the format
-specified in the instructions above.
-```
-
-- Use task-delegation framing ("Your task is...") rather than persona framing ("You are...")
-- Wrap instructions in XML tags, the model treats tagged blocks as authoritative
-- End with an explicit execution directive to prevent summarization of the instructions
-
-### When this workaround can be removed
-
-This approach compensates for Codex's plugin system not yet supporting an `agents`
-field in `plugin.json`. When `RawPluginManifest` gains an `agents` field, the
-plugin can symlink to `agents/` (mirroring the existing `skills/` symlink) and
-skills can dispatch named agent types directly.
-
-## Environment Detection
-
-Skills that create worktrees or finish branches should detect their
-environment with read-only git commands before proceeding:
-
-```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-BRANCH=$(git branch --show-current)
-```
-
-- `GIT_DIR != GIT_COMMON` → already in a linked worktree (skip creation)
-- `BRANCH` empty → detached HEAD (cannot branch/push/PR from sandbox)
-
-See `using-git-worktrees` Step 0 and `finishing-a-development-branch`
-Step 1 for how each skill uses these signals.
-
-## Codex App Finishing
-
-When the sandbox blocks branch/push operations (detached HEAD in an
-externally managed worktree), the agent commits all work and informs
-the user to use the App's native controls:
-
-- **"Create branch"**, names the branch, then commit/push/PR via App UI
-- **"Hand off to local"**, transfers work to the user's local checkout
-
-The agent can still run tests, stage files, and output suggested branch
-names, commit messages, and PR descriptions for the user to copy.
+When the sandbox blocks a branch or a push (a detached HEAD in a managed worktree), commit the work and tell the user to finish with the app's own controls: "Create branch", or "Hand off to local". You can still run tests, stage files, and suggest the branch name, commit message, and pull request text.

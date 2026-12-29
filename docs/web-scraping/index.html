@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Authorized web content extraction with trust-boundary controls, scraping cascades, poison-pill detection, browser rendering, observed API analysis, and social-media archiving. Use when extracting public content, diagnosing access failures, implementing respectful scrapers, or processing social-media sources with requests, trafilatura, Playwright, yt-dlp, or instaloader.">
+    <meta name="description" content="Collect data from public web pages that have no usable API or export. Use to write or fix a scraper, extract article text, render a JavaScript page, handle a 403, CAPTCHA, or paywall response, or archive public video and post metadata with yt-dlp.">
     <title>Web scraping - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/web-scraping.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Web scraping - Agent skills for journalism">
-    <meta property="og:description" content="Authorized web content extraction with trust-boundary controls, scraping cascades, poison-pill detection, browser rendering, observed API analysis, and social-media archiving. Use when extracting public content, diagnosing access failures, implementing respectful scrapers, or processing social-media sources with requests, trafilatura, Playwright, yt-dlp, or instaloader.">
+    <meta property="og:description" content="Collect data from public web pages that have no usable API or export. Use to write or fix a scraper, extract article text, render a JavaScript page, handle a 403, CAPTCHA, or paywall response, or archive public video and post metadata with yt-dlp.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/web-scraping/">
     <meta property="og:image" content="https://skills.amditis.tech/web-scraping/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Web scraping - Agent skills for journalism">
-    <meta name="twitter:description" content="Authorized web content extraction with trust-boundary controls, scraping cascades, poison-pill detection, browser rendering, observed API analysis, and social-media archiving. Use when extracting public content, diagnosing access failures, implementing respectful scrapers, or processing social-media sources with requests, trafilatura, Playwright, yt-dlp, or instaloader.">
+    <meta name="twitter:description" content="Collect data from public web pages that have no usable API or export. Use to write or fix a scraper, extract article text, render a JavaScript page, handle a 403, CAPTCHA, or paywall response, or archive public video and post metadata with yt-dlp.">
     <meta name="twitter:image" content="https://skills.amditis.tech/web-scraping/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -159,10 +159,10 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 Development skill
             </div>
             <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">Web scraping</h1>
-            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-10-23T22:37:32-04:00" data-updated-slug="web-scraping">Updated <time datetime="2026-10-23T22:37:32-04:00">Oct 23, 2026</time></p>
+            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T14:06:16-05:00" data-updated-slug="web-scraping">Updated <time datetime="2026-12-29T14:06:16-05:00">Dec 29, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
-                Reliable, ethical web scraping with fallback strategies, access-failure handling, and social media extraction.
+                Collect data from public web pages, handle refusals correctly, and keep evidence of what was collected.
             </p>
         </div>
             <p class="relative z-10 max-w-6xl mx-auto px-6 pt-6 text-sm text-white">
@@ -185,19 +185,19 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Diagnosing paywalls and bot-protection blocks
+                    Handling a 403, CAPTCHA, or paywall response
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Implementing scraping cascades with fallbacks
+                    Rendering a page that needs JavaScript
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Processing social media (YouTube, Instagram, TikTok)
+                    Archiving public video and post metadata
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -214,19 +214,19 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Scraping cascade</h3>
-                    <p class="text-sm text-clay/70">Three-tier fallback: Trafilatura (fast) to Requests (HTTP) to Playwright (JavaScript rendering). An access-denied response is a stop signal, not a reason to escalate.</p>
+                    <p class="text-sm text-clay/70">One checked fetch, then Trafilatura, then your own selectors, then Playwright for a page that needs JavaScript. A refusal is a stop signal, not a reason to escalate.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
-                    <h3 class="font-semibold mb-2">Poison pill detection</h3>
-                    <p class="text-sm text-clay/70">Detect paywalls, CAPTCHAs, rate limits, Cloudflare, and login walls with pattern matching.</p>
+                    <h3 class="font-semibold mb-2">Block detection</h3>
+                    <p class="text-sm text-clay/70">Tell a paywall, CAPTCHA, rate limit, or sign-in page from the article, so that it does not enter your data.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Undocumented APIs</h3>
-                    <p class="text-sm text-clay/70">Find and use hidden APIs via browser dev tools, with examples for autocomplete endpoints.</p>
+                    <p class="text-sm text-clay/70">Find the JSON endpoint behind a public page, check that you may use it, and read it at a polite pace.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Social media tools</h3>
-                    <p class="text-sm text-clay/70">yt-dlp for YouTube/TikTok, instaloader for Instagram, with metadata extraction and download patterns.</p>
+                    <p class="text-sm text-clay/70">yt-dlp for public video metadata, captions, and downloads, with the current limits of Instagram tools and research APIs.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Browser automation by reference</h3>
@@ -245,7 +245,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-1 rounded">Fast</span>
                         <div>
                             <h3 class="font-semibold">Trafilatura</h3>
-                            <p class="text-sm text-clay/70 mt-1">Lightweight extraction for standard articles. Best for news sites and blogs.</p>
+                            <p class="text-sm text-clay/70 mt-1">Extracts the text of a standard article from HTML that you already fetched.</p>
                         </div>
                     </div>
                 </div>
@@ -253,8 +253,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div class="flex items-start gap-4">
                         <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-1 rounded">Medium</span>
                         <div>
-                            <h3 class="font-semibold">Requests + BeautifulSoup</h3>
-                            <p class="text-sm text-clay/70 mt-1">HTTP requests with rotating user agents. Good for static content.</p>
+                            <h3 class="font-semibold">BeautifulSoup selectors</h3>
+                            <p class="text-sm text-clay/70 mt-1">Your own selectors on the same HTML, for tables, lists, and pages that Trafilatura reads badly. The request names your project honestly.</p>
                         </div>
                     </div>
                 </div>
@@ -270,9 +270,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             </div>
         </section>
 
-        <!-- Poison pill types -->
+        <!-- Signs of a refusal -->
         <section class="mb-12">
-            <h2 class="font-display text-2xl font-semibold mb-4">Poison pill types</h2>
+            <h2 class="font-display text-2xl font-semibold mb-4">Signs of a refusal</h2>
             <div class="bg-white rounded-xl border border-mist/30 overflow-hidden">
                 <table class="w-full">
                     <thead>
@@ -284,23 +284,23 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <tbody class="divide-y divide-mist/20">
                         <tr>
                             <td class="px-5 py-3 font-medium">Paywall</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">"subscribe to continue", "you've reached your limit"</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">A short page with "subscribe to continue"</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">CAPTCHA</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">"verify you are human", "robot verification"</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">A short page with "verify you are human"</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">Rate limit</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">"too many requests", HTTP 429</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">HTTP 429, often with a <code>Retry-After</code> header</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">Cloudflare</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">"checking your browser", "ddos protection"</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">The <code>cf-mitigated: challenge</code> response header</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">Login required</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm">"sign in to continue", "create an account"</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm">HTTP 401, or a redirect to a sign-in page</td>
                         </tr>
                     </tbody>
                 </table>
@@ -341,7 +341,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="bg-gradient-to-br from-accent to-accentDark rounded-xl p-8 text-white">
                 <h2 class="font-display text-xl font-bold mb-3">Extract what you need, ethically</h2>
                 <p class="text-white/80 mb-6 max-w-lg mx-auto text-sm">
-                    Cascade architecture, poison pill detection, and social media tools in one skill.
+                    An extraction cascade, block detection, and evidence records in one skill.
                 </p>
                 <a href="https://github.com/jamditis/claude-skills-journalism/tree/master/dev-toolkit/skills/web-scraping" target="_blank" class="inline-flex items-center gap-2 bg-white text-accentDark px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-white/95 transition-colors" rel="noopener noreferrer">
                     View on GitHub

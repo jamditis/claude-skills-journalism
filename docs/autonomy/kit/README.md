@@ -58,7 +58,7 @@ widen one ring at a time as you trust it.
 - `templates/`, scheduler entries for cron, launchd, and Task Scheduler, plus a
   starter standards file.
 - `COSTS.md`, read this before you raise the cadence. Subscription vs. metered
-  billing, and what changes around June 1, 2026.
+  billing, and how plan limits and API credits work for unattended runs.
 - `estimate_cost.py` + `cost-estimator.html`, put a number on it before you arm
   the loop. Both turn the cadence, effort, and timeout dials into estimated
   runs/day and a monthly cost range, subscription vs. metered. The script reads

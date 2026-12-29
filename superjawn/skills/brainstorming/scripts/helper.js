@@ -67,6 +67,29 @@
     return true;
   }
 
+  const NATIVE_CONTROLS = 'button, a, input, select, textarea';
+
+  function syncPressed(el) {
+    el.setAttribute('aria-pressed', String(el.classList.contains('selected')));
+  }
+
+  // Choices are plain elements, so give them a button role and keyboard focus.
+  document.querySelectorAll('[data-choice]').forEach((el) => {
+    if (el.matches(NATIVE_CONTROLS)) return;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    syncPressed(el);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = e.target.closest('[data-choice]');
+    if (!target || e.target.closest(NATIVE_CONTROLS)) return;
+    e.preventDefault();
+    if (!e.repeat) target.click();
+  });
+
   // Capture clicks on choice elements
   document.addEventListener('click', (e) => {
     const target = e.target.closest('[data-choice]');
@@ -113,6 +136,7 @@
     } else {
       el.classList.add('selected');
     }
+    (container || document).querySelectorAll('[data-choice][role="button"]').forEach(syncPressed);
     window.selectedChoice = el.dataset.choice;
   };
 

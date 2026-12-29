@@ -1,101 +1,110 @@
 {
-  "_comment": "Manifest of ported skills and per-file parity expectations. Maintained alongside CREDITS.md divergence log. The validator at scripts/validate-skill.sh reads this file. supporting_file_overrides covers two cases: (1) a local file that diverges from its upstream counterpart, and (2) a local-only file with no upstream equivalent. Both require an explicit entry, the manifest is the authoritative record of every intentional deviation from upstream.",
+  "_comment": "Per-skill registry for the port, read by scripts/validate-skill.sh and kept together with CREDITS.md. supporting_file_overrides lists each supporting file that differs from obra/superpowers v7.1.0 or exists only here, with the reason.",
   "skills": {
     "brainstorming": {
       "category": "research",
-      "skill_md_parity": false,
       "supporting_file_overrides": {
-        "scripts/frame-template.html": "Branding update: title and footer link updated from obra/superpowers to superjawn",
-        "scripts/helper.js": "PR #34 review: XSS-safe DOM construction",
-        "scripts/server.cjs": "PR #34 review: WebSocket frame size cap",
-        "scripts/start-server.sh": "PR #34 review: exec-based PID preservation",
-        "scripts/stop-server.sh": "PR #34 review: SESSION_DIR validation",
-        "spec-document-reviewer-prompt.md": "Repo-wide em-dash to comma conversion; client-neutral sweep: Claude Code tool names replaced with generic worker wording",
-        "visual-companion.md": "Repo-wide em-dash to comma conversion"
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "references/problem-framing.md": "Local only: problem framing with natural systems",
+        "scripts/frame-template.html": "superjawn branding and indicator bar; focus outline and card layout ported from v7.1.0",
+        "scripts/helper.js": "Local event allowlist and safe DOM construction; keyboard selection ported from v7.1.0",
+        "scripts/server.cjs": "Local capability cookie, Host and Origin checks, frame limits, and event validation",
+        "scripts/start-server.sh": "Local public origin and binding warning; option checks, absolute project path, and Cursor support ported from v7.1.0",
+        "scripts/stop-server.sh": "Local session path check; process identity check follows v7.1.0 with a shorter method",
+        "visual-companion.md": "Documents the local server security model"
       }
     },
     "writing-plans": {
       "category": "consumer",
-      "skill_md_parity": false,
       "supporting_file_overrides": {
-        "plan-document-reviewer-prompt.md": "Repo-wide em-dash to comma conversion; client-neutral sweep: Claude Code tool names replaced with generic worker wording"
+        "agents/openai.yaml": "Local only: Codex UI metadata"
       }
     },
     "executing-plans": {
       "category": "freshness",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata"
+      }
     },
     "systematic-debugging": {
       "category": "research",
-      "skill_md_parity": false,
       "supporting_file_overrides": {
-        "find-polluter.sh": "PR #36 review: pattern normalization, mapfile array, header relabel",
-        "test-pressure-1.md": "PR #36 review: skills/debugging/systematic-debugging path rewritten to superjawn:systematic-debugging",
-        "test-pressure-2.md": "PR #36 review: skills/debugging/systematic-debugging path rewritten to superjawn:systematic-debugging",
-        "test-pressure-3.md": "PR #36 review: skills/debugging/systematic-debugging path rewritten to superjawn:systematic-debugging",
-        "test-academic.md": "PR #36 review: skills/debugging/systematic-debugging path rewritten to superjawn:systematic-debugging",
-        "CREATION-LOG.md": "PR #36 review: path reference + Jesse local CLAUDE.md path genericized"
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "defense-in-depth.md": "Punctuation; temp directory check ported from v7.1.0",
+        "find-polluter.sh": "Local array and node_modules handling; top-level match ported from v7.1.0",
+        "references/testing-strategy.md": "Local only: testing strategy",
+        "root-cause-tracing.md": "Punctuation and generic example path"
       }
     },
     "verification-before-completion": {
       "category": "consumer",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata"
+      }
     },
     "receiving-code-review": {
       "category": "consumer",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "references/pr-feedback-repair.md": "Local only: pull request feedback repair"
+      }
     },
     "requesting-code-review": {
       "category": "consumer",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "code-reviewer.md": "Shorter local template; the read-only rule, the rule on inputs the spec omits, and \"Declined to judge\" ported from v7.1.0",
+        "references/cross-provider-review.md": "Local only: cross-provider review"
+      }
     },
     "subagent-driven-development": {
       "category": "consumer",
-      "skill_md_parity": false,
       "supporting_file_overrides": {
-        "code-quality-reviewer-prompt.md": "v2.0.0: client-neutral dispatch guidance keeps the Claude Code pr-review-toolkit:code-reviewer target as a labeled adapter",
-        "implementer-prompt.md": "superjawn 2.0.0: TDD instructions replaced with the fleet testing rules (tests where the task or project rules call for them; independent expected values; no weakened tests); client-neutral sweep: Claude Code tool names replaced with generic worker wording",
-        "spec-reviewer-prompt.md": "v2.0.0: Task tool wording generalized to a client worker capability and status emoji removed"
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "implementer-prompt.md": "Local proportional testing rules; brief file, report file, and no-subagents rule ported from v7.1.0",
+        "task-reviewer-prompt.md": "Shorter version of the v7.1.0 template, without the test-first rules"
       }
     },
     "dispatching-parallel-agents": {
       "category": "consumer",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata"
+      }
     },
     "using-git-worktrees": {
       "category": "consumer",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata"
+      }
     },
     "finishing-a-development-branch": {
       "category": "consumer",
-      "skill_md_parity": false,
-      "supporting_file_overrides": {}
+      "supporting_file_overrides": {
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "references/claims-and-cleanup.md": "Local only: claims, deploy states, and stacked pull requests"
+      }
     },
     "using-superjawn": {
       "category": "consumer",
-      "skill_md_parity": false,
       "upstream_name": "using-superpowers",
       "supporting_file_overrides": {
-        "agents/openai.yaml": "Codex UI metadata for the renamed using-superjawn skill",
-        "references/codex-tools.md": "v2.0.0: capability-first Codex mapping with named upstream agent examples retained",
-        "references/copilot-tools.md": "v2.0.0: capability-first Copilot CLI mapping with concrete tool names retained",
-        "references/gemini-tools.md": "v2.0.0: capability-first Gemini CLI mapping with concrete tool names and GEMINI.md retained"
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "references/codex-tools.md": "Local capability table; subagent guidance shortened from v7.1.0",
+        "references/copilot-tools.md": "Local only: upstream removed its Copilot CLI mapping",
+        "references/gemini-tools.md": "Local capability table with the Antigravity CLI note"
       }
     },
     "writing-skills": {
       "category": "research",
-      "skill_md_parity": false,
       "supporting_file_overrides": {
-        "anthropic-best-practices.md": "v2.0.0: model guidance generalized by capability tier with Claude family examples retained",
-        "examples/CLAUDE_MD_TESTING.md": "v2.0.0: exact Claude Code test variants retained with a Codex path substitution note",
-        "persuasion-principles.md": "v2.0.0: vendor task-tool references generalized to client task-list tracking while preserving the tested phrasing",
-        "testing-skills-with-subagents.md": "superjawn 2.0.0: REQUIRED BACKGROUND reference to the removed test-driven-development skill replaced with a self-contained description of the red-green cycle for skills; client-neutral sweep: Claude Code tool names replaced with generic worker wording"
+        "agents/openai.yaml": "Local only: Codex UI metadata",
+        "examples/CLAUDE_MD_TESTING.md": "Local path; upstream keeps it in references/. Codex path note added",
+        "graphviz-conventions.dot": "Local path; upstream keeps it in references/",
+        "persuasion-principles.md": "Local path; client-neutral task-list wording",
+        "references/bulletproofing.md": "Split from SKILL.md as in v7.1.0, with local text",
+        "references/discovery.md": "Split from SKILL.md as in v7.1.0, with local text",
+        "render-graphs.js": "CommonJS, because the package has no module type; process handling ported from v7.1.0",
+        "testing-skills-with-subagents.md": "Local path; describes the red-green cycle without the removed test-driven-development skill"
       }
     }
   }

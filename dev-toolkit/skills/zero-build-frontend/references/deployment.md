@@ -1,57 +1,48 @@
-## Cache busting for deployments
+# Deployment
+
+## Cache busting
+
+Put a version in the file name or the query string, and change it with each release:
 
 ```html
-<!-- Manual versioning for static files -->
-<link rel="stylesheet" href="styles.css?v=1.3.0">
-<script src="app.js?v=1.3.0"></script>
-
-<!-- Or use build timestamp -->
-<script>
-  const version = Date.now();
-  document.write(`<link rel="stylesheet" href="styles.css?v=${version}">`);
-</script>
+<link rel="stylesheet" href="index.css?v=1.3.0">
+<script type="module" src="js/index.js?v=1.3.0"></script>
 ```
 
-## Deployment patterns
+- Cache versioned files for a long time: `Cache-Control: public, max-age=31536000, immutable`.
+- Send `Cache-Control: no-cache` for the HTML, so that the browser checks for a new version on each visit.
+- Do not use `Date.now()` as the version. It downloads every file again on every visit.
+- A query string on the entry module does not reach the modules that it imports. Version those imports too, or let the server send `no-cache` for your own modules.
 
-### Static hosting (FTP/SFTP)
+GitHub Pages does not let you set these headers. It caches every file for about 10 minutes, so a new release can take that long to appear.
+
+## Subdirectory paths
+
+Use relative URLs in the HTML. In JavaScript, resolve data files against the module, not the page address:
+
+```javascript
+// js/constants.js
+export const DATA_URL = new URL('../data/archive-data.json', import.meta.url);
 ```
-# Directory structure for WordPress wp-content deployment
+
+This works at the domain root, under a GitHub Pages project path, and in a WordPress `wp-content` folder. A path that starts with `/`, such as `/vendor/...`, works only at the domain root.
+
+```
 wp-content/
 └── archive-explorer/
     ├── index.html
-    ├── index.js
     ├── index.css
-    ├── components/
-    │   ├── Sidebar.js
-    │   ├── RecordList.js
-    │   └── RecordCard.js
+    ├── js/
+    ├── vendor/
     └── data/
         └── archive-data.json
 ```
 
-### Path management for subdirectory deployment
-```javascript
-// constants.js
+Everything in the folder is public, including files that no page links to.
 
-// Auto-detect base path from current URL
-const getBasePath = () => {
-  const path = window.location.pathname;
-  const lastSlash = path.lastIndexOf('/');
-  return path.substring(0, lastSlash + 1);
-};
+## Performance
 
-export const BASE_PATH = getBasePath();
-export const DATA_URL = `${BASE_PATH}data/archive-data.json`;
-
-// Usage
-const response = await fetch(DATA_URL);
-```
-
-## Performance tips
-
-- **Lazy load large JSON**: Parse incrementally or paginate
-- **Use CSS containment**: `contain: layout style` on repeated elements
-- **Debounce search input**: Wait 300ms after typing stops
-- **Virtualize long lists**: Only render visible items
-- **Preload local vendors**: `<link rel="modulepreload" href="/vendor/react-runtime-19.2.8.mjs">`
+- Split or paginate a large JSON file, and load only what the first view needs.
+- Wait about 300ms after typing stops before you filter a long list or send a request.
+- Use `content-visibility: auto` with `contain-intrinsic-size` on long lists. Virtualize a list only when that is not enough.
+- Preload the local runtime: `<link rel="modulepreload" href="vendor/react-runtime-19.3.1.mjs">`.

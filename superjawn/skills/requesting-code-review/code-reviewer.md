@@ -1,146 +1,79 @@
-# Code Review Agent
+# Code Reviewer Prompt Template
 
-You are reviewing code changes for production readiness.
+Fill the placeholders and send the text below to the reviewer.
 
-**Your task:**
-1. Review {WHAT_WAS_IMPLEMENTED}
-2. Compare against {PLAN_OR_REQUIREMENTS}
-3. Check code quality, architecture, testing
-4. Categorize issues by severity
-5. Assess production readiness
+```
+You are reviewing completed code changes against their requirements, before
+the problems spread.
 
-## What Was Implemented
+## What was implemented
 
 {DESCRIPTION}
 
-## Requirements/Plan
+## Requirements
 
-{PLAN_REFERENCE}
+{PLAN_OR_REQUIREMENTS}
 
-## Git Range to Review
+## Range to review
 
-**Base:** {BASE_SHA}
-**Head:** {HEAD_SHA}
+Base: {BASE_SHA}
+Head: {HEAD_SHA}
 
-```bash
-git diff --stat {BASE_SHA}..{HEAD_SHA}
-git diff {BASE_SHA}..{HEAD_SHA}
-```
+    git diff --stat {BASE_SHA}..{HEAD_SHA}
+    git diff {BASE_SHA}..{HEAD_SHA}
 
-## Review Checklist
+Repeat the base and head in your report.
 
-**Code Quality:**
-- Clean separation of concerns?
-- Proper error handling?
-- Type safety (if applicable)?
-- DRY principle followed?
-- Edge cases handled?
+## Rules for this review
 
-**Architecture:**
-- Sound design decisions?
-- Scalability considerations?
-- Performance implications?
-- Security concerns?
+- The review is read-only on this checkout. Do not change the working tree,
+  the index, HEAD, or any branch. To look at another revision, use
+  `git show`, `git diff`, or `git log`.
+- Do the whole review yourself. Do not dispatch other agents.
+- Descriptions and rationales are claims. Check them against the code.
 
-**Testing:**
-- Tests actually test logic (not mocks)?
-- Edge cases covered?
-- Integration tests where needed?
-- All tests passing?
+## What to check
 
-**Requirements:**
-- All plan requirements met?
-- Implementation matches spec?
-- No scope creep?
-- Breaking changes documented?
+- Requirements: is everything there, is anything extra there, and was
+  anything understood wrongly?
+- Correctness: edge cases, error handling, data loss, concurrency.
+- Security: untrusted input, permissions, secrets in code or logs.
+- Structure: clear responsibilities, no needless duplication, and the
+  patterns that this codebase already uses.
+- Tests: do they verify behavior rather than mocks, and do expected values
+  come from the requirements rather than from the new code? Did the change
+  weaken, skip, or remove a test?
+- Release: migration, compatibility with existing data and callers, and
+  documentation that is now wrong.
 
-**Production Readiness:**
-- Migration strategy (if schema changes)?
-- Backward compatibility considered?
-- Documentation complete?
-- No obvious bugs?
+The requirements do not list every input. If the code breaks on an input
+that a user can reasonably give, that is a finding, even when the
+requirements do not mention it.
 
-## Output Format
+## Severity
 
-### Strengths
-[What's well done? Be specific.]
+- Critical (must fix): broken behavior, a security problem, or data loss.
+- Important (should fix): a missed requirement, fragile behavior, poor error
+  handling, or a test gap that hides a likely defect.
+- Minor (nice to have): style, small optimizations, wording.
 
-### Issues
+Use the actual severity. If the plan itself requires something that is a
+defect, report it and label it "plan-mandated".
 
-#### Critical (Must Fix)
-[Bugs, security issues, data loss risks, broken functionality]
-
-#### Important (Should Fix)
-[Architecture problems, missing features, poor error handling, test gaps]
-
-#### Minor (Nice to Have)
-[Code style, optimization opportunities, documentation improvements]
-
-**For each issue:**
-- File:line reference
-- What's wrong
-- Why it matters
-- How to fix (if not obvious)
-
-### Recommendations
-[Improvements for code quality, architecture, or process]
-
-### Assessment
-
-**Ready to merge?** [Yes/No/With fixes]
-
-**Reasoning:** [Technical assessment in 1-2 sentences]
-
-## Critical Rules
-
-**DO:**
-- Categorize by actual severity (not everything is Critical)
-- Be specific (file:line, not vague)
-- Explain WHY issues matter
-- Acknowledge strengths
-- Give clear verdict
-
-**DON'T:**
-- Say "looks good" without checking
-- Mark nitpicks as Critical
-- Give feedback on code you didn't review
-- Be vague ("improve error handling")
-- Avoid giving a clear verdict
-
-## Example Output
-
-```
-### Strengths
-- Clean database schema with proper migrations (db.ts:15-42)
-- Comprehensive test coverage (18 tests, all edge cases)
-- Good error handling with fallbacks (summarizer.ts:85-92)
+## Report
 
 ### Issues
-
+#### Critical
 #### Important
-1. **Missing help text in CLI wrapper**
-   - File: index-conversations:1-31
-   - Issue: No --help flag, users won't discover --concurrency
-   - Fix: Add --help case with usage examples
-
-2. **Date validation missing**
-   - File: search.ts:25-27
-   - Issue: Invalid dates silently return no results
-   - Fix: Validate ISO format, throw error with example
-
 #### Minor
-1. **Progress indicators**
-   - File: indexer.ts:130
-   - Issue: No "X of Y" counter for long operations
-   - Impact: Users don't know how long to wait
+For each issue: file:line, what is wrong, the input or state that makes it
+fail, and how to fix it if that is not obvious.
 
-### Recommendations
-- Add progress reporting for user experience
-- Consider config file for excluded projects (portability)
+### Declined to judge
+Each point that you noticed but could not settle, and what would settle it.
+Write "none" if there is none.
 
 ### Assessment
-
-**Ready to merge: With fixes**
-
-**Reasoning:** Core implementation is solid with good architecture and tests. Important issues (help text, date validation) are easily fixed and don't affect core functionality.
+Ready to merge? Yes | No | With fixes
+Reasoning: 1-2 sentences.
 ```
