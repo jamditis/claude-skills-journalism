@@ -45,7 +45,8 @@ def read_frontmatter(path):
 
 
 def is_copy(file_path):
-    path = Path(file_path)
+    # A worktree under .claude/worktrees/<name>/ is a checkout, not a tool folder.
+    path = Path(re.sub(r".*/\.(claude|codex)/worktrees/[^/]+/", "", file_path.replace("\\", "/")))
     return (path.suffix.lower() in PROSE
             and path.stem.lower() not in NOT_COPY
             and not SKIP_DIRS.intersection(path.parts))

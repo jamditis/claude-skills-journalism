@@ -89,6 +89,16 @@ def test_removed_safety_rule_asks(repo):
     assert "permissionDecision" not in run(repo, "git commit -am x")
 
 
+def test_staged_removal_that_the_working_tree_hides(repo):
+    (repo / "rules.txt").write_text("keep\n")
+    git(repo, "add", "rules.txt")
+    (repo / "rules.txt").write_text("keep\nDo not push to main.\n")
+    (repo / "other.txt").write_text("two\n")
+    output = run(repo, "git add other.txt && git commit -m x")
+    assert output["permissionDecision"] == "ask"
+    assert "+two" in output["additionalContext"]
+
+
 def test_removal_in_the_same_command_is_named(repo):
     text = run(repo, "git rm rules.txt && git commit -m x")["additionalContext"]
     assert "git rm rules.txt" in text

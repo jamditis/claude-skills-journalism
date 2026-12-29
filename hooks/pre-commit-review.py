@@ -106,18 +106,25 @@ def git(directory, *args):
     return result.stdout
 
 
-def read_diff(directory, args, staging):
+def read_diffs(directory, args, staging):
+    """Return an opening note and the diffs that the commit can capture."""
     broad = reads_working_tree(args)
     if broad is None:
-        return ""
+        return "", []
     diff = ["diff", "--no-color", "--no-ext-diff"]
     has_head = git(directory, "rev-list", "--all", "--max-count=1").strip()
-    output = git(directory, *diff, "HEAD" if (broad or staging) and has_head else "--cached")
-    if staging:
-        new_files = git(directory, "ls-files", "--others", "--exclude-standard")
-        output = ("This command changes the index first, so the diff is an estimate:\n"
-                  + "\n".join(staging) + f"\nUntracked files:\n{new_files or 'none'}\n{output}")
-    return output
+    if broad and has_head:
+        diffs = [git(directory, *diff, "HEAD")]
+    else:
+        diffs = [git(directory, *diff, "--cached")]
+        if staging:  # Kept apart: an unstaged edit can hide a staged one.
+            diffs.append(git(directory, *diff))
+    if not staging:
+        return "", diffs
+    new_files = git(directory, "ls-files", "--others", "--exclude-standard")
+    note = ("This command changes the index first, so the diff is an estimate:\n"
+            + "\n".join(staging) + f"\nUntracked files:\n{new_files or 'none'}\n")
+    return note, diffs
 
 
 def removed_guardrails(diff):
@@ -133,15 +140,16 @@ def build_output(payload):
         return None
     command = (payload.get("tool_input") or {}).get("command", "")
     commit = find_commit(command, payload.get("cwd") or os.getcwd())
-    diff = read_diff(*commit) if commit else ""
-    if not diff.strip():
+    note, diffs = read_diffs(*commit) if commit else ("", [])
+    text = note + "".join(diffs)
+    if not text.strip():
         return None
-    lines = diff.splitlines()
+    lines = text.splitlines()
     shown = "\n".join(lines[:MAX_LINES])[:MAX_CHARS]
     if len(shown) < len("\n".join(lines)):
         shown += f"\n[Cut here. The full diff has {len(lines)} lines.]"
     output = {"hookEventName": "PreToolUse", "additionalContext": f"{CHECKLIST}\n\n{shown}"}
-    removed = removed_guardrails(diff)
+    removed = [line for diff in diffs for line in removed_guardrails(diff)]
     if removed:
         output["permissionDecision"] = "ask"
         output["permissionDecisionReason"] = (

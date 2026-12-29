@@ -58,6 +58,12 @@ def test_files_that_are_not_copy_pass(path):
     assert run("ap-style-check", write(path, "The mayor stated that.")) is None
 
 
+def test_copy_in_a_worktree_is_checked():
+    worktree = "/work/.claude/worktrees/draft"
+    assert run("ap-style-check", write(f"{worktree}/story.md", "The mayor stated that."))
+    assert run("ap-style-check", write(f"{worktree}/vendor/notes.md", "Text.")) is None
+
+
 def test_content_filter():
     assert run("archive-reminder", write("/work/story.md", "No links here.")) is None
     edit = {"hook_event_name": "PostToolUse", "tool_name": "Edit",
