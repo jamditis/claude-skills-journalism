@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Web page monitoring, change detection, and availability tracking. Use when tracking content changes, detecting when pages go down, monitoring for updates, preserving content before deletion, or generating feeds for pages without RSS. Covers Visualping, ChangeTower, Distill.io, and self-hosted monitoring solutions.">
+    <meta name="description" content="Watch web pages over time. Use to detect page changes or removals, track uptime, send change alerts, or make an RSS feed for a site without one. Compares Visualping, ChangeTower, Distill, UptimeRobot, and self-hosted tools.">
     <title>Page monitoring - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/page-monitoring.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Page monitoring - Agent skills for journalism">
-    <meta property="og:description" content="Web page monitoring, change detection, and availability tracking. Use when tracking content changes, detecting when pages go down, monitoring for updates, preserving content before deletion, or generating feeds for pages without RSS. Covers Visualping, ChangeTower, Distill.io, and self-hosted monitoring solutions.">
+    <meta property="og:description" content="Watch web pages over time. Use to detect page changes or removals, track uptime, send change alerts, or make an RSS feed for a site without one. Compares Visualping, ChangeTower, Distill, UptimeRobot, and self-hosted tools.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/page-monitoring/">
     <meta property="og:image" content="https://skills.amditis.tech/page-monitoring/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Page monitoring - Agent skills for journalism">
-    <meta name="twitter:description" content="Web page monitoring, change detection, and availability tracking. Use when tracking content changes, detecting when pages go down, monitoring for updates, preserving content before deletion, or generating feeds for pages without RSS. Covers Visualping, ChangeTower, Distill.io, and self-hosted monitoring solutions.">
+    <meta name="twitter:description" content="Watch web pages over time. Use to detect page changes or removals, track uptime, send change alerts, or make an RSS feed for a site without one. Compares Visualping, ChangeTower, Distill, UptimeRobot, and self-hosted tools.">
     <meta name="twitter:image" content="https://skills.amditis.tech/page-monitoring/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -160,7 +160,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 Research skill
             </div>
             <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">Page monitoring</h1>
-            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-08-21T14:21:06-04:00" data-updated-slug="page-monitoring">Updated <time datetime="2026-08-21T14:21:06-04:00">Aug 21, 2026</time></p>
+            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T13:55:00-05:00" data-updated-slug="page-monitoring">Updated <time datetime="2026-12-29T13:55:00-05:00">Dec 29, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
                 Track web page changes, detect content removal, and preserve important pages before they disappear.
@@ -215,11 +215,11 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Change detection scripts</h3>
-                    <p class="text-sm text-clay/70">Python monitoring scripts with hash-based change detection, element selectors, and local storage.</p>
+                    <p class="text-sm text-clay/70">A Python script that watches one element, keeps the full text of each version, and shows a diff.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Uptime monitoring</h3>
-                    <p class="text-sm text-clay/70">UptimeRobot API integration for availability tracking and downtime alerts.</p>
+                    <p class="text-sm text-clay/70">A client for version 3 of the UptimeRobot API: create, pause, start, and report on monitors.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">RSS feed generation</h3>
@@ -227,7 +227,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Webhook notifications</h3>
-                    <p class="text-sm text-clay/70">Alert manager for Slack, Discord, and email notifications when changes are detected.</p>
+                    <p class="text-sm text-clay/70">Alerts to Slack, Discord, and email, with secrets and URL parameters kept out of the message.</p>
                 </div>
             </div>
         </section>
@@ -247,22 +247,22 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <tbody class="divide-y divide-mist/20">
                         <tr>
                             <td class="px-5 py-3 font-medium">Visualping</td>
-                            <td class="px-5 py-3 text-clay/70">5 pages</td>
+                            <td class="px-5 py-3 text-clay/70">5 pages, 150 checks a month</td>
                             <td class="px-5 py-3 text-clay/70 text-sm hidden md:table-cell">Visual changes</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">ChangeTower</td>
-                            <td class="px-5 py-3 text-clay/70">Yes</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm hidden md:table-cell">Compliance, archiving</td>
+                            <td class="px-5 py-3 text-clay/70">3 pages, daily checks</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm hidden md:table-cell">Compliance records</td>
                         </tr>
                         <tr>
-                            <td class="px-5 py-3 font-medium">Distill.io</td>
-                            <td class="px-5 py-3 text-clay/70">25 pages</td>
-                            <td class="px-5 py-3 text-clay/70 text-sm hidden md:table-cell">Element-level tracking</td>
+                            <td class="px-5 py-3 font-medium">Distill</td>
+                            <td class="px-5 py-3 text-clay/70">25 monitors, 5 in the cloud</td>
+                            <td class="px-5 py-3 text-clay/70 text-sm hidden md:table-cell">One element on a page</td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">UptimeRobot</td>
-                            <td class="px-5 py-3 text-clay/70">50 monitors</td>
+                            <td class="px-5 py-3 text-clay/70">50 monitors, 5-minute checks</td>
                             <td class="px-5 py-3 text-clay/70 text-sm hidden md:table-cell">Uptime only</td>
                         </tr>
                         <tr>

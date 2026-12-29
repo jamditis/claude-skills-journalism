@@ -448,18 +448,18 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="text-clay/80">The skeptic agents weren't decoration. Forcing each example to survive an independent second search is why the figures on this page are sourced and hedged (&ldquo;the vendor's own number,&rdquo; &ldquo;preprint, not peer-reviewed&rdquo;) rather than confidently wrong. The run practiced the exact adversarial-verify pattern the page recommends.</p>
 
             <h3 class="font-display text-xl font-semibold mb-3 mt-6">What it looks like in code</h3>
-            <p class="text-clay/80">You don't write this by hand to use it &mdash; you describe the job and the script is generated. But seeing the shape demystifies it. This is the core of the real script, trimmed:</p>
+            <p class="text-clay/80">You don't write this by hand to use it &mdash; you describe the job and the script is generated. But seeing the shape demystifies it. This is the core of the real script, trimmed. In Claude Code, ask it to &ldquo;use a workflow&rdquo; for your job. The <a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener noreferrer" class="text-accentDark underline underline-offset-2">workflow documentation</a> lists the plans that include it and the full script format.</p>
             <pre tabindex="0" role="region" aria-label="Scrollable code sample"><code>// one research agent per domain, each verified as soon as it finishes
 const results = await pipeline(
   DOMAINS,
   (d) =&gt; agent(d.researchPrompt, { schema: FINDINGS }),        // research
   (findings) =&gt; agent(`Skeptically re-check each example via
                        web search; drop what you can't confirm:
-                       ${findings}`, { schema: FINDINGS })       // verify
+                       ${JSON.stringify(findings)}`, { schema: FINDINGS })       // verify
 )
 
 // merge everything, dedupe, write the structured brief
-const brief = await agent(`Synthesize: ${results}`, { schema: PAGE })</code></pre>
+const brief = await agent(`Synthesize: ${JSON.stringify(results)}`, { schema: PAGE })</code></pre>
             <p class="text-clay/70 text-sm">Three ideas do all the work: <code>agent()</code> spawns one worker; <code>pipeline()</code> pushes each item through research-then-verify without waiting for the slowest; <code>schema</code> forces clean, structured data back instead of free text. That's the assignment desk, in code.</p>
         </section>
 
@@ -507,7 +507,7 @@ const brief = await agent(`Synthesize: ${results}`, { schema: PAGE })</code></pr
                     </tbody>
                 </table>
             </div>
-            <p class="text-clay/70 text-sm mt-3">This is the honest part: the audit found something. Two pages carry external links without <code>rel="noopener"</code> &mdash; low risk, since none open in a new tab, but a real inconsistency worth a follow-up. A four-minute parallel run surfaced it across the site without anyone reading four pages by hand. That's the case for the pattern in one example: it doesn't replace the editor, it hands the editor a shorter, sharper list.</p>
+            <p class="text-clay/70 text-sm mt-3">This is the honest part: the audit found something. Two pages carry external links without <code>rel="noopener"</code> &mdash; low risk, since none open in a new tab, but a real inconsistency, and both pages have been fixed since. A four-minute parallel run surfaced it across the site without anyone reading four pages by hand. That's the case for the pattern in one example: it doesn't replace the editor, it hands the editor a shorter, sharper list.</p>
         </section>
 
         <!-- Cautions -->

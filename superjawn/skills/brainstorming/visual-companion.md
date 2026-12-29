@@ -48,7 +48,7 @@ Save `screen_dir` and `state_dir` from the response. Tell the user to open the f
 
 **Finding connection info:** The server writes its startup JSON to `$STATE_DIR/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. When using `--project-dir`, check `<project>/.superpowers/brainstorm/` for the session directory.
 
-**Note:** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Remind the user to add `.superpowers/` to `.gitignore` if it's not already there.
+**Note:** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. The script adds a `.gitignore` inside `.superpowers/`, so git ignores the directory.
 
 **Launching the server by platform:**
 
@@ -67,10 +67,10 @@ scripts/start-server.sh --project-dir /path/to/project
 ```
 When calling this via the Bash tool, set `run_in_background: true`. Then read `$STATE_DIR/server-info` on the next turn to get the URL and port.
 
-**Codex:**
+**Codex and Cursor:**
 ```bash
-# Codex reaps background processes. The script auto-detects CODEX_CI and
-# switches to foreground mode. Run it normally, no extra flags needed.
+# Both stop background processes when the tool call ends. The script detects
+# them and stays in the foreground, so run it as a background tool call.
 scripts/start-server.sh --project-dir /path/to/project
 ```
 
@@ -260,7 +260,7 @@ When the user clicks options in the browser, their interactions are recorded to 
 
 Only `type`, `choice`, optional `text`, optional `id`, and the server-assigned `timestamp` are persisted. Unknown event types or fields, control characters, oversized values, malformed frames, and over-rate clients are rejected. Browser clients cannot send reload/control messages; reload is emitted only by the server's file watcher.
 
-The full event stream shows the user's exploration path, they may click multiple options before settling. The last `choice` event is typically the final selection, but the pattern of clicks can reveal hesitation or preferences worth asking about.
+The full event stream shows the user's exploration path, they may click multiple options before settling. The last event is typically the final selection, but the pattern of clicks can reveal hesitation or preferences worth asking about.
 
 If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser, use only their terminal text.
 
@@ -270,7 +270,7 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser,
 - **Explain the question on each page**, "Which layout feels more professional?" not just "Pick one"
 - **Iterate before advancing**, if feedback changes current screen, write a new version
 - **2-4 options max** per screen
-- **Use real content when it matters**, for a photography portfolio, use actual images (Unsplash). Placeholder content obscures design issues.
+- **Use real content when it matters**, for a photography portfolio, use actual images whose license allows it. Placeholder content obscures design issues.
 - **Keep mockups simple**, focus on layout and structure, not pixel-perfect design
 
 ## File Naming
@@ -283,7 +283,7 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser,
 ## Cleaning Up
 
 ```bash
-scripts/stop-server.sh $SESSION_DIR
+scripts/stop-server.sh "$SESSION_DIR"   # the parent of screen_dir and state_dir
 ```
 
 If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference. Only `/tmp` sessions get deleted on stop.

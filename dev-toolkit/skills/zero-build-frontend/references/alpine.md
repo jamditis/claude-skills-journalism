@@ -1,33 +1,32 @@
-## Alpine.js 3.x, CSP-compatible client-side reactivity
+# Alpine.js 3, CSP build
 
-Alpine.js is a minimal alternative to Vue/React for sprinkles of interactivity.
-Use its dedicated [CSP build](https://alpinejs.dev/advanced/csp), which avoids
-the standard build's `Function`-style evaluation and works without
-`'unsafe-eval'`. Keep complex behavior in a same-origin external component file;
-simple property and method references remain in `x-*` attributes.
+Alpine adds small interactions to a mostly static page. Use its [CSP build](https://alpinejs.dev/advanced/csp), which works without `'unsafe-eval'`. The CSP build accepts simple expressions in attributes, but not arrow functions, property assignments such as `user.name = 'x'`, or globals. Put that logic in a component file on the same origin.
 
 ```html
 <script defer src="/js/alpine-components.js"></script>
-<script defer src="/vendor/alpine-csp-3.15.12.min.js"></script>
+<script defer src="/vendor/alpine-csp-3.17.6.min.js"></script>
 
 <!-- Toggle visibility -->
 <div x-data="togglePanel">
-  <button @click="toggle">Toggle</button>
+  <button @click="toggle" :aria-expanded="open">Toggle</button>
   <div x-show="open" x-transition>Content here</div>
 </div>
 
 <!-- Two-way binding + computed -->
 <div x-data="nameForm">
-  <input x-model="first" placeholder="First">
-  <input x-model="last" placeholder="Last">
+  <label>First name <input x-model="first"></label>
+  <label>Last name <input x-model="last"></label>
   <p x-text="fullName"></p>
 </div>
 
 <!-- Fetch on mount -->
-<div x-data="itemList" x-init="load">
-  <template x-for="item in items" :key="item.id">
-    <li x-text="item.title"></li>
-  </template>
+<div x-data="itemList">
+  <p x-show="failed" role="alert">Couldn't load the list. Reload the page.</p>
+  <ul>
+    <template x-for="item in items" :key="item.id">
+      <li x-text="item.title"></li>
+    </template>
+  </ul>
 </div>
 ```
 
@@ -47,13 +46,18 @@ document.addEventListener('alpine:init', () => {
 
   Alpine.data('itemList', () => ({
     items: [],
-    async load() {
-      const response = await fetch('/api/items');
-      if (!response.ok) throw new Error('Item request failed');
-      this.items = await response.json();
+    failed: false,
+    async init() {          // Alpine calls init() automatically
+      try {
+        const response = await fetch('/api/items');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        this.items = await response.json();
+      } catch {
+        this.failed = true;
+      }
     }
   }));
 });
 ```
 
-Alpine pairs naturally with htmx: htmx swaps a server-rendered fragment in, Alpine handles whatever client-side state that fragment needs (open/close, optimistic toggles, form validation).
+htmx and Alpine work on the same page: htmx swaps in a server-rendered fragment, and Alpine handles the local state of that fragment, such as open or closed.

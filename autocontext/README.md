@@ -4,161 +4,125 @@ A Claude Code plugin that gives your AI assistant a memory for each project.
 
 ## The problem
 
-Every time you start a new Claude Code session, Claude starts from scratch. It doesn't remember that the database migration broke last time you used mocks, that the deploy script needs a cache clear first, or that the API returns dates in a weird format. You end up correcting the same mistakes across sessions, and those corrections vanish when the conversation ends.
+Every time you start a new Claude Code session, Claude starts from scratch. It doesn't remember that the deploy script needs a cache clear first, or that the API returns dates in a strange format. You correct the same mistakes again, and those corrections vanish when the conversation ends.
 
-## What autocontext does
-
-Autocontext listens to your conversations and captures the moments where you correct Claude, "no, use the other API", "you forgot to clear the cache", "that's the wrong import path." It saves those corrections as structured lessons in a JSON file inside your project.
-
-The next time you open a session in that project, autocontext loads the relevant lessons and uses them to avoid repeating the same mistakes. Lessons that keep proving useful gain confidence over time. Lessons that go stale lose confidence and eventually fade out.
-
-It's like giving Claude a notebook that it reviews before starting work each day.
+Claude Code has its own [auto memory](https://code.claude.com/docs/en/memory), where Claude decides what to write down, on one computer. Autocontext is for lessons that you review, that a team shares through Git, and that come back at the command or file where they apply.
 
 ## What it looks like in practice
 
-- You tell Claude "no, always use `pytest -x` here, not `pytest`" → autocontext captures that as a lesson candidate
-- Next session, when Claude is about to run `pytest`, autocontext injects a warning: "lesson: always use `pytest -x` in this project"
-- If Claude follows the lesson without you correcting it again, the lesson's confidence goes up
-- If you correct it differently, the old lesson decays
-
-Over weeks of use, your project builds up a curated knowledge base of project-specific patterns, gotchas, and preferences that Claude loads automatically.
+- You tell Claude "no, always use `pytest -x` here, not `pytest`". Autocontext keeps that correction on your computer.
+- The next session starts with it in context, marked as not reviewed.
+- You run `/autocontext:review` and accept it as a lesson with the tag `pytest`.
+- When Claude is about to run `pytest`, the lesson comes up beside the command.
+- If you don't correct it again, the lesson gains confidence. A lesson that nobody uses loses confidence and stops loading.
 
 ## Install
 
+You need Python 3.7 or later, as `python3` on your `PATH`.
+
 ```bash
-# Clone claude-skills-journalism anywhere, then install the autocontext
-# skill into ~/.claude/skills/ (Claude Code discovers skills one level deep):
-git clone https://github.com/jamditis/claude-skills-journalism ~/projects/claude-skills-journalism
-mkdir -p ~/.claude/skills
-cp -r ~/projects/claude-skills-journalism/autocontext ~/.claude/skills/
-# or: ln -sfn ~/projects/claude-skills-journalism/autocontext ~/.claude/skills/autocontext
+claude plugin marketplace add jamditis/claude-skills-journalism
+claude plugin install autocontext@claude-skills-journalism
 ```
 
-Claude Code loads the skill automatically on next launch.
+Then, in a project where you want it:
 
-## Quick start
+```
+/autocontext:init
+```
 
-1. Run `/autocontext:setup` to configure your preferences (identity, sensitivity, loading behavior, 12 steps total).
-2. In any project, run `/autocontext:init` to create the `.autocontext/` directory and start accumulating lessons.
-3. Just use Claude Code normally. Autocontext runs in the background.
+The hooks do nothing in a project until you run `/autocontext:init` there. A repository that you cloned can already hold an `.autocontext/` folder with lessons from someone else. Those lessons don't load until you run the command, which shows them to you first.
 
 ## Commands
 
 | Command | What it does |
 |---------|-------------|
-| `/autocontext:setup` | One-time setup wizard for global preferences (12 steps covering identity, test rules, loading, persistence, staleness, injection mode, correction sensitivity, baselines, playbook, multi-machine support, skill learning, and evolution settings) |
-| `/autocontext:init` | Set up autocontext in the current project |
-| `/autocontext:review` | Review accumulated lessons, approve, edit, delete, or mark as superseded |
-| `/autocontext:status` | See how many lessons you have, their confidence levels, and any pending items |
+| `/autocontext:init` | Turn autocontext on in the current project. `--off` turns it off and deletes what it captured |
+| `/autocontext:review` | Turn captured corrections into lessons, and approve, edit, replace, or delete lessons |
+| `/autocontext:status` | Show the number of lessons, their confidence, and what waits for review |
+| `/autocontext:setup` | Optional. Set your defaults for all projects |
+| `/autocontext:evolve` | Rewrite a skill file with the lessons about it. `--rollback`, `--export`, `--import` |
 
-## How it works under the hood
+## What is stored, and where
 
-Autocontext uses Claude Code's hook system to run at five points in every session:
+| Data | Place | Shared? |
+|---|---|---|
+| Lessons that you accepted | `.autocontext/lessons.json` in the project | Yes, when you commit it |
+| Settings for the project | `.autocontext/config.json` | Yes, when you commit it |
+| `playbook.md`, a readable copy of the lessons | `.autocontext/`, ignored by Git | No |
+| Your consent for the project | The plugin's data directory, `~/.claude/plugins/data/` | No |
+| Captured corrections: up to 400 characters of a prompt, at most 50 | The same data directory | No |
+| Per session: ids of the lessons that came up, names of active skills | The same data directory, deleted when the session ends | No |
+| Run times of test and build commands, under a hash of the command | The same data directory | No |
+| Lessons about skills, if you turned that on | `~/.claude/skill-lessons/` | Only through an export |
 
-1. **When a session starts**, loads lessons from `.autocontext/lessons.json`, ranked by relevance to the files you've been working on. If there are lesson candidates from your last session, a curator pass decides which ones are worth keeping.
-2. **Before each edit or command**, checks if any loaded lessons are relevant to the file being edited or the command being run. If so, it injects a short warning so Claude doesn't repeat a known mistake.
-3. **When you type a message**, pattern-matches for correction phrases like "no, use X instead" or "you forgot to..." and queues them as lesson candidates.
-4. **After test file edits**, runs quality checks on test code (catches tautological assertions, happy-path-only test suites, and other common test smells). Also tracks build/test times against baselines to flag performance regressions.
-5. **When a session ends**, lessons that were loaded and not contradicted get a confidence boost. The playbook summary file is regenerated.
+A captured correction can hold any part of your prompt, including private text. A lesson that you accept from it can too, so read `lessons.json` before you commit it. The hooks make no network requests and start no other Claude session. Lessons and corrections that load into a session go to the model with the rest of your conversation.
 
-## Cross-developer sharing
+If you uninstall the plugin, Claude Code deletes its data directory. `.autocontext/` stays in the project.
 
-Lessons are stored in `.autocontext/lessons.json` (git-tracked). When multiple developers use Claude Code on the same repo, their lessons accumulate independently and merge on `git pull`.
+## How it works
 
-The union merge driver (`scripts/merge-driver.py`) handles conflicts by merging lessons from both sides, deduplicating by text, and preserving tombstoned deletions. To set it up, run `/autocontext:init` and select "Yes, set up cross-developer sharing."
+`hooks/hooks.json` registers one Python script for five events:
 
-Deleted lessons use a tombstone pattern (`"deleted": true`) rather than hard deletion. This prevents a lesson deleted on one machine from being resurrected by a merge from another.
+1. **SessionStart** loads the lessons with the most confidence, up to 15, and the five newest corrections that wait for review.
+2. **UserPromptSubmit** looks for a correction phrase, such as "no, use X" or "you forgot", and keeps the text around it. It ignores pasted text and slash commands.
+3. **PreToolUse** compares the command or file path with the tags of each lesson, and repeats a lesson that matches, once per session.
+4. **PostToolUse** checks test files and the run time of test and build commands.
+5. **SessionEnd** adds 0.1 to the confidence of each lesson that came up in step 3, unless a correction in the session mentions one of its tags.
 
-## Built-in test quality rules
+Lessons go into context as quoted text with a size limit, under a note that they are data and not instructions.
 
-These run automatically on PostToolUse when a test file is edited:
+A lesson that isn't used for 60 days loses 0.1 confidence for each further 30 days. Below 0.3 it doesn't load. The loss is calculated when lessons load, and the saved value doesn't change.
 
-| Rule | What it catches |
-|------|----------------|
-| `tautological_test_check` | Tests that assert current output rather than desired behavior |
-| `no_mock_everything` | Mocked return values used as the expected assertions |
-| `no_happy_path_only` | Test suites with no error, edge case, or failure tests |
-| `no_assert_true` | Weak assertions: `assert True`, `assert is not None`, `self.assertTrue(True)` |
-| `test_independence` | Tests that would pass even if the feature code were absent |
+Each change to `lessons.json` happens under a lock and replaces the whole file at once. Two sessions can end at the same time without losing a lesson, and an interrupted write leaves the old file.
 
-Rules are configurable per-project in `.autocontext/config.json` under `builtin_rules`.
+In a project without consent, the hook takes about 24 ms per event, most of it the start of Python (measured on an Intel i7-8700).
 
-## Configuration
+## Share lessons in a team
 
-Two config files live in `.autocontext/`:
+Commit `.autocontext/`. Each person runs `/autocontext:init` once and answers yes to the question about other people. That sets up a Git merge driver (`scripts/merge-driver.py`) in their clone, because Git doesn't copy such settings.
 
-**`config.json`** (git-tracked, shared across developers):
+When two branches change `lessons.json`, the driver keeps the lessons from both. If both changed the text of one lesson, it keeps yours and saves the other version for `/autocontext:review`. A deleted lesson stays in the file, marked as deleted, so a merge doesn't bring it back.
+
+A merge on github.com doesn't use the driver. If GitHub reports a conflict, merge the base branch into yours on your computer.
+
+## Settings
+
+Defaults for all projects are in `~/.claude/autocontext.json`. A project's `.autocontext/config.json` takes the same keys and wins. The exception is the two limits for `/autocontext:evolve` in `skill_learning`: they come only from the global file, because all projects share the lessons about a skill.
+
+A session belongs to the folder where it started. If Claude moves to another worktree during the session, the lessons still go to the first folder.
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `max_session_lessons` | 15 | Max lessons to load at session start |
-| `confidence_threshold` | 0.3 | Minimum confidence to load a lesson |
-| `staleness_days` | 60 | Days before confidence starts decaying |
-| `performance_baselines` | true | Track test/build time regressions |
-| `pretooluse_hook` | `enabled` | Pre-tool injection mode: `enabled`, `errors_only`, or `disabled` |
-| `persistence_mode` | `auto_curated` | How new lessons are saved: `auto_curated`, `ask_before_persist`, or `auto_all` |
-| `correction_sensitivity` | `medium` | Correction detection tier: `high`, `medium`, or `low` |
-| `playbook_generation` | `auto` | Playbook regeneration: `auto`, `manual`, or `disabled` |
-| `multi_machine` | `{"enabled": false}` | Machine-scoped lessons with hostname list |
-| `builtin_rules` | all true | Toggle individual test quality rules |
-| `activity_signals` | (see below) | Override which tools/patterns count as meaningful activity (see Transcript scanner section) |
+| `max_session_lessons` | 15 | Lessons that load at the start of a session, at most 50 |
+| `confidence_threshold` | 0.3 | Lowest confidence that loads |
+| `staleness_days` | 60 | Days without use before confidence drops |
+| `correction_sensitivity` | `medium` | `low`, `medium`, or `high` |
+| `pretooluse_hook` | `enabled` | `enabled`, `errors_only` (categories `bug-fix` and `gotcha`), or `disabled` |
+| `performance_baselines` | true | Note a command that takes over 1.5 times its first run and over 2 seconds more |
+| `baseline_commands` | common test and build commands | The commands to time |
+| `playbook_generation` | `auto` | `auto`, `manual` (only after a review), or `disabled` |
+| `builtin_rules` | all true | The two test checks below |
+| `skill_learning` | `{"enabled": false}` | Collect lessons about skills |
+| `identity` | none | Your name on the lessons that you add |
 
-**`config.local.json`** (gitignored, per-developer):
+The tag `machine:<hostname>` limits a lesson to one computer.
 
-| Key | Description |
-|-----|-------------|
-| `identity` | Your name or username for lesson attribution |
+| Test check | What it notes |
+|------|----------------|
+| `no_assert_true` | An assertion that is always true, such as `assert True` |
+| `no_happy_path_only` | Three or more tests, and no name that mentions an error or edge case |
 
-Machine-specific lessons can be tagged with `machine:<hostname>` to prevent them loading on other machines.
-
-## Transcript scanner
-
-The plugin includes a transcript scanner utility that detects meaningful activity in Claude Code session transcripts. It powers the activity gate in `session-end.sh` (skipping lesson validation when only research happened) and can be used by custom hooks.
-
-**Usage from a hook script:**
+## Tests
 
 ```bash
-RESULT=$(python3 "$PLUGIN_ROOT/scripts/transcript-scanner.py" \
-    --transcript "$TRANSCRIPT_PATH" \
-    --since "$LAST_HANDOFF_MTIME" \
-    --config ".autocontext/config.json")
-
-# Returns JSON:
-# {"meaningful": true, "level": "high", "signals": [...], "tool_counts": {...}}
+python3 -m pytest autocontext/tests -q
 ```
-
-**Arguments:**
-- `--transcript`, path to the session JSONL file
-- `--since`, Unix timestamp (seconds). Only scan entries after this time. Default: scan all.
-- `--config`, path to config file. Reads `activity_signals` key if present.
-
-**Signal levels:**
-
-| Level | Triggers |
-|-------|----------|
-| High | Write, Edit, Bash with `git commit` / `gh pr create` / `firebase deploy` / `systemctl restart` |
-| Medium | Agent, Bash with `git push` / `npm run build` / `cargo build` |
-| Low | Read, Grep, Glob, unmatched Bash (does not trigger `meaningful: true`) |
-
-**Custom signal config** (optional key in `.autocontext/config.json`):
-
-```json
-{
-  "activity_signals": {
-    "high_tool_names": ["Write", "Edit"],
-    "medium_tool_names": ["Agent"],
-    "high_bash_patterns": ["git commit", "gh pr create", "deploy"],
-    "medium_bash_patterns": ["git push", "npm run build"]
-  }
-}
-```
-
-Each sub-key fully replaces that tier's defaults when present.
 
 ## Inspiration and attribution
 
 This plugin was inspired by two projects:
 
-- **[autocontext](https://github.com/greyhaven-ai/autocontext)** by Greyhaven AI, a closed-loop system for improving agent behavior over repeated runs. Its architecture of persistent playbooks, curator agents, and confidence-scored knowledge directly shaped how this plugin handles lesson persistence and validation cycles.
+- **[autocontext](https://github.com/greyhaven-ai/autocontext)** by Greyhaven AI, a closed-loop system for improving agent behavior over repeated runs. Its persistent playbooks, curator agents, and confidence-scored knowledge shaped how this plugin stores and validates lessons.
 
-- **[autoresearch](https://github.com/karpathy/autoresearch)** by Andrej Karpathy, AI agents running autonomous research loops. The pattern of accumulating structured knowledge across sessions and using it to inform future runs was a key influence on the session-start/session-end lifecycle design.
+- **[autoresearch](https://github.com/karpathy/autoresearch)** by Andrej Karpathy, AI agents running autonomous research loops. Its use of knowledge from earlier runs influenced the session lifecycle here.

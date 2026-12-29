@@ -18,8 +18,9 @@ open port does not establish ADB authorization.
 
 Use installed Android Platform Tools, or obtain them from
 [Google](https://developer.android.com/tools/releases/platform-tools). Try the
-known debugging endpoint; do not scan unrelated devices. Modern wireless
-debugging can use separate pairing and connection ports instead of port 5555.
+known debugging endpoint; do not scan unrelated devices. Current wireless
+debugging (Android 13 and later on TV devices) uses separate pairing and
+connection ports instead of port 5555.
 Let the user enable debugging and approve the computer on the TV. If the TV
 requires Wi-Fi for wireless debugging, recheck its address after the switch.
 

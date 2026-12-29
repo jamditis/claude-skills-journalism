@@ -1,5 +1,5 @@
-# One-way door approval promoter (PostToolUse:AskUserQuestion) - PowerShell port for legion2025.
-# Behavior-matched to ~/.claude/hooks/one-way-door-approve.sh on officejawn/houseofjawn.
+# One-way door approval promoter (PostToolUse:AskUserQuestion) for Windows PowerShell.
+# Same rules as one-way-door-approve.sh in hooks/one-way-door-check.md.
 # When the user answers any AskUserQuestion, promote every one-way-door file
 # that the PreToolUse:Write hook recorded as pending into the approved ledger
 # for this session. The retried Write then passes instead of re-blocking.

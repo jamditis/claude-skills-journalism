@@ -21,7 +21,8 @@ def _merge(ancestor, ours, theirs):
             capture_output=True, text=True,
         )
         assert result.returncode == 0, f"Merge failed: {result.stderr}"
-        return json.loads(result.stdout)
+        with open(paths["ours"]) as f:
+            return json.load(f)
 
 
 def test_union_new_lessons():
@@ -80,7 +81,8 @@ def test_text_conflict_flags_review():
     theirs = [{"id": "a", "text": "their edit", "validated_count": 1, "confidence": 0.5,
                "deleted": False, "tags": []}]
     merged = _merge(ancestor, ours, theirs)
-    assert merged[0].get("needs_review") is True
+    assert merged[0]["text"] == "our edit"
+    assert merged[0]["conflict"] == {"text": "their edit"}
 
 
 def test_one_side_text_change_no_conflict():
@@ -93,4 +95,20 @@ def test_one_side_text_change_no_conflict():
                "deleted": False, "tags": []}]
     merged = _merge(ancestor, ours, theirs)
     assert merged[0]["text"] == "updated text"
-    assert merged[0].get("needs_review") is not True
+    assert "conflict" not in merged[0]
+
+
+def test_purged_lesson_stays_purged_unless_the_other_side_changed_it():
+    old = {"id": "a", "text": "lesson", "validated_count": 1}
+    assert _merge([old], [], [old]) == []
+    assert _merge([old], [], [{**old, "validated_count": 2}])[0]["validated_count"] == 2
+
+
+def test_broken_input_fails_and_leaves_ours_unchanged(tmp_path):
+    ours = tmp_path / "ours"
+    ours.write_text("[]")
+    broken = tmp_path / "theirs"
+    broken.write_text("<<<<<<<")
+    result = subprocess.run([sys.executable, SCRIPT, os.devnull, str(ours), str(broken)], capture_output=True)
+    assert result.returncode != 0
+    assert ours.read_text() == "[]"

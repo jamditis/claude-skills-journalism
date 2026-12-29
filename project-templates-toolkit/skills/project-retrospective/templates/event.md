@@ -1,13 +1,23 @@
 # Lessons learned - [Event name]
 
-> Template for: Conference, summit, and event websites
+> Template for: Conferences, workshops, live coverage, and election nights
 
 ## Event overview
 - **Event name:** [name]
 - **Date(s):** [dates]
 - **Location:** [venue/virtual]
 - **Expected attendance:** [number]
-- **Website launch:** [date] | **Event date:** [date]
+- **Website launch, if any:** [date]
+- **Debrief held:** [date and time, same day if possible]
+
+## After action review
+
+1. **What was supposed to happen?** [Plan, roles, and the standard for success]
+2. **What did happen?** [Agreed timeline, with who saw what and when]
+3. **What was right or wrong about it?** [What worked, what failed, and what allowed each]
+4. **What will we do next time?** [Changes, carried into the action items below]
+
+Use the sections below that fit the event. Delete the rest.
 
 ## What worked
 
@@ -101,6 +111,12 @@
 ### For similar events
 - [Transferable patterns]
 - [Pitfalls to avoid]
+
+## Action items
+
+| # | Action | Owner | Deadline | Tracker | Priority |
+|---|--------|-------|----------|---------|----------|
+| 1 | [Specific change] | [Name or role] | [Date] | [Issue URL] | P0 / P1 / P2 |
 
 ## Artifacts worth keeping
 

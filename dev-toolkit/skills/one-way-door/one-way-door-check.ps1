@@ -1,5 +1,5 @@
-# One-way door check hook (PreToolUse:Write) - PowerShell port for legion2025 (Windows).
-# Behavior-matched to ~/.claude/hooks/one-way-door-check.sh on officejawn/houseofjawn.
+# One-way door check hook (PreToolUse:Write) for Windows PowerShell.
+# Same rules as one-way-door-check.sh in hooks/one-way-door-check.md.
 # Flags architectural decisions that are hard to reverse.
 # The most expensive mistakes aren't bugs - they're irreversible decisions.
 param()

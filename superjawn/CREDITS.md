@@ -4,13 +4,40 @@
 
 ## Upstream baseline
 
-Synced against upstream `obra/superpowers` v5.0.7 (release tag) on 2026-05-05. The cached snapshot at `~/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/` is a release tarball, not a git checkout, so no commit SHA is available. Future syncs should pin to whichever upstream tag is current.
+The first port used `obra/superpowers` v5.0.7 on 2026-05-05. On 2026-12-29 every skill was compared with [v7.1.0](https://github.com/obra/superpowers/releases/tag/v7.1.0). `scripts/validate-skill.sh` checks supporting files against v7.1.0. Set `SUPERJAWN_UPSTREAM_DIR` to a checkout of that tag to run it.
 
 ## Upstream changes ported since baseline
 
-(none yet, list each port as it lands, with link to upstream commit)
+All of these come from upstream v7.1.0, by Jesse Vincent and the superpowers contributors. The text is usually shorter here or adapted to the local rules.
+
+| Skill | Ported from v7.1.0 |
+|---|---|
+| [`brainstorming`](https://github.com/obra/superpowers/tree/v7.1.0/skills/brainstorming) | Short path for a change that fits in one message; design in the first reply when nothing is open; no questions that the project already answers; opt-out from questions; spec committed by path. Companion: keyboard selection, card layout, option checks, absolute project path, Cursor support, and a process check before a stop |
+| [`writing-plans`](https://github.com/obra/superpowers/tree/v7.1.0/skills/writing-plans) | Spec, Global Constraints, Review Focus, and Interfaces sections; task size rule; "unambiguous, not complete" steps instead of full code; a review of the plan and an open choice of execution method |
+| [`executing-plans`](https://github.com/obra/superpowers/tree/v7.1.0/skills/executing-plans) | Use in the current session; branch before the first edit; evidence and rulings in the journal; one review of the whole branch at the end |
+| [`subagent-driven-development`](https://github.com/obra/superpowers/tree/v7.1.0/skills/subagent-driven-development) | One task reviewer with two verdicts instead of two reviewers; handoffs as files; ledger; recorded base commit; no nested subagents; explicit model; limited fix rounds; rulings and deferred findings in the final message |
+| [`dispatching-parallel-agents`](https://github.com/obra/superpowers/tree/v7.1.0/skills/dispatching-parallel-agents) | All dispatches in one response |
+| [`using-git-worktrees`](https://github.com/obra/superpowers/tree/v7.1.0/skills/using-git-worktrees) | Detection of an existing worktree; submodule check; consent; native tools first; base commit check; ignore check on the chosen directory; sandbox fallback. The global directory is gone. This resolves the upstream bugs from [#47](https://github.com/jamditis/claude-skills-journalism/issues/47) |
+| [`finishing-a-development-branch`](https://github.com/obra/superpowers/tree/v7.1.0/skills/finishing-a-development-branch) | Protection of files that were never committed; workspace detection; three options, with discard only on request; merge from the main checkout; cleanup rules. This resolves the upstream bugs from [#49](https://github.com/jamditis/claude-skills-journalism/issues/49) |
+| [`requesting-code-review`](https://github.com/obra/superpowers/tree/v7.1.0/skills/requesting-code-review) | General-purpose reviewer with a template instead of a named agent; read-only rule; findings on inputs that the spec omits; "Declined to judge"; no second review for each plan task |
+| [`systematic-debugging`](https://github.com/obra/superpowers/tree/v7.1.0/skills/systematic-debugging) | Correct temp directory check; `**/` also matches files at the top level in `find-polluter.sh` |
+| [`using-superjawn`](https://github.com/obra/superpowers/tree/v7.1.0/skills/using-superpowers) | Shorter text; parts of the Codex subagent guidance |
+| [`writing-skills`](https://github.com/obra/superpowers/tree/v7.1.0/skills/writing-skills) | "Match the form to the failure"; wording tests with a control; name rules; scripts run through their interpreter; long sections moved to `references/`; render script fixes |
+
+Not taken over: mandatory test-first development, the subagent workspace scripts, five fix rounds with a separate re-review template, and the removal of the 30-minute idle limit in the visual companion.
 
 ## Modifications from upstream
+
+The entries below describe each release when it shipped. Later releases replaced some of what they say.
+
+**December 2026 refresh.** Besides the ports above:
+- `systematic-debugging` no longer prints the value of a signing identity variable in its example. The example now shows only whether the variable is set.
+- Statistics and quotes without a source are gone from `systematic-debugging`, `verification-before-completion`, and `dispatching-parallel-agents`.
+- `writing-skills` links to Anthropic's current authoring guide instead of a copy that had fallen behind.
+- Files that no skill used are gone: the spec and plan reviewer prompts, and the pressure tests and creation log of `systematic-debugging`.
+- Code review no longer needs the `pr-review-toolkit` plugin.
+- `.superpowers/` now gets its own `.gitignore`, because a project does not ignore that directory by default.
+- The validator no longer has a parity check for `SKILL.md`, because no skill used it, and it accepts files that exist only here when the manifest gives a reason.
 
 **Repo-wide description and punctuation policy.** A repository-wide change trims every skill `description` to at most 130 characters (to stay within Codex's skills-metadata budget) and replaces em-dashes with commas across all files (matching the repo's `ai-writing-detox` guidance). This diverges superjawn from upstream `superpowers` v5.0.7 for cosmetic reasons only, with no behavior changes. Manifest changes: `skill_md_parity` drops from `true` to `false` for `dispatching-parallel-agents`, `finishing-a-development-branch`, `receiving-code-review`, `test-driven-development`, and `verification-before-completion` (em-dash removal and/or the shortened `description` break byte-identity with upstream); `supporting_file_overrides` gains "Repo-wide em-dash to comma conversion" entries for the supporting files the em-dash pass touched: `brainstorming/{spec-document-reviewer-prompt.md, visual-companion.md}`, `subagent-driven-development/implementer-prompt.md`, `using-superjawn/references/{codex,copilot,gemini}-tools.md`, and `writing-plans/plan-document-reviewer-prompt.md`. Those supporting files matched upstream apart from punctuation at that point. Later client-neutral adapter changes are not byte-identical to upstream and have their own manifest reasons. Run `superjawn/scripts/validate-skill.sh` against the v5.0.7 upstream cache to confirm.
 

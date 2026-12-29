@@ -1,151 +1,100 @@
 #!/usr/bin/env python3
-"""Global skill lesson store manager.
+"""Lessons about skills, shared by all of a user's projects.
 
-Handles reading, writing, promoting, and querying lessons
-in ~/.claude/skill-lessons/.
+One JSON file for each skill in ~/.claude/skill-lessons/.
 """
 
-import json
 import os
+import re
+import sys
 import uuid
-from datetime import datetime, timezone
-from pathlib import Path
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from autocontext import claude_dir, locked, now_iso, read_json, write_json, write_text
 
 
-DEFAULT_STORE = os.path.expanduser("~/.claude/skill-lessons")
+def store_dir():
+    return os.path.join(claude_dir(), "skill-lessons")
 
 
-def get_store_path(config_store=None):
-    """Resolve the global store path from config or default."""
-    path = config_store or DEFAULT_STORE
-    path = os.path.expanduser(path)
-    return path
+def store_lock():
+    return locked(os.path.join(store_dir(), "lock"))
 
 
-def ensure_store(store_path=None):
-    """Create store directory structure if it doesn't exist."""
-    store = get_store_path(store_path)
-    os.makedirs(store, exist_ok=True)
-    os.makedirs(os.path.join(store, "backups"), exist_ok=True)
-    os.makedirs(os.path.join(store, "exports"), exist_ok=True)
-
-    index_path = os.path.join(store, "index.json")
-    if not os.path.exists(index_path):
-        with open(index_path, "w") as f:
-            json.dump({
-                "skills": {},
-                "created": datetime.now(timezone.utc).isoformat(),
-                "schema_version": 1,
-            }, f, indent=2)
-
-    return store
+def skill_key(name):
+    """The skill's own name, without a plugin or directory prefix."""
+    key = name.split(":")[-1]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", key):
+        raise ValueError(f"not a skill name: {name!r}")
+    return key
 
 
-def load_index(store_path=None):
-    """Load the index.json registry."""
-    store = get_store_path(store_path)
-    index_path = os.path.join(store, "index.json")
-    try:
-        with open(index_path) as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        return {"skills": {}, "schema_version": 1}
+def load_lessons(skill):
+    path = os.path.join(store_dir(), f"{skill_key(skill)}.json")
+    return read_json(path, {}, dict).get("lessons", [])
 
 
-def save_index(index, store_path=None):
-    """Write the index.json registry."""
-    store = get_store_path(store_path)
-    with open(os.path.join(store, "index.json"), "w") as f:
-        json.dump(index, f, indent=2)
+def save_lessons(skill, lessons):
+    """Call with the store lock held."""
+    key = skill_key(skill)
+    write_json(os.path.join(store_dir(), f"{key}.json"), {"skill": key, "lessons": lessons})
 
 
-def load_skill_lessons(skill_name, store_path=None):
-    """Load lessons for a specific skill."""
-    store = get_store_path(store_path)
-    skill_file = os.path.join(store, f"{skill_name}.json")
-    try:
-        with open(skill_file) as f:
-            data = json.load(f)
-        return data.get("lessons", [])
-    except (FileNotFoundError, json.JSONDecodeError):
+def skills():
+    if not os.path.isdir(store_dir()):
         return []
+    names = sorted(n[:-5] for n in os.listdir(store_dir()) if n.endswith(".json"))
+    return [n for n in names
+            if "skill" in read_json(os.path.join(store_dir(), f"{n}.json"), {}, dict)]
 
 
-def save_skill_lessons(skill_name, lessons, store_path=None):
-    """Write lessons for a specific skill."""
-    store = get_store_path(store_path)
-    skill_file = os.path.join(store, f"{skill_name}.json")
-    data = {
-        "skill": skill_name,
-        "lessons": lessons,
-        "schema_version": 1,
-    }
-    with open(skill_file, "w") as f:
-        json.dump(data, f, indent=2)
-
-    # Update index
-    index = load_index(store_path)
-    active = [l for l in lessons if not l.get("folded", False)]
-    index["skills"][skill_name] = {
-        "lesson_count": len(active),
-        "last_evolved": index.get("skills", {}).get(skill_name, {}).get("last_evolved"),
-        "skill_path": index.get("skills", {}).get(skill_name, {}).get("skill_path"),
-        "evolution_count": index.get("skills", {}).get(skill_name, {}).get("evolution_count", 0),
-    }
-    save_index(index, store_path)
-
-
-def promote_lesson(lesson, skill_name, project_name=None, store_path=None):
-    """Promote a project lesson to the global skill store."""
-    store = ensure_store(store_path)
-    existing = load_skill_lessons(skill_name, store_path)
-
-    # Check for duplicates by text
-    existing_texts = {l["text"].strip().lower() for l in existing}
-    if lesson.get("text", "").strip().lower() in existing_texts:
-        return False
-
-    now = datetime.now(timezone.utc).isoformat()
-    global_lesson = {
-        "id": "skill_lesson_" + uuid.uuid4().hex[:8],
-        "text": lesson["text"],
-        "confidence": lesson.get("confidence", 0.7),
-        "validated_count": lesson.get("validated_count", 0),
-        "source_projects": [project_name] if project_name else [],
-        "promoted_from": lesson.get("id"),
-        "created": lesson.get("created", now),
-        "last_validated": lesson.get("last_validated", now),
-        "folded": False,
-    }
-
-    existing.append(global_lesson)
-    save_skill_lessons(skill_name, existing, store_path)
-    return True
+def promote_lesson(lesson, skill, project_name):
+    """Copy a project lesson into the store. A second project confirms the first."""
+    with store_lock():
+        lessons = load_lessons(skill)
+        for known in lessons:
+            if known["text"].strip().lower() == lesson["text"].strip().lower():
+                known["source_projects"] = sorted({*known.get("source_projects", []), project_name})
+                save_lessons(skill, lessons)
+                return False
+        stamp = now_iso()
+        lessons.append({
+            "id": "skill_lesson_" + uuid.uuid4().hex[:8],
+            "text": lesson["text"],
+            "confidence": lesson.get("confidence", 0.7),
+            "validated_count": lesson.get("validated_count", 0),
+            "source_projects": [project_name],
+            "created": stamp,
+            "last_validated": lesson.get("last_validated", stamp),
+            "folded": False,
+        })
+        save_lessons(skill, lessons)
+        return True
 
 
-def get_eligible_lessons(skill_name, min_confidence=0.85, min_validations=3, store_path=None):
-    """Get lessons eligible for evolution (high confidence, not yet folded)."""
-    lessons = load_skill_lessons(skill_name, store_path)
+def eligible_lessons(skill, min_confidence, min_validations):
     return [
-        l for l in lessons
-        if not l.get("folded", False)
+        l for l in load_lessons(skill)
+        if not l.get("folded")
         and l.get("confidence", 0) >= min_confidence
         and l.get("validated_count", 0) >= min_validations
     ]
 
 
-def mark_folded(skill_name, lesson_ids, store_path=None):
-    """Mark lessons as folded (integrated into skill file)."""
-    lessons = load_skill_lessons(skill_name, store_path)
-    for lesson in lessons:
-        if lesson.get("id") in lesson_ids:
-            lesson["folded"] = True
-    save_skill_lessons(skill_name, lessons, store_path)
+def mark_folded(skill, lesson_ids, backup):
+    """Record that lessons are now part of the skill file, and which backup precedes them."""
+    with store_lock():
+        lessons = load_lessons(skill)
+        for lesson in lessons:
+            if lesson["id"] in lesson_ids:
+                lesson.update(folded=True, folded_in=backup)
+        save_lessons(skill, lessons)
 
-    # Update evolution count and timestamp in index
-    index = load_index(store_path)
-    if skill_name in index.get("skills", {}):
-        entry = index["skills"][skill_name]
-        entry["last_evolved"] = datetime.now(timezone.utc).isoformat()
-        entry["evolution_count"] = entry.get("evolution_count", 0) + 1
-        save_index(index, store_path)
+
+def unfold(skill, backup):
+    with store_lock():
+        lessons = load_lessons(skill)
+        for lesson in lessons:
+            if lesson.get("folded_in") == backup:
+                lesson.update(folded=False, folded_in=None)
+        save_lessons(skill, lessons)

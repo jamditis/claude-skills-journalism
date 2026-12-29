@@ -1,6 +1,6 @@
 ---
 name: context-engineering-fundamentals
-description: Manages attention and evidence in long agent sessions. Use for lost instructions, dropped evidence, or large multi-agent contexts.
+description: Keep instructions, evidence, and task state usable in long agent sessions. Use when an agent forgets a rule, misses supplied evidence, or gets worse over time, or when planning what to load, summarize, or hand to subagents.
 ---
 
 # Context engineering fundamentals
@@ -48,7 +48,7 @@ Multiple task types or conflicting instructions create ambiguous responses.
 ### 5. Context clash
 Contradictory information from multiple sources causes derailing conflicts.
 
-**Mitigation:** Resolve contradictions explicitly before asking Claude to use the information.
+**Mitigation:** Resolve contradictions explicitly before asking the agent to use the information.
 
 ## Measure before compressing
 
@@ -58,29 +58,31 @@ Compress only when the measured result or the agent's behavior shows a problem. 
 
 ## Mitigation strategies
 
-### Write externally
-Do not rely on the agent to remember across turns. Write important state to files, but agree the path with the user first. Prefer a gitignored workspace so you never overwrite project-owned content:
-```
-With the user's approval, after each major step write progress to an agreed scratch file (for example a gitignored PROGRESS.md or a path they choose)
-Before starting, read that file back to restore context
-```
+### Write state to a file
+Do not rely on the agent to remember a long task. Agree on a path with the user, such as a gitignored `PROGRESS.md`. Write decisions, evidence paths, and the next step there after each major step, and read it back when work resumes.
 
 ### Select carefully
-Filter irrelevant context before loading:
-```
-Instead of: "Here are all 50 files, find the bug"
-Do: "Here are the 3 files involved in the error"
-```
+Load the three files in the error trace, not all fifty in the directory. Search first, then read the matching section. Trim long command output before it enters the session.
 
-### Compress strategically
-Summarize while maintaining signal:
-```
-Instead of: Full 1000-line file
-Do: Key functions and their signatures, with context on the specific area
-```
+### Compress on purpose
+Say what a summary must keep. Exact constraints, numbers, file paths, and open questions are lost first.
 
 ### Isolate contexts
-For complex tasks, use subagents with focused contexts rather than one agent with everything.
+Give a wide search or a noisy log to a subagent that returns only its conclusion and evidence. It knows only what its prompt says, so include the goal and the constraints. Do not split work whose parts depend on each other's details.
+
+### Start again
+When the session holds several failed attempts, start a new one with a short written brief. This is often faster than correcting the old one.
+
+## Controls in current clients
+
+| Need | Claude Code | Codex CLI |
+|---|---|---|
+| See what fills the context | `/context` | `/status` |
+| Summarize and continue | `/compact`, with the points to keep | `/compact` |
+| Start again | `/clear` | `/new` |
+| Try another path from this point | `/branch` | `/fork` |
+
+A project instruction file is loaded again after compaction, but an instruction given only in the conversation can disappear. Put a rule that must hold for the whole project in that file.
 
 ## Signs of context degradation
 
@@ -94,6 +96,7 @@ For complex tasks, use subagents with focused contexts rather than one agent wit
 
 ## References
 
-- "Lost in the Middle" (Liu et al., 2023) - Position effects in long context
-- "Needle in a Haystack" benchmark - Context retrieval testing
-- RULER benchmark - Multi-hop reasoning over long context
+- Liu et al., ["Lost in the Middle"](https://arxiv.org/abs/2307.03172) (2023): position effects in long contexts
+- Hsieh et al., ["RULER"](https://arxiv.org/abs/2404.06654) (2024): a test of retrieval and reasoning over long contexts
+- Anthropic, ["Effective context engineering for AI agents"](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+- Claude Code, ["Explore the context window"](https://code.claude.com/docs/en/context-window)

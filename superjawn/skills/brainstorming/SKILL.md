@@ -3,10 +3,10 @@ name: brainstorming
 description: Explores intent and design before implementation. MUST use before creating or modifying any feature, component, or behavior.
 ---
 <!--
-Adapted from obra/superpowers brainstorming skill (v5.0.7), MIT-licensed,
-copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
+Adapted from obra/superpowers brainstorming skill (v5.0.7, updated from v7.1.0),
+MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
 Modifications add a default-on research phase between clarifying questions
-and approach proposal, plus updates to cross-references and process flow.
+and approach proposal.
 See CREDITS.md.
 -->
 
@@ -34,23 +34,29 @@ Use this shape when passing retrieved material onward:
 
 Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
 
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+Start with the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
 
 <HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
+Do NOT write code, scaffold a project, invoke an implementation skill, or take any other implementation action until the user has approved what you will build.
 </HARD-GATE>
 
-## Anti-Pattern: "This Is Too Simple To Need A Design"
+## Size the work first
 
-Every project goes through this process. A todo list, a single-function utility, a config change, all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+Every change needs approval. The size of the change decides what the user approves:
+
+- **The change fits in one message** (a config value, a wording fix, a few lines): Show the exact change and say why. That is the design. With a yes, make it. It needs no design document and no plan.
+- **The request is complete and has one sensible solution:** Present the design in your first reply, with what you found in the project, and ask for approval. Do not invent questions or alternatives.
+- **Anything else:** Follow the checklist below. A project that looks simple often has assumptions that nobody checked, so when you are not sure which size applies, use the checklist.
+
+The user can opt out of questions ("just build it"). Then state the assumptions that you make, and go straight to the design.
 
 ## Checklist
 
-You MUST create a task for each of these items and complete them in order:
+Create a task for each of these items and complete them in order:
 
 1. **Explore project context**, check files, docs, recent commits
 2. **Offer visual companion** (if topic will involve visual questions), this is its own message, not combined with a clarifying question. See the Visual Companion section below.
-3. **Ask clarifying questions**, one at a time, understand purpose/constraints/success criteria
+3. **Ask clarifying questions**, one at a time, only for what the project and the request do not already answer
 4. **Research phase**, gather outside context (default-on; skip only with explicit justification). See "Research phase" section below.
 5. **Propose 2-3 approaches**, with trade-offs and your recommendation
 6. **Present design**, in sections scaled to their complexity, get user approval after each section
@@ -80,7 +86,7 @@ Inline only for light-touch research (single grep, memory check).
 
 ### 3. Record findings
 
-Write 3–5 tight bullets into the spec doc under a new `## Research notes` section. Include load-bearing links/refs and anything considered-but-ruled-out so future-you knows it was checked.
+Write 3-5 tight bullets into the spec doc under a new `## Research notes` section. Include load-bearing links/refs and anything considered-but-ruled-out so future-you knows it was checked.
 
 ### 4. Skip protocol
 
@@ -128,7 +134,7 @@ digraph brainstorming {
 }
 ```
 
-**The terminal state is invoking superjawn:writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is superjawn:writing-plans.
+**The checklist ends when you invoke superjawn:writing-plans.** Do not go from the checklist directly to an implementation skill.
 
 ## The Process
 
@@ -141,10 +147,12 @@ digraph brainstorming {
 - Prefer multiple choice questions when possible, but open-ended is fine too
 - Only one question per message - if a topic needs more exploration, break it into multiple questions
 - Focus on understanding: purpose, constraints, success criteria
+- Never ask what the code, the documents, or the user's message already answers, and do not reopen a decision they already made
 
 **Exploring approaches:**
 
-- Propose 2-3 different approaches with trade-offs
+- Propose 2-3 approaches that really differ, with trade-offs. If only one is sensible, say so and say why.
+- Put them in a message of their own, so the user can choose before you design the details
 - Present options conversationally with your recommendation and reasoning
 - Lead with your recommended option and explain why
 
@@ -175,8 +183,7 @@ digraph brainstorming {
 
 - Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   - (User preferences for spec location override this default)
-- Use elements-of-style:writing-clearly-and-concisely skill if available
-- Commit the design document to git
+- Commit only the design document, by path, so that you do not include other staged work: `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
 
 **Spec Self-Review:**
 After writing the spec document, look at it with fresh eyes:
@@ -198,24 +205,16 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 **Implementation:**
 
-- Invoke the superjawn:writing-plans skill to create a detailed implementation plan
-- Do NOT invoke any other skill. superjawn:writing-plans is the next step.
+- Invoke the superjawn:writing-plans skill to create the implementation plan
 
-## Key Principles
-
-- **One question at a time** - Don't overwhelm with multiple questions
-- **Multiple choice preferred** - Easier to answer than open-ended when possible
-- **YAGNI ruthlessly** - Remove unnecessary features from all designs
-- **Explore alternatives** - Always propose 2-3 approaches before settling
-- **Incremental validation** - Present design, get approval before moving on
-- **Be flexible** - Go back and clarify when something doesn't make sense
+Remove features that nobody asked for from every design (YAGNI).
 
 ## Visual Companion
 
 A browser-based companion for showing mockups, diagrams, and visual options during brainstorming. Available as a tool, not a mode. Accepting the companion means it's available for questions that benefit from visual treatment; it does NOT mean every question goes through the browser.
 
 **Offering the companion:** When you anticipate that upcoming questions will involve visual content (mockups, layouts, diagrams), offer it once for consent:
-> "Some of what we're working on might be easier to explain if I can show it to you in a web browser. I can put together mockups, diagrams, comparisons, and other visuals as we go. This feature is still new and can be token-intensive. Want to try it? (Requires opening a local URL)"
+> "Some of what we're working on might be easier to explain if I can show it to you in a web browser. I can put together mockups, diagrams, comparisons, and other visuals as we go. This can use many tokens. Want to try it? (Requires opening a local URL)"
 
 **This offer MUST be its own message.** Do not combine it with clarifying questions, context summaries, or any other content. The message should contain ONLY the offer above and nothing else. Wait for the user's response before continuing. If they decline, proceed with text-only brainstorming.
 
@@ -227,7 +226,7 @@ A browser-based companion for showing mockups, diagrams, and visual options duri
 A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question, use the terminal. "Which wizard layout works better?" is a visual question, use the browser.
 
 If they agree to the companion, read the detailed guide before proceeding:
-`skills/brainstorming/visual-companion.md`
+[visual-companion.md](visual-companion.md)
 
 ## Reference files
 

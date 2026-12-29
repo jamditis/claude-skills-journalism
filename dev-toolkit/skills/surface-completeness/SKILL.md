@@ -1,6 +1,6 @@
 ---
 name: surface-completeness
-description: Use to verify interface changes across affected surfaces, user states, quality signals, and documentation.
+description: Check that an interface change reached every page, component variant, user state, and guide that depends on it. Use after changing a shared component, style, or design token, or when closing out a UI change; not for a first design or a general UI critique.
 ---
 
 # Surface completeness

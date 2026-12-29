@@ -1,164 +1,100 @@
-## Leaflet.js maps
-
-### Basic map setup
+# Leaflet maps
 
 ```html
-<!DOCTYPE html>
-<html>
-<head>
-  <link rel="stylesheet" href="/vendor/leaflet-1.9.4.css" />
-  <link rel="stylesheet" href="/vendor/MarkerCluster-1.5.3.css" />
-  <link rel="stylesheet" href="/vendor/MarkerCluster.Default-1.5.3.css" />
-  <style>
-    #map { height: 85vh; width: 100%; }
-  </style>
-</head>
-<body>
-  <div id="map"></div>
+<link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default-2.0.0.css">
+<link rel="stylesheet" href="index.css">  <!-- #map { height: 85vh; } -->
 
-  <script src="/vendor/leaflet-1.9.4.js"></script>
-  <script src="/vendor/leaflet.markercluster-1.5.3.js"></script>
-  <script src="js/app.js"></script>
-</body>
-</html>
+<label for="year-filter">Year</label>
+<select id="year-filter"><option value="">All years</option></select>
+<p role="status"><span id="count">0</span> grantees</p>
+<div id="map"></div>
+
+<script defer src="vendor/leaflet-1.9.4.js"></script>
+<script defer src="vendor/leaflet.markercluster-2.0.0.js"></script>
+<script type="module" src="js/map.js"></script>
 ```
 
-### Map application with clustering
+Leaflet 1.9.4 is the stable version. Leaflet 2 is in beta; it uses ES modules and constructors (`new Marker()`) instead of the global `L`. Marker cluster 2 works with both.
+
+## Tiles
+
+Every tile provider has terms, and most need a key. Check them before you publish:
+
+- **CARTO:** raster tiles without a key have shown only an "API key required" notice since September 25, 2026. [Request a key](https://docs.carto.com/faqs/carto-basemaps) and restrict it to your site. It is free up to a monthly limit.
+- **OpenStreetMap:** `tile.openstreetmap.org` needs no key, but its [usage policy](https://operations.osmfoundation.org/policies/tiles/) covers light use only. It blocks sites that hide the `Referer` header.
+
+A map key is visible in the page. That is normal for this kind of key; the website restriction is what protects it. Keep the attribution visible, and add the tile host to the CSP's `img-src`.
+
+## Map with clusters and a filter
 
 ```javascript
-// js/app.js
+// js/map.js
+const CARTO_KEY = 'YOUR_KEY';   // Restricted to this site in the CARTO dashboard
 
-class MapApp {
-  constructor() {
-    this.map = null;
-    this.markers = null;
-    this.data = [];
-    this.filters = {
-      year: null,
-      county: null,
-      status: null
-    };
+const map = L.map('map', { scrollWheelZoom: false }).setView([40.0583, -74.4057], 8);
+
+L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attribution/">CARTO</a>',
+  subdomains: 'abcd',
+  maxZoom: 20
+}).addTo(map);
+
+const clusters = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 });
+map.addLayer(clusters);
+
+const STATUS_CLASSES = { Active: 'pin-active', Completed: 'pin-completed', Pending: 'pin-pending' };
+
+function createPopup(item) {
+  const popup = document.createElement('div');
+  const title = document.createElement('h2');
+  title.textContent = item.name;
+  const details = document.createElement('p');
+  details.textContent = `${item.county} County, ${item.year}. Status: ${item.status}`;
+  popup.append(title, details);
+
+  if (URL.parse(item.website)?.protocol === 'https:') {
+    const link = document.createElement('a');
+    link.href = item.website;
+    link.textContent = 'Visit website';
+    popup.append(link);
   }
-
-  async init() {
-    this.setupMap();
-    await this.loadData();
-    this.renderMarkers();
-    this.setupFilters();
-  }
-
-  setupMap() {
-    // Initialize map centered on NJ
-    this.map = L.map('map', {
-      center: [40.0583, -74.4057],
-      zoom: 8,
-      scrollWheelZoom: false,  // Disable mouse wheel zoom
-      zoomControl: false       // We'll add custom controls
-    });
-
-    // Add tile layer (CARTO Voyager)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap, &copy; CARTO',
-      maxZoom: 19
-    }).addTo(this.map);
-
-    // Add custom zoom control (top-right)
-    L.control.zoom({ position: 'topright' }).addTo(this.map);
-
-    // Initialize marker cluster group
-    this.markers = L.markerClusterGroup({
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false,
-      maxClusterRadius: 50,
-      spiderLegPolylineOptions: { weight: 1.5, color: '#2dc8d2' }
-    });
-
-    this.map.addLayer(this.markers);
-  }
-
-  async loadData() {
-    const response = await fetch('data/grantees.json');
-    this.data = await response.json();
-  }
-
-  renderMarkers() {
-    this.markers.clearLayers();
-
-    const filtered = this.data.filter(item => {
-      if (this.filters.year && item.year !== this.filters.year) return false;
-      if (this.filters.county && item.county !== this.filters.county) return false;
-      if (this.filters.status && item.status !== this.filters.status) return false;
-      return true;
-    });
-
-    filtered.forEach(item => {
-      if (!item.lat || !item.lng) return;
-
-      const marker = L.marker([item.lat, item.lng], {
-        icon: this.createIcon(item.status)
-      });
-
-      marker.bindPopup(this.createPopup(item));
-      this.markers.addLayer(marker);
-    });
-
-    // Update count display
-    document.getElementById('count').textContent = filtered.length;
-  }
-
-  createIcon(status) {
-    const colors = {
-      'Active': '#2dc8d2',
-      'Completed': '#666666',
-      'Pending': '#f34213'
-    };
-
-    return L.divIcon({
-      html: `<div style="background: ${colors[status] || '#2dc8d2'}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white;"></div>`,
-      className: 'custom-marker',
-      iconSize: [16, 16],
-      iconAnchor: [8, 8]
-    });
-  }
-
-  createPopup(item) {
-    return `
-      <div class="popup-content">
-        <h3 class="font-bold text-lg">${item.name}</h3>
-        <p class="text-sm text-gray-600">${item.county} County</p>
-        <p class="text-sm mt-2">${item.description || ''}</p>
-        <div class="mt-2">
-          <span class="px-2 py-1 text-xs rounded bg-gray-200">${item.status}</span>
-          <span class="px-2 py-1 text-xs rounded bg-gray-200">${item.year}</span>
-        </div>
-        ${item.website ? `<a href="${item.website}" target="_blank" class="block mt-2 text-brand-primary">Visit Website →</a>` : ''}
-      </div>
-    `;
-  }
-
-  setupFilters() {
-    // Year filter
-    const years = [...new Set(this.data.map(d => d.year))].sort();
-    const yearSelect = document.getElementById('year-filter');
-    years.forEach(year => {
-      const option = document.createElement('option');
-      option.value = year;
-      option.textContent = year;
-      yearSelect.appendChild(option);
-    });
-
-    yearSelect.addEventListener('change', (e) => {
-      this.filters.year = e.target.value || null;
-      this.renderMarkers();
-    });
-
-    // Similar for county, status filters...
-  }
+  return popup;
 }
 
-// Initialize on load
-document.addEventListener('DOMContentLoaded', () => {
-  const app = new MapApp();
-  app.init();
+function render(items) {
+  clusters.clearLayers();
+  clusters.addLayers(items
+    .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng))
+    .map((item) => L.marker([item.lat, item.lng], {
+      title: item.name,
+      alt: item.name,
+      icon: L.divIcon({ className: `pin ${STATUS_CLASSES[item.status] ?? ''}`, iconSize: [16, 16] })
+    }).bindPopup(createPopup(item))));
+  document.getElementById('count').textContent = items.length;
+}
+
+const response = await fetch(new URL('../data/grantees.json', import.meta.url));
+if (!response.ok) throw new Error(`Data request failed: HTTP ${response.status}`);
+const items = await response.json();
+
+const yearFilter = document.getElementById('year-filter');
+for (const year of [...new Set(items.map((item) => String(item.year)))].sort()) {
+  yearFilter.append(new Option(year, year));
+}
+yearFilter.addEventListener('change', () => {
+  render(items.filter((item) => !yearFilter.value || String(item.year) === yearFilter.value));
 });
+
+render(items);
 ```
+
+```css
+.pin { border: 2px solid white; border-radius: 50%; background: #0f7c85; }
+.pin-completed { background: #666666; }
+.pin-pending { background: #c22a0c; }
+```
+
+- Build popups with `textContent`. Leaflet inserts a popup string as HTML, so a name or a website field from the data can run script.
+- Style markers with classes. An inline `style` attribute in marker HTML breaks under a CSP without `'unsafe-inline'`.
+- Offer the same data as a list or table. A map of points is hard to use with a screen reader or a keyboard.

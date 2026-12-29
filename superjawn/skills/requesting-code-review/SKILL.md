@@ -3,16 +3,16 @@ name: requesting-code-review
 description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
 ---
 <!--
-Adapted from obra/superpowers requesting-code-review skill (v5.0.7),
-MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis. v0.4.0 ports as a consumer category, no research
-phase per the v0.2.0 architecture, since dispatch mechanic; reviewer
-preferences live in the project instruction file and memory rather than a research phase.
+Adapted from obra/superpowers requesting-code-review skill (v5.0.7, updated from v7.1.0),
+MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
+Consumer category: no research phase. The cross-provider rule and the exact
+snapshot rule are local.
 See CREDITS.md.
 -->
 
 # Requesting Code Review
 
-Dispatch a code-review subagent or parallel worker, if your client supports one, to catch issues before they cascade. In Claude Code, dispatch `pr-review-toolkit:code-reviewer`. Give the reviewer precise context instead of the full session history. This keeps the reviewer focused on the work product, not your thought process, and preserves your own context for continued work. If the client has no worker capability, perform the same review in sequence in a fresh review pass.
+Dispatch a code reviewer to catch issues before they cascade. Give the reviewer precise context instead of the session history. This keeps the reviewer focused on the work product, not your thought process, and preserves your own context. If the client has no worker capability, do the same review yourself in a separate pass.
 
 **Core principle:** Review early, review often.
 
@@ -21,33 +21,35 @@ Dispatch a code-review subagent or parallel worker, if your client supports one,
 ## When to Request Review
 
 **Mandatory:**
-- After each task in subagent-driven development
-- After completing major feature
+- After completing a major feature
 - Before merge to main
 
 **Optional but valuable:**
 - When stuck (fresh perspective)
 - Before refactoring (baseline check)
-- After fixing complex bug
+- After fixing a complex bug
+
+superjawn:subagent-driven-development and superjawn:executing-plans already include their own reviews. Do not add another review for each task of a plan they run.
 
 ## How to Request
 
-**1. Get git SHAs:**
+**1. Get the range:**
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
+BASE_SHA=$(git merge-base origin/main HEAD)  # use the branch this work forked from
 HEAD_SHA=$(git rev-parse HEAD)
 ```
 
-**2. Dispatch code-reviewer subagent:**
+For one task inside a branch, use the commit you recorded before the task started. `HEAD~1` drops every commit except the last one.
 
-Use the client's worker capability and fill the template at `code-reviewer.md`. In Claude Code, use the Task tool with `pr-review-toolkit:code-reviewer`.
+**2. Dispatch the reviewer:**
+
+Dispatch a general-purpose subagent (in Claude Code: `general-purpose`) with the filled template from [code-reviewer.md](code-reviewer.md). For the independent review before merge, give the same template to a client from a different provider. See [Cross-provider code review](references/cross-provider-review.md).
 
 **Placeholders:**
-- `{WHAT_WAS_IMPLEMENTED}` - What you just built
-- `{PLAN_OR_REQUIREMENTS}` - What it should do
-- `{BASE_SHA}` - Starting commit
-- `{HEAD_SHA}` - Ending commit
-- `{DESCRIPTION}` - Brief summary
+- `{DESCRIPTION}` - what you built, in a few lines
+- `{PLAN_OR_REQUIREMENTS}` - what it should do, or the path of the plan or spec
+- `{BASE_SHA}` - starting commit
+- `{HEAD_SHA}` - ending commit
 
 **3. Pin the snapshot:**
 
@@ -57,53 +59,36 @@ Record the base, head, changed paths, and a diff digest. Ask the reviewer to rep
 - Fix Critical issues immediately
 - Fix Important issues before proceeding
 - Note Minor issues for later
-- Push back if reviewer is wrong (with reasoning)
+- Decide each item under "Declined to judge" yourself, or ask your human partner. The reviewer found it but could not settle it.
+- Push back if the reviewer is wrong, with the code or test that proves it
 - After fixes, run a focused verify-fixes pass on the new snapshot with the same reviewer
 
-Do not switch reviewers because the first one found problems or returned malformed output. Switch only when the reviewer's provider is unavailable. There is no cap on review rounds; stop when the reviewer finds no actionable defect in the exact head.
+Do not switch reviewers because the first one found problems or returned malformed output. Switch only when the reviewer's provider is unavailable. Stop when the reviewer finds no actionable defect in the exact head. If broad new defects keep appearing, stop patching and reconsider the design.
 
 ## Example
 
 ```
-[Just completed Task 2: Add verification function]
+[Feature complete: verification and repair for the conversation index]
 
-You: Let me request code review before proceeding.
-
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
+BASE_SHA=$(git merge-base origin/main HEAD)
 HEAD_SHA=$(git rev-parse HEAD)
 
-[Dispatch a code-review worker from a different provider]
-  WHAT_WAS_IMPLEMENTED: Verification and repair functions for conversation index
-  PLAN_OR_REQUIREMENTS: Task 2 from docs/superpowers/plans/deployment-plan.md
+[Dispatch a reviewer from a different provider with code-reviewer.md]
+  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
+  PLAN_OR_REQUIREMENTS: docs/superpowers/plans/2026-11-03-index-repair.md
   BASE_SHA: a7981ec
   HEAD_SHA: 3df7661
-  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
 
-[Subagent returns]:
-  Strengths: Clean architecture, real tests
+[Reviewer returns]:
   Issues:
-    Important: Missing progress indicators
+    Important: repairIndex() deletes entries before the backup is written (repair.ts:41)
     Minor: Magic number (100) for reporting interval
-  Assessment: Ready to proceed
+  Declined to judge: the spec does not say what happens to an index in use
+  Ready to merge? With fixes
 
-You: [Fix progress indicators]
-[Continue to Task 3]
+[Move the backup before the delete, run the tests, ask the same reviewer to verify]
+[Ask your human partner about the index in use]
 ```
-
-## Integration with Workflows
-
-**Subagent-Driven Development:**
-- Review after EACH task
-- Catch issues before they compound
-- Fix before moving to next task
-
-**Executing Plans:**
-- Review after each batch (3 tasks)
-- Get feedback, apply, continue
-
-**Ad-Hoc Development:**
-- Review before merge
-- Review when stuck
 
 ## Red Flags
 
@@ -112,14 +97,3 @@ You: [Fix progress indicators]
 - Ignore Critical issues
 - Proceed with unfixed Important issues
 - Argue with valid technical feedback
-
-**If reviewer wrong:**
-- Push back with technical reasoning
-- Show code/tests that prove it works
-- Request clarification
-
-See template at: requesting-code-review/code-reviewer.md
-
-## Reference files
-
-Read [Cross-provider code review](references/cross-provider-review.md) when an independent reviewer must verify a completed change.
