@@ -134,8 +134,6 @@ Push back when:
 - Reference working tests/code
 - Involve your human partner if architectural
 
-**Signal if uncomfortable pushing back out loud:** "Strange things are afoot at the Circle K"
-
 ## Acknowledging Correct Feedback
 
 When feedback IS correct:
@@ -219,14 +217,6 @@ For a PR with several findings:
 3. Fix only the supported findings. Put all fixes in one push, so hosted CI runs once.
 4. Resolve a thread only after the fix is pushed and the pushed head contains it. A local fix does not resolve a thread.
 5. Report each finding's state accurately: fixed in a named commit, declined with a reason, or still open.
-
-## The Bottom Line
-
-**External feedback = suggestions to evaluate, not orders to follow.**
-
-Verify. Question. Then implement.
-
-No performative agreement. Technical rigor always.
 
 ## Reference files
 

@@ -3,286 +3,133 @@ name: subagent-driven-development
 description: Use when executing implementation plans with independent tasks in the current session
 ---
 <!--
-Adapted from obra/superpowers subagent-driven-development skill (v5.0.7),
+Adapted from obra/superpowers subagent-driven-development skill (v5.0.7, updated from v7.1.0),
 MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
-v0.5.0 ports as a consumer category, no research phase per the v0.2.0
-architecture, since subagent-driven-development is an in-session execution mode
-whose plan handoff already carries the research conclusions. skill_md_parity is
-false in the manifest because the dual-namespace cross-ref check requires
-migrating five superpowers:<x> references to superjawn:<x> for skills already
-ported, which breaks byte-parity with upstream by definition.
+Consumer category: no research phase, since the plan already carries the
+research conclusions. Upstream's helper scripts and separate reference files
+are not used; the same handoffs are plain git commands here.
 See CREDITS.md.
 -->
 
 # Subagent-Driven Development
 
-Execute a plan by dispatching a fresh subagent or parallel worker per task, if your client supports one, with two-stage review after each: specification compliance first, then code quality. If the client has no worker capability, use `executing-plans` and do the tasks and review passes in sequence.
+Execute a plan by dispatching a fresh implementer subagent for each task, a task review after each one, and one review of the whole branch at the end. If the client has no subagents, use superjawn:executing-plans.
 
-**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history, you construct exactly what they need. This also preserves your own context for coordination work.
+**Why subagents:** Each one starts with only the context you give it, so it stays focused on its task, and your own context stays free for coordination. Subagents do not inherit your session's history.
 
-**Core principle:** Fresh subagent per task + two-stage review (spec then quality) = high quality, fast iteration
+**Keep going.** Your human partner asked you to execute the plan, so do not stop between tasks to ask "Should I continue?". When the plan is ambiguous or contradicts itself, decide it from the spec, record the decision in the ledger as a ruling, and continue. Stop and ask only for:
+
+- An irreversible or destructive operation
+- A security-sensitive action
+- A side effect outside this worktree, such as a merge, a publish, or a push to a shared branch
+- A plan so broken that every way forward is a guess
 
 ## When to Use
 
-```dot
-digraph when_to_use {
-    "Have implementation plan?" [shape=diamond];
-    "Tasks mostly independent?" [shape=diamond];
-    "Stay in this session?" [shape=diamond];
-    "subagent-driven-development" [shape=box];
-    "executing-plans" [shape=box];
-    "Manual execution or brainstorm first" [shape=box];
+| Situation | Use |
+|---|---|
+| No written plan | superjawn:writing-plans, or superjawn:brainstorming if there is no design yet |
+| A plan whose tasks are mostly independent | This skill |
+| Tasks that depend tightly on each other, a small plan, or no subagents | superjawn:executing-plans |
+| Unrelated failures without a plan | superjawn:dispatching-parallel-agents |
 
-    "Have implementation plan?" -> "Tasks mostly independent?" [label="yes"];
-    "Have implementation plan?" -> "Manual execution or brainstorm first" [label="no"];
-    "Tasks mostly independent?" -> "Stay in this session?" [label="yes"];
-    "Tasks mostly independent?" -> "Manual execution or brainstorm first" [label="no - tightly coupled"];
-    "Stay in this session?" -> "subagent-driven-development" [label="yes"];
-    "Stay in this session?" -> "executing-plans" [label="no - parallel session"];
-}
+This skill costs one fresh context for each task and one for each review. In return, a defect is found before the next task builds on it.
+
+## Setup
+
+1. **Workspace.** Use superjawn:using-git-worktrees to verify or create an isolated workspace. If `git branch --show-current` prints `main` or `master`, create a branch before the first edit: `git switch -c <plan-slug>`. "Execute the plan" is not consent to commit to main. Your human partner must say that explicitly.
+2. **Freshness.** If the plan was written in an earlier session, or a task depends on an external API or service, run the freshness check from superjawn:executing-plans first.
+3. **Ledger.** Each plan has a directory. Its files keep your place when your context is compacted.
+
+   ```bash
+   dir=.superpowers/sdd/<plan-slug>
+   mkdir -p "$dir" && printf '*\n' > .superpowers/.gitignore
+   ```
+
+   If `$dir/progress.md` already exists, a session worked on this plan before. Compare it with `git log` and continue at the first task that is not complete. Do not repeat a complete task. Otherwise create it with the plan's path on the first line.
+4. **Read the plan and its spec once.** Look for conflicts between tasks, and between the plan and the spec. The spec wins. Record a ruling for each conflict. Create one task-list item per task.
+
+## The task loop
+
+Run implementers one at a time, because they commit to the same branch.
+
+### 1. Dispatch the implementer
+
+Record the base commit in the ledger: `git rev-parse HEAD`.
+
+Write the task's requirements to `$dir/task-N-brief.md`: the plan's goal, its Global Constraints, and the full text of task N, copied and not retyped. For example:
+
+```bash
+{ sed -n '<header-start>,<header-end>p' <plan>; sed -n '<task-start>,<task-end>p' <plan>; } > "$dir/task-N-brief.md"
 ```
 
-**vs. Executing Plans (parallel session):**
-- Same session (no context switch)
-- Fresh subagent per task (no context pollution)
-- Two-stage review after each task: spec compliance first, then code quality
-- Faster iteration (no human-in-loop between tasks)
+Dispatch with [implementer-prompt.md](implementer-prompt.md). Give the path of the brief, one line on where the task fits, any ruling that affects it, and the path for its report. Do not paste the results of earlier tasks. Everything that you paste stays in your context for the rest of the session.
 
-## The Process
+### 2. Handle the report
 
-```dot
-digraph process {
-    rankdir=TB;
+- **DONE:** Go to the review.
+- **DONE_WITH_CONCERNS:** Read the concerns. Resolve a doubt about correctness or scope before the review. Record the others and continue.
+- **NEEDS_CONTEXT:** Send what is missing.
+- **BLOCKED:** Change something before you try again: more context, a more capable model, or a smaller task. If the plan is wrong, make a ruling and dispatch with it.
 
-    subgraph cluster_per_task {
-        label="Per Task";
-        "Dispatch implementer subagent (./implementer-prompt.md)" [shape=box];
-        "Implementer subagent asks questions?" [shape=diamond];
-        "Answer questions, provide context" [shape=box];
-        "Implementer subagent implements, tests, commits, self-reviews" [shape=box];
-        "Dispatch spec reviewer subagent (./spec-reviewer-prompt.md)" [shape=box];
-        "Spec reviewer subagent confirms code matches spec?" [shape=diamond];
-        "Implementer subagent fixes spec gaps" [shape=box];
-        "Dispatch code quality reviewer subagent (./code-quality-reviewer-prompt.md)" [shape=box];
-        "Code quality reviewer subagent approves?" [shape=diamond];
-        "Implementer subagent fixes quality issues" [shape=box];
-        "Mark task complete in the task list" [shape=box];
-    }
+Answer questions completely. Do not rush the implementer past them.
 
-    "Read plan, extract all tasks with full text, note context, create task list" [shape=box];
-    "More tasks remain?" [shape=diamond];
-    "Dispatch final code reviewer subagent for entire implementation" [shape=box];
-    "Use superjawn:finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+### 3. Review the task
 
-    "Read plan, extract all tasks with full text, note context, create task list" -> "Dispatch implementer subagent (./implementer-prompt.md)";
-    "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer subagent asks questions?";
-    "Implementer subagent asks questions?" -> "Answer questions, provide context" [label="yes"];
-    "Answer questions, provide context" -> "Dispatch implementer subagent (./implementer-prompt.md)";
-    "Implementer subagent asks questions?" -> "Implementer subagent implements, tests, commits, self-reviews" [label="no"];
-    "Implementer subagent implements, tests, commits, self-reviews" -> "Dispatch spec reviewer subagent (./spec-reviewer-prompt.md)";
-    "Dispatch spec reviewer subagent (./spec-reviewer-prompt.md)" -> "Spec reviewer subagent confirms code matches spec?";
-    "Spec reviewer subagent confirms code matches spec?" -> "Implementer subagent fixes spec gaps" [label="no"];
-    "Implementer subagent fixes spec gaps" -> "Dispatch spec reviewer subagent (./spec-reviewer-prompt.md)" [label="re-review"];
-    "Spec reviewer subagent confirms code matches spec?" -> "Dispatch code quality reviewer subagent (./code-quality-reviewer-prompt.md)" [label="yes"];
-    "Dispatch code quality reviewer subagent (./code-quality-reviewer-prompt.md)" -> "Code quality reviewer subagent approves?";
-    "Code quality reviewer subagent approves?" -> "Implementer subagent fixes quality issues" [label="no"];
-    "Implementer subagent fixes quality issues" -> "Dispatch code quality reviewer subagent (./code-quality-reviewer-prompt.md)" [label="re-review"];
-    "Code quality reviewer subagent approves?" -> "Mark task complete in the task list" [label="yes"];
-    "Mark task complete in the task list" -> "More tasks remain?";
-    "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
-    "More tasks remain?" -> "Dispatch final code reviewer subagent for entire implementation" [label="no"];
-    "Dispatch final code reviewer subagent for entire implementation" -> "Use superjawn:finishing-a-development-branch";
-}
+Write the change to a file, so that it does not enter your context:
+
+```bash
+{ git log --oneline <base>..HEAD; git diff --stat <base> HEAD; git diff -U10 <base> HEAD; } > "$dir/task-N.diff"
 ```
 
-## Model Selection
+Use the base commit you recorded. `HEAD~1` drops all but the last commit of a task.
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
+Dispatch one reviewer with [task-reviewer-prompt.md](task-reviewer-prompt.md). It returns two verdicts: specification compliance and code quality. Both are required. The implementer's self-review does not replace them.
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+Do not tell the reviewer to ignore an issue or how severe it is. If you expect a false positive, let the reviewer raise it, and then decide. If the reviewer could not verify a requirement from the diff, check it yourself before you mark the task complete.
 
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+### 4. Fix and review again
 
-**Architecture, design, and review tasks**: use the most capable available model.
+Critical and Important findings, and missing or extra requirements, need a fix. Minor findings go in the ledger as deferred.
 
-**Task complexity signals:**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+1. Send the findings to the implementer that wrote the code. If the client cannot continue that agent, dispatch a new one with the brief, the report, and the findings. Do not fix them yourself, because that change would have no review.
+2. Ask the reviewer to check only the findings and the lines the fix changed. New Critical or Important defects in the fix join the list.
+3. After two rounds, use a new implementer on a more capable model for the third.
+4. After three rounds, stop. Read each open finding and record a ruling: the finding is wrong, it is real and deferred, or it blocks a later task. For a finding that blocks later work, rule on the smallest change that removes the block, or ask your human partner if every option is a guess.
 
-## Handling Implementer Status
+### 5. Complete the task
 
-Implementer subagents report one of four statuses. Handle each appropriately:
-
-**DONE:** Proceed to spec compliance review.
-
-**DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
-
-**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
-
-**BLOCKED:** The implementer cannot complete the task. Assess the blocker:
-1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch with a more capable model
-3. If the task is too large, break it into smaller pieces
-4. If the plan itself is wrong, escalate to the human
-
-**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
-
-## Prompt Templates
-
-- `./implementer-prompt.md` - Dispatch implementer subagent
-- `./spec-reviewer-prompt.md` - Dispatch spec compliance reviewer subagent
-- `./code-quality-reviewer-prompt.md` - Dispatch code quality reviewer subagent
-
-## Example Workflow
+Add one line to the ledger, then mark the task-list item complete:
 
 ```
-You: I'm using Subagent-Driven Development to execute this plan.
-
-[Read plan file once: docs/superpowers/plans/feature-plan.md]
-[Extract all 5 tasks with full text and context]
-[Create a task-list or plan item for every task]
-
-Task 1: Hook installation script
-
-[Get Task 1 text and context (already extracted)]
-[Dispatch implementation subagent with full task text + context]
-
-Implementer: "Before I begin - should the hook be installed at user or system level?"
-
-You: "User level (~/.config/superpowers/hooks/)"
-
-Implementer: "Got it. Implementing now..."
-[Later] Implementer:
-  - Implemented install-hook command
-  - Added tests, 5/5 passing
-  - Self-review: Found I missed --force flag, added it
-  - Committed
-
-[Dispatch spec compliance reviewer]
-Spec reviewer: ✅ Spec compliant - all requirements met, nothing extra
-
-[Get git SHAs, dispatch code quality reviewer]
-Code reviewer: Strengths: Good test coverage, clean. Issues: None. Approved.
-
-[Mark Task 1 complete]
-
-Task 2: Recovery modes
-
-[Get Task 2 text and context (already extracted)]
-[Dispatch implementation subagent with full task text + context]
-
-Implementer: [No questions, proceeds]
-Implementer:
-  - Added verify/repair modes
-  - 8/8 tests passing
-  - Self-review: All good
-  - Committed
-
-[Dispatch spec compliance reviewer]
-Spec reviewer: ❌ Issues:
-  - Missing: Progress reporting (spec says "report every 100 items")
-  - Extra: Added --json flag (not requested)
-
-[Implementer fixes issues]
-Implementer: Removed --json flag, added progress reporting
-
-[Spec reviewer reviews again]
-Spec reviewer: ✅ Spec compliant now
-
-[Dispatch code quality reviewer]
-Code reviewer: Strengths: Solid. Issues (Important): Magic number (100)
-
-[Implementer fixes]
-Implementer: Extracted PROGRESS_INTERVAL constant
-
-[Code reviewer reviews again]
-Code reviewer: ✅ Approved
-
-[Mark Task 2 complete]
-
-...
-
-[After all tasks]
-[Dispatch final code-reviewer]
-Final reviewer: All requirements met, ready to merge
-
-Done!
+Task <N>: complete (<base7>..<head7>, review clean | <K> findings deferred)
 ```
 
-## Advantages
+## Finish
 
-**vs. Manual execution:**
-- Subagents verify each task before handing it back
-- Fresh context per task (no confusion)
-- Parallel-safe (subagents don't interfere)
-- Subagent can ask questions (before AND during work)
+1. Run every check that the plan names after its last task, and the project's full test suite.
+2. Request one review of the whole branch with superjawn:requesting-code-review. Give the reviewer the spec, the plan, and the ledger's rulings and deferred findings. This is the review that the cross-provider rule applies to.
+3. Give all of its findings to one implementer in one dispatch, and have the same reviewer verify the fixes once.
+4. In your final message, list every ruling with what it costs if it is wrong, and every deferred finding. The ledger is not committed, so this list is the only place where your human partner sees them.
+5. Use superjawn:finishing-a-development-branch.
 
-**vs. Executing Plans:**
-- Same session (no handoff)
-- Continuous progress (no waiting)
-- Review checkpoints automatic
+## Model selection
 
-**Efficiency gains:**
-- No file reading overhead (controller provides full text)
-- Controller curates exactly what context is needed
-- Subagent gets complete information upfront
-- Questions surfaced before work begins (not after)
+Choose a model for each dispatch, and name it. If you leave it out, the subagent can inherit the session's model, which is often the most expensive one.
 
-**Quality gates:**
-- Self-review catches issues before handoff
-- Two-stage review: spec compliance, then code quality
-- Review loops ensure fixes actually work
-- Spec compliance prevents over/under-building
-- Code quality ensures implementation is well-built
+| Work | Model |
+|---|---|
+| Transcribing code that the plan already contains, or one mechanical edit | Cheapest |
+| A task described in prose, several files, debugging, most reviews | Middle tier |
+| Architecture, subtle concurrency, the final review, a third fix round | Most capable |
 
-**Cost:**
-- More subagent invocations (implementer + 2 reviewers per task)
-- Controller does more prep work (extracting all tasks upfront)
-- Review loops add iterations
-- But catches issues early (cheaper than debugging later)
+A cheap model that needs three times the turns costs more than a middle-tier model.
 
 ## Red Flags
 
 **Never:**
-- Start implementation on main/master branch without explicit user consent
-- Skip reviews (spec compliance OR code quality)
-- Proceed with unfixed issues
-- Dispatch multiple implementation subagents in parallel (conflicts)
-- Make subagent read plan file (provide full text instead)
-- Skip scene-setting context (subagent needs to understand where task fits)
-- Ignore subagent questions (answer before letting them proceed)
-- Accept "close enough" on spec compliance (spec reviewer found issues = not done)
-- Skip review loops (reviewer found issues = implementer fixes = review again)
-- Let implementer self-review replace actual review (both are needed)
-- **Start code quality review before spec compliance is ✅** (wrong order)
-- Move to next task while either review has open issues
-
-**If subagent asks questions:**
-- Answer clearly and completely
-- Provide additional context if needed
-- Don't rush them into implementation
-
-**If reviewer finds issues:**
-- Implementer (same subagent) fixes them
-- Reviewer reviews again
-- Repeat until approved
-- Don't skip the re-review
-
-**If subagent fails task:**
-- Dispatch fix subagent with specific instructions
-- Don't try to fix manually (context pollution)
-
-## Integration
-
-**Required workflow skills:**
-- **superjawn:using-git-worktrees** - REQUIRED: Set up isolated workspace before starting
-- **superjawn:writing-plans** - Creates the plan this skill executes
-- **superjawn:requesting-code-review** - Code review template for reviewer subagents
-- **superjawn:finishing-a-development-branch** - Complete development after all tasks
-
-**Subagents should use:**
-- **superjawn:verification-before-completion** - Subagents prove each task works before reporting it done
-
-**Alternative workflow:**
-- **superjawn:executing-plans** - Use for parallel session instead of same-session execution
+- Skip a task review, or accept a report with only one verdict
+- Start the next task while a Critical or Important finding has neither a fix nor a ruling
+- Dispatch implementers in parallel on one branch
+- Let an implementer or a reviewer dispatch its own subagents. The process already has every review it needs.
+- Drop a finding without a ledger entry

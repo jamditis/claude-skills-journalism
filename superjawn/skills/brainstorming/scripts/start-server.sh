@@ -25,21 +25,31 @@ FORCE_BACKGROUND="false"
 BIND_HOST="127.0.0.1"
 URL_HOST=""
 PUBLIC_ORIGIN=""
+require_value() {
+  if [[ $# -lt 2 || -z "$2" || "$2" == --* ]]; then
+    echo "{\"error\": \"Missing value for $1\"}"
+    exit 1
+  fi
+}
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project-dir)
+      require_value "$@"
       PROJECT_DIR="$2"
       shift 2
       ;;
     --host)
+      require_value "$@"
       BIND_HOST="$2"
       shift 2
       ;;
     --url-host)
+      require_value "$@"
       URL_HOST="$2"
       shift 2
       ;;
     --public-origin)
+      require_value "$@"
       PUBLIC_ORIGIN="$2"
       shift 2
       ;;
@@ -75,17 +85,15 @@ case "$BIND_HOST" in
     ;;
 esac
 
-# Some environments reap detached/background processes. Auto-foreground when detected.
-if [[ -n "${CODEX_CI:-}" && "$FOREGROUND" != "true" && "$FORCE_BACKGROUND" != "true" ]]; then
-  FOREGROUND="true"
-fi
+WINDOWS_SHELL="false"
+case "$(uname -s 2>/dev/null)" in
+  MSYS*|MINGW*|CYGWIN*) WINDOWS_SHELL="true" ;;
+esac
 
-# Windows/Git Bash reaps nohup background processes. Auto-foreground when detected.
-if [[ "$FOREGROUND" != "true" && "$FORCE_BACKGROUND" != "true" ]]; then
-  case "${OSTYPE:-}" in
-    msys*|cygwin*|mingw*) FOREGROUND="true" ;;
-  esac
-  if [[ -n "${MSYSTEM:-}" ]]; then
+# Codex, Cursor, and Git Bash on Windows stop background processes when the
+# launching tool call ends. Run in the foreground there.
+if [[ "$FORCE_BACKGROUND" != "true" ]]; then
+  if [[ -n "${CODEX_CI:-}" || -n "${CURSOR_AGENT:-}" || "$WINDOWS_SHELL" == "true" ]]; then
     FOREGROUND="true"
   fi
 fi
@@ -94,6 +102,12 @@ fi
 SESSION_ID="$$-$(date +%s)"
 
 if [[ -n "$PROJECT_DIR" ]]; then
+  # The script changes directory before it starts the server, so a relative
+  # path must become absolute here.
+  if ! PROJECT_DIR="$(CDPATH='' cd -- "$PROJECT_DIR" 2>/dev/null && pwd)"; then
+    echo '{"error": "--project-dir does not exist"}'
+    exit 1
+  fi
   SESSION_DIR="${PROJECT_DIR}/.superpowers/brainstorm/${SESSION_ID}"
 else
   SESSION_DIR="/tmp/brainstorm-${SESSION_ID}"
@@ -106,14 +120,12 @@ LOG_FILE="${STATE_DIR}/server.log"
 # Create fresh session directory with content and state peers
 mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
 
-# Kill any existing server
-if [[ -f "$PID_FILE" ]]; then
-  old_pid=$(cat "$PID_FILE")
-  kill "$old_pid" 2>/dev/null
-  rm -f "$PID_FILE"
+# Keep mockups and the session capability out of git.
+if [[ -n "$PROJECT_DIR" && ! -e "${PROJECT_DIR}/.superpowers/.gitignore" ]]; then
+  echo '*' > "${PROJECT_DIR}/.superpowers/.gitignore"
 fi
 
-cd "$SCRIPT_DIR"
+cd "$SCRIPT_DIR" || exit 1
 
 # Resolve the harness PID (grandparent of this script).
 # $PPID is the ephemeral shell the harness spawned to run us, it dies
@@ -123,17 +135,19 @@ if [[ -z "$OWNER_PID" || "$OWNER_PID" == "1" ]]; then
   OWNER_PID="$PPID"
 fi
 
+# The session directory argument lets stop-server.sh recognize this process.
+#
 # Foreground mode for environments that reap detached/background processes.
 # `exec` replaces this bash process with node, preserving PID so the value
 # already written to PID_FILE refers to the actual server process.
 if [[ "$FOREGROUND" == "true" ]]; then
   echo "$$" > "$PID_FILE"
-  exec env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_PUBLIC_ORIGIN="$PUBLIC_ORIGIN" BRAINSTORM_OWNER_PID="$OWNER_PID" node server.cjs
+  exec env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_PUBLIC_ORIGIN="$PUBLIC_ORIGIN" BRAINSTORM_OWNER_PID="$OWNER_PID" node server.cjs "$SESSION_DIR"
 fi
 
 # Start server, capturing output to log file
 # Use nohup to survive shell exit; disown to remove from job table
-nohup env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_PUBLIC_ORIGIN="$PUBLIC_ORIGIN" BRAINSTORM_OWNER_PID="$OWNER_PID" node server.cjs > "$LOG_FILE" 2>&1 &
+nohup env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_PUBLIC_ORIGIN="$PUBLIC_ORIGIN" BRAINSTORM_OWNER_PID="$OWNER_PID" node server.cjs "$SESSION_DIR" > "$LOG_FILE" 2>&1 &
 SERVER_PID=$!
 disown "$SERVER_PID" 2>/dev/null
 echo "$SERVER_PID" > "$PID_FILE"

@@ -167,7 +167,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-11-04T11:55:34-05:00" data-updated-slug="superjawn">Updated <time datetime="2026-11-04T11:55:34-05:00">Nov 4, 2026</time></p>
 
             <p class="text-xl md:text-2xl text-white/90 max-w-2xl mb-4 font-light">Skills that research before they act.</p>
-            <p class="text-base md:text-lg text-white/70 max-w-2xl mb-10">A fork of obra/superpowers. Each entry-point skill runs research by default, before brainstorming, before debugging, before writing skills. Stale-artifact consumers get a narrow freshness check. Everything else ports clean.</p>
+            <p class="text-base md:text-lg text-white/70 max-w-2xl mb-10">A fork of obra/superpowers. Each entry-point skill runs research by default, before brainstorming, before debugging, before writing skills. Plans that may be out of date get a short freshness check. The other skills trust the artifact they receive.</p>
             <div class="flex flex-wrap gap-4">
                 <a href="#install" class="inline-flex items-center gap-2 bg-white text-accentDark font-semibold px-6 py-3 rounded-lg hover:bg-white/90 transition-colors"><i data-lucide="download" class="w-5 h-5"></i> Install plugin</a>
                 <a target="_blank" rel="noopener noreferrer" href="https://github.com/jamditis/claude-skills-journalism/tree/master/superjawn" class="inline-flex items-center gap-2 bg-white/10 text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/20 transition-colors border border-white/20"><i data-lucide="github" class="w-5 h-5"></i> View on GitHub</a>
@@ -187,9 +187,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div>
                         <h2 class="font-display text-4xl md:text-5xl font-light italic mb-6">What this is</h2>
                         <div class="space-y-4 text-mist leading-relaxed">
-                            <p>superjawn is a research-augmented variant of <a target="_blank" rel="noopener noreferrer" href="https://github.com/obra/superpowers" class="text-accentDark hover:underline">obra/superpowers</a> (MIT, Jesse Vincent, v5.0.7). The upstream plugin ships 14 skills covering the full development workflow, brainstorming through finishing a branch. superjawn forks those skills and adds structured research at entry-point stages.</p>
-                            <p>The idea: when you start new work without an upstream artifact (a spec, a plan, a test), a brief research phase catches pitfalls, surfaces prior art, and checks your memory before you commit to an approach. When you're consuming an artifact that was already research-baked, re-researching wastes time and risks conflicting conclusions.</p>
-                            <p>So research fires in three places only: <strong>brainstorming</strong>, <strong>systematic-debugging</strong>, and <strong>writing-skills</strong>. Stale-artifact skills get a lighter freshness check. Everything else is a straight port.</p>
+                            <p>superjawn is a research-augmented variant of <a target="_blank" rel="noopener noreferrer" href="https://github.com/obra/superpowers" class="text-accentDark hover:underline">obra/superpowers</a> (MIT, Jesse Vincent). The upstream plugin covers the full development workflow, from brainstorming to finishing a branch. superjawn forks its skills and adds structured research where work starts.</p>
+                            <p>The idea: when you start new work without an upstream artifact (a spec, a plan, a test), a brief research phase catches pitfalls, surfaces prior art, and checks your memory before you commit to an approach. When you work from an artifact that already includes research, a second round wastes time and can contradict the first.</p>
+                            <p>So research fires in three places only: <strong>brainstorming</strong>, <strong>systematic-debugging</strong>, and <strong>writing-skills</strong>. <strong>executing-plans</strong> gets a lighter freshness check. The other skills have no research phase.</p>
                         </div>
                     </div>
                     <div class="space-y-4">
@@ -200,7 +200,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                 </div>
                                 <h3 class="font-display text-base font-bold">Forked from obra/superpowers</h3>
                             </div>
-                            <p class="text-mist text-sm">MIT-licensed. Synced against upstream v5.0.7. Modifications carry the same license. Copyright 2025 Jesse Vincent; modifications copyright 2026 Joe Amditis.</p>
+                            <p class="text-mist text-sm">MIT-licensed. First ported from v5.0.7, and compared with v7.1.0 in December 2026. <a target="_blank" rel="noopener noreferrer" class="text-accentDark underline" href="https://github.com/jamditis/claude-skills-journalism/blob/master/superjawn/CREDITS.md">CREDITS.md</a> lists each part that came from it. Modifications carry the same license. Copyright 2025 Jesse Vincent; modifications copyright 2026 Joe Amditis.</p>
                         </div>
                         <div class="feature-card p-6 rounded-xl">
                             <div class="flex items-center gap-3 mb-3">
@@ -209,7 +209,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                 </div>
                                 <h3 class="font-display text-base font-bold">Three categories, 13 skills total</h3>
                             </div>
-                            <p class="text-mist text-sm">Research phase (3 skills), freshness check (1 skill), consumer/straight port (9 skills). Includes all 13 with no soft dependencies on the upstream <code>superpowers</code> plugin, code-reviewer agent dispatches target <code>pr-review-toolkit:code-reviewer</code>.</p>
+                            <p class="text-mist text-sm">Research phase (3 skills), freshness check (1 skill), and consumer (9 skills). The categories say where research happens.</p>
                         </div>
                         <div class="feature-card p-6 rounded-xl">
                             <div class="flex items-center gap-3 mb-3">
@@ -218,7 +218,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                 </div>
                                 <h3 class="font-display text-base font-bold">Standalone by default</h3>
                             </div>
-                            <p class="text-mist text-sm">Superjawn includes all 13 skills and does not require the upstream <code>superpowers</code> plugin. Install <code>superpowers</code> only if you intentionally want the original skill versions.</p>
+                            <p class="text-mist text-sm">Superjawn does not need the <code>superpowers</code> plugin or any other plugin.</p>
                         </div>
                     </div>
                 </div>
@@ -230,7 +230,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="max-w-6xl mx-auto reveal">
                 <div class="text-center mb-16">
                     <h2 class="font-display text-4xl md:text-5xl font-light italic mb-4">How research works</h2>
-                    <p class="text-lg text-mist max-w-3xl mx-auto">Three categories, one principle: research belongs where work starts from scratch, not where it inherits a baked-in conclusion.</p>
+                    <p class="text-lg text-mist max-w-3xl mx-auto">Three categories, one principle: research belongs where work starts from scratch, not where it inherits a conclusion.</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -321,7 +321,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                 </div>
                                 <div>
                                     <span class="font-medium text-ink">main/master branch:</span>
-                                    <span class="text-mist">heightened drift risk on integration branches</span>
+                                    <span class="text-mist">work starts there, so other commits may have changed the assumptions</span>
                                 </div>
                             </div>
                         </div>
@@ -344,23 +344,20 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                 <div class="w-5 h-5 bg-ink/5 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
                                     <i data-lucide="check" class="w-3 h-3 text-mist"></i>
                                 </div>
-                                <span class="text-mist">Attribution comment added</span>
+                                <span class="text-mist">Trust the spec, plan, or review they receive</span>
                             </div>
                             <div class="flex gap-3 items-start">
                                 <div class="w-5 h-5 bg-ink/5 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
                                     <i data-lucide="check" class="w-3 h-3 text-mist"></i>
                                 </div>
-                                <span class="text-mist">Cross-references rewritten to <code>superjawn:</code></span>
+                                <span class="text-mist">Point to each other with <code>superjawn:</code> names</span>
                             </div>
                             <div class="flex gap-3 items-start">
                                 <div class="w-5 h-5 bg-ink/5 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
                                     <i data-lucide="check" class="w-3 h-3 text-mist"></i>
                                 </div>
-                                <span class="text-mist">No flow-diagram edits required</span>
+                                <span class="text-mist">Credit the upstream skill in each file</span>
                             </div>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-ink/5 text-xs text-mist font-mono">
-                            Trust the upstream-artifact handoff
                         </div>
                     </div>
                 </div>
@@ -375,9 +372,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-2 px-4 py-2 bg-accentLight rounded-lg">
                             <i data-lucide="check-circle-2" class="w-4 h-4 text-accent"></i>
-                            <span class="font-mono text-sm font-semibold text-accent">14 of 14 complete</span>
+                            <span class="font-mono text-sm font-semibold text-accent">13 skills</span>
                         </div>
-                        <span class="text-sm text-mist">Standalone, no soft dependency on upstream <code>superpowers</code>.</span>
+                        <span class="text-sm text-mist">Standalone, with no dependency on another plugin.</span>
                     </div>
                 </div>
 
@@ -387,86 +384,90 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <tr style="background: rgba(18,18,18,0.03);">
                                 <th>Skill</th>
                                 <th>Category</th>
-                                <th>Status</th>
+                                <th>Use it to</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td><code>brainstorming</code></td>
                                 <td><span class="category-badge badge-research">Research</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 1)</span></td>
+                                <td class="text-sm text-mist">Turn an idea into an approved design</td>
                             </tr>
                             <tr>
                                 <td><code>writing-plans</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 1)</span></td>
+                                <td class="text-sm text-mist">Turn a design into a plan with tasks</td>
                             </tr>
                             <tr>
                                 <td><code>executing-plans</code></td>
                                 <td><span class="category-badge badge-freshness">Freshness check</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 1)</span></td>
+                                <td class="text-sm text-mist">Execute a plan yourself, with one review at the end</td>
                             </tr>
                             <tr>
                                 <td><code>systematic-debugging</code></td>
                                 <td><span class="category-badge badge-research">Research</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 2)</span></td>
+                                <td class="text-sm text-mist">Find the root cause before a fix</td>
                             </tr>
                             <tr>
                                 <td><code>verification-before-completion</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 2)</span></td>
+                                <td class="text-sm text-mist">Prove a claim before making it</td>
                             </tr>
                             <tr>
                                 <td><code>receiving-code-review</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 3)</span></td>
+                                <td class="text-sm text-mist">Check review feedback before acting on it</td>
                             </tr>
                             <tr>
                                 <td><code>requesting-code-review</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 3)</span></td>
+                                <td class="text-sm text-mist">Get an independent review of an exact snapshot</td>
                             </tr>
                             <tr>
                                 <td><code>subagent-driven-development</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 4)</span></td>
+                                <td class="text-sm text-mist">Execute a plan with one subagent and one review for each task</td>
                             </tr>
                             <tr>
                                 <td><code>dispatching-parallel-agents</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 4)</span></td>
+                                <td class="text-sm text-mist">Work on unrelated problems at the same time</td>
                             </tr>
                             <tr>
                                 <td><code>using-git-worktrees</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 4)</span></td>
+                                <td class="text-sm text-mist">Isolate the work from the current checkout</td>
                             </tr>
                             <tr>
                                 <td><code>finishing-a-development-branch</code></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 5)</span></td>
+                                <td class="text-sm text-mist">Merge, open a pull request, or keep the branch</td>
                             </tr>
                             <tr>
                                 <td><code>using-superjawn</code><br><span class="text-[10px] text-mist">renamed from upstream <code>using-superpowers</code></span></td>
                                 <td><span class="category-badge badge-consumer">Consumer</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 5)</span></td>
+                                <td class="text-sm text-mist">Find and load the right skill</td>
                             </tr>
                             <tr>
                                 <td><code>writing-skills</code></td>
                                 <td><span class="category-badge badge-research">Research</span></td>
-                                <td><span class="category-badge badge-ported">Ported (Batch 5)</span></td>
+                                <td class="text-sm text-mist">Write a skill and test that it changes behavior</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="feature-card rounded-xl p-6 mt-8">
-                    <h3 class="font-display text-2xl font-light italic mb-4">Review and branch updates</h3>
+                    <h3 class="font-display text-2xl font-light italic mb-4">How the workflow fits together</h3>
                     <ul class="space-y-3 text-sm text-ink list-disc pl-5">
-                        <li><code>requesting-code-review</code> now requires the independent reviewer to come from a different model provider than the author, with effort scaled to risk. The review covers an exact snapshot, fixes get a focused verify-fixes pass, and a reviewer is never swapped because it found problems.</li>
+                        <li><code>brainstorming</code> asks for approval before any work. A change that fits in one message needs only a yes. A larger one gets a design document and then a plan.</li>
+                        <li><code>writing-plans</code> writes the decisions that the implementer cannot make alone, not the code. You review the plan and choose how to execute it.</li>
+                        <li><code>subagent-driven-development</code> gives each task a new subagent and one review. <code>executing-plans</code> does the work in one session. Both create a branch first and end with one review of the whole branch.</li>
+                        <li><code>using-git-worktrees</code> checks for an existing worktree and uses the client's own worktree tool first.</li>
+                        <li><code>requesting-code-review</code> requires the independent reviewer to come from a different model provider than the author, with effort scaled to risk. The review covers an exact snapshot, fixes get a focused verify-fixes pass, and a reviewer is never swapped because it found problems.</li>
                         <li><code>receiving-code-review</code> covers multi-finding PRs: read every feedback surface, fix only supported findings in one push, and resolve a thread only after the pushed head contains the fix.</li>
-                        <li><code>finishing-a-development-branch</code> keeps each PR to one concern, uses <code>Refs #n</code> when a deploy step follows merge, and treats merge as a separate decision that needs the owner's approval.</li>
-                        <li>New reference files: cross-provider review, PR feedback repair, claims and cleanup, a testing strategy for <code>systematic-debugging</code>, and problem framing for <code>brainstorming</code>.</li>
+                        <li><code>finishing-a-development-branch</code> keeps each PR to one concern, uses <code>Refs #n</code> when a deploy step follows merge, and treats merge as a separate decision that needs the owner's approval. It never deletes files that were not committed until you decide about them.</li>
+                        <li>Journals, debugging logs, and mockups stay in <code>.superpowers/</code> in your project. The skills add a <code>.gitignore</code> there.</li>
                     </ul>
                 </div>
             </div>
@@ -495,7 +496,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         </div>
                         <p class="text-mist mb-4">Install from the marketplace.</p>
                         <pre tabindex="0"><code>claude plugin install superjawn</code></pre>
-                        <p class="text-sm text-mist mt-4">After installing, restart Claude Code so the new skills load. Existing sessions can't pick up new plugin versions mid-flight, <code>superjawn:*</code> invocations from a session that started before the install will fall through to upstream.</p>
+                        <p class="text-sm text-mist mt-4">In a session that is already open, run <code>/reload-plugins</code> to load the new skills.</p>
                     </div>
 
                     <div class="feature-card p-8 rounded-xl border-2 border-accent/20" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.04) 0%, white 100%);">
@@ -503,15 +504,15 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <span class="w-8 h-8 bg-accentDark text-white rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">!</span>
                             <h3 class="font-display text-xl font-bold">Existing superpowers users</h3>
                         </div>
-                        <p class="text-mist mb-3">Superjawn has no soft dependencies on the upstream <code>superpowers</code> plugin, code-reviewer agent dispatches target <code>pr-review-toolkit:code-reviewer</code> (Anthropic-maintained, in <code>@claude-code-plugins</code>). You can run <code>superjawn</code> standalone.</p>
-                        <p class="text-mist text-sm">If you want to revert to the upstream plugin: <code>/plugin install superpowers@claude-plugins-official</code>.</p>
+                        <p class="text-mist mb-3">Do not enable <code>superpowers</code> and <code>superjawn</code> together, because their skills answer the same requests. Turn the original off with <code>claude plugin disable superpowers@claude-plugins-official</code>.</p>
+                        <p class="text-mist text-sm">To go back to it, disable superjawn and run <code>claude plugin install superpowers@claude-plugins-official</code>.</p>
                     </div>
                 </div>
 
                 <div class="mt-8 feature-card p-6 rounded-xl">
                     <h3 class="font-display text-base font-bold mb-3">Update an existing install</h3>
                     <pre tabindex="0"><code>claude plugin update superjawn</code></pre>
-                    <p class="text-sm text-mist mt-4">After installing or updating, restart Claude Code so the new skills load. Existing sessions can't pick up new plugin versions mid-flight, <code>superjawn:*</code> invocations from a session that started before the update will fall through to upstream.</p>
+                    <p class="text-sm text-mist mt-4">In a session that is already open, run <code>/reload-plugins</code> to load the new version.</p>
                 </div>
             </div>
         </section>
@@ -520,16 +521,16 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <section class="py-24 px-6">
             <div class="max-w-4xl mx-auto reveal">
                 <h2 class="font-display text-4xl md:text-5xl font-light italic mb-4">Skip protocol</h2>
-                <p class="text-lg text-mist max-w-2xl mb-12">The research phase is default-on. Skipping is allowed, but requires a written justification. Below is the locked skip-protocol text shared by all three research-category skills (brainstorming, systematic-debugging, writing-skills), byte-identical across the set so behavior stays predictable across entry points.</p>
+                <p class="text-lg text-mist max-w-2xl mb-12">The research phase is default-on. Skipping is allowed, but requires a written justification. The three research skills (brainstorming, systematic-debugging, writing-skills) accept the same reasons. Only the file for the written line differs.</p>
 
                 <div class="feature-card rounded-xl overflow-hidden">
                     <div class="px-6 py-4 border-b border-ink/5 flex items-center gap-2">
                         <i data-lucide="file-code-2" class="w-4 h-4 text-mist"></i>
-                        <span class="font-mono text-xs text-mist">brainstorming/SKILL.md, Skip protocol (canonical)</span>
+                        <span class="font-mono text-xs text-mist">brainstorming/SKILL.md, Skip protocol</span>
                     </div>
                     <div class="p-6 space-y-6">
                         <div class="text-xs text-mist mb-4 italic">
-                            Quoted directly from <code class="font-mono">superjawn/skills/brainstorming/SKILL.md</code> (and byte-equivalent in <code class="font-mono">systematic-debugging/SKILL.md</code>).
+                            Quoted from <code class="font-mono">superjawn/skills/brainstorming/SKILL.md</code>.
                         </div>
                         <pre tabindex="0" class="text-sm leading-relaxed whitespace-pre-wrap"><code>If skipping, write one line into the spec doc: <span class="text-blue-300">`Skipped research because &lt;reason&gt;. &lt;Verifiable pointer if applicable&gt;.`</span>
 
@@ -555,7 +556,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <i data-lucide="github" class="w-5 h-5 text-accent"></i>
                             <h3 class="font-display text-lg font-bold">obra/superpowers</h3>
                         </div>
-                        <p class="text-mist text-sm">Original 14-skill plugin by Jesse Vincent. MIT-licensed, v5.0.7 baseline. superjawn forks this work with modifications for research phase insertion.</p>
+                        <p class="text-mist text-sm">The original plugin by Jesse Vincent. MIT-licensed. superjawn started from v5.0.7 and takes selected changes from v7.1.0.</p>
                         <div class="mt-3 font-mono text-xs text-mist">Copyright 2025 Jesse Vincent</div>
                     </a>
                     <div class="feature-card p-6 rounded-xl text-left">

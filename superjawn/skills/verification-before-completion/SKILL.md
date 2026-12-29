@@ -4,7 +4,7 @@ description: Runs verification commands and confirms output before success claim
 ---
 <!--
 Adapted from obra/superpowers verification-before-completion skill
-(v5.0.7), MIT-licensed, copyright 2025 Jesse Vincent. Modifications
+(v5.0.7, updated from v7.1.0), MIT-licensed, copyright 2025 Jesse Vincent. Modifications
 copyright 2026 Joe Amditis. v0.3.0 ports as a consumer category, no
 research phase per the v0.2.0 architecture. Verification is a gate
 function: the verification command is determined by what was just
@@ -114,15 +114,6 @@ Skip any step = lying, not verifying
 ❌ Trust agent report
 ```
 
-## Why This Matters
-
-From 24 failure memories:
-- your human partner said "I don't believe you" - trust broken
-- Undefined functions shipped - would crash
-- Missing requirements shipped - incomplete features
-- Time wasted on false completion → redirect → rework
-- Violates: "Honesty is a core value. If you lie, you'll be replaced."
-
 ## When To Apply
 
 **ALWAYS before:**
@@ -139,10 +130,4 @@ From 24 failure memories:
 - Implications of success
 - ANY communication suggesting completion/correctness
 
-## The Bottom Line
-
-**No shortcuts for verification.**
-
-Run the command. Read the output. THEN claim the result.
-
-This is non-negotiable.
+If you cannot run the check (no access, no credentials, no device), say that the work is not verified, and name the command that would prove it.
