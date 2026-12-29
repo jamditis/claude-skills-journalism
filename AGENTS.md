@@ -380,7 +380,8 @@ git pull
 2. Add `SKILL.md` with frontmatter
 3. Include templates in `templates/` if applicable
 4. Update README.md skills table
-5. Test with Claude Code and Codex
+5. Run `npm run build:counts` to set the homepage totals from `skills-catalog.yaml`
+6. Test with Claude Code and Codex
 
 A new skill picks up its last-updated stamp automatically once it is on master
 (see below). Slugs have to stay unique across the repo: the stamper refuses to
@@ -388,7 +389,7 @@ run on a duplicate rather than guessing which skill a stamp belongs to.
 
 ## Last-updated stamps
 
-Every skill and plugin shows when it last changed: a strip of tape on its card
+Every skill, plugin, and setup kit shows when it last changed: a strip of tape on its card
 and page at skills.amditis.tech, and an `Updated` column in the README tables.
 Readers use it to judge whether an installed copy has gone stale.
 

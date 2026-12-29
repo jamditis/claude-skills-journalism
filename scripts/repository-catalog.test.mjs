@@ -9,6 +9,7 @@ import {
   findSkillFiles,
   loadCatalog,
   normalizeRepositoryPath,
+  stampCounts,
   validateCatalog,
 } from './repository-catalog.mjs';
 
@@ -101,4 +102,15 @@ test('repository influence records identify the exact upstream source and licens
     assert.match(source, /5b15a47f2d7150f545fbcacbfe381787fc0230dc/u);
     assert.match(source, /MIT/u);
   }
+});
+
+test('every homepage total comes from the catalog', () => {
+  const catalog = { skills: Array(5), packages: Array(2) };
+  assert.equal(
+    stampCounts('1 agent skills, 9 plugins | 1 skills, 9 plugins | 1 Skills // 9 Plugins | 13 Skills', catalog),
+    '5 agent skills, 2 plugins | 5 skills, 2 plugins | 5 Skills // 2 Plugins | 13 Skills',
+  );
+
+  const homepage = readFileSync(join(ROOT, 'docs', 'index.html'), 'utf8');
+  assert.equal(stampCounts(homepage, loadCatalog()), homepage);
 });
