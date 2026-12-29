@@ -97,7 +97,7 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-mist">Collect</span>
                     </div>
                     <h3 class="text-2xl font-bold mb-2"><code>video-download</code></h3>
-                    <p class="text-clay leading-relaxed">Pull public video from Twitter/X, TikTok, YouTube, Instagram, and Facebook with <code>yt-dlp</code>, with a browser fallback when an extractor breaks.</p>
+                    <p class="text-clay leading-relaxed">Pull public video from Twitter/X, TikTok, YouTube, Instagram, and Facebook with <code>yt-dlp</code>, and use a browser to collect links from profiles that <code>yt-dlp</code> cannot list.</p>
                 </li>
                 <li class="bg-white rounded-2xl border border-clay/20 p-6">
                     <div class="flex items-center justify-between mb-5">
@@ -175,11 +175,11 @@
                 <p class="text-xs font-bold uppercase tracking-widest text-accentDark mb-2">Requirements</p>
                 <h2 id="requirements-heading" class="text-3xl font-bold mb-5">A local, inspectable toolchain</h2>
                 <ul class="space-y-3 text-clay">
-                    <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">01</span><span><code>yt-dlp</code> for public platform downloads</span></li>
+                    <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">01</span><span><code>yt-dlp</code> for public downloads, with Deno or Node.js for YouTube</span></li>
                     <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">02</span><span><code>ffmpeg</code> for audio and frame extraction</span></li>
                     <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">03</span><span><code>whisper.cpp</code> with a <code>ggml</code> model</span></li>
                     <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">04</span><span>Python for analysis and orchestration</span></li>
-                    <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">05</span><span>Node.js 20 or later with <code>npm</code> for the dashboard asset</span></li>
+                    <li class="flex gap-3"><span aria-hidden="true" class="text-accentDark font-bold">05</span><span>Node.js 22 or later with <code>npm</code> for the dashboard asset</span></li>
                 </ul>
                 <p class="text-sm text-clay mt-5">CUDA and <code>openai-whisper</code> are optional. Nothing in the pipeline requires a GPU.</p>
             </div>

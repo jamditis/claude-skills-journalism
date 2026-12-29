@@ -22,7 +22,7 @@ cp -r video-toolkit/skills/video-download ~/.claude/skills/
 
 | Skill | What it does |
 |---|---|
-| [video-download](./skills/video-download/) | Pull public video from Twitter/X, TikTok, YouTube, Instagram, and Facebook with yt-dlp, falling back to browser automation where the extractors are broken |
+| [video-download](./skills/video-download/) | Pull public video from Twitter/X, TikTok, YouTube, Instagram, and Facebook with yt-dlp, using a browser to collect links from profiles that yt-dlp cannot list |
 | [video-transcribe](./skills/video-transcribe/) | Batch transcribe with Whisper and write a provenance sidecar per transcript so a quote can be traced back to the audio |
 | [video-frames](./skills/video-frames/) | Extract frames, composite 3x3 grids, and run vision analysis over on-screen text, setting, and presentation style |
 | [video-dashboard](./skills/video-dashboard/) | Aggregate transcripts and frame analysis into topic, tone, and cross-platform views behind a single-page dashboard |
@@ -60,9 +60,10 @@ across engines or model quantizations.
 
 ## Requirements
 
-`yt-dlp` and `ffmpeg` for the download and audio stages, `whisper.cpp` (with a
+`yt-dlp` (with Deno or Node.js for YouTube) and `ffmpeg` for the download and
+audio stages, `whisper.cpp` (with a
 `ggml` model) for the transcript of record, Python for the analysis stage, and
-Node.js 20 or later with `npm` to vendor Chart.js for the dashboard. The GPU
+Node.js 22 or later with `npm` to vendor Chart.js for the dashboard. The GPU
 fast path additionally needs `openai-whisper` and CUDA; nothing in the pipeline
 requires it.
 

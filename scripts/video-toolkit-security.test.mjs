@@ -112,8 +112,8 @@ test('dashboard uses local reviewed code, DOM-safe rendering, and loopback previ
   const source = skill('video-dashboard');
   assert.doesNotMatch(source, /CDN-loaded|cdn\.jsdelivr|unpkg\.com|cdnjs\.cloudflare/iu);
   assert.match(source, /do not fetch Google Fonts/iu);
-  assert.match(source, /chart\.js@4\.5\.1/u);
-  assert.match(source, /chart-4\.5\.1\.umd\.min\.js/u);
+  assert.match(source, /chart\.js@4\.6\.3/u);
+  assert.match(source, /chart-4\.6\.3\.umd\.min\.js/u);
   assert.match(source, /## Prerequisites[\s\S]*Node\.js[\s\S]*npm/iu);
   assert.match(source, /textContent/u);
   assert.match(source, /never interpolate[\s\S]{0,100}innerHTML/iu);
