@@ -225,8 +225,9 @@
                     <pre><code>/plugin marketplace add jamditis/claude-skills-journalism
 /plugin install web-design-picker@claude-skills-journalism</code></pre>
                     <h3>Start a project</h3>
-                    <pre><code>python scripts/web_design_picker.py init ./client-site --name "Client name"
-python scripts/web_design_picker.py run ./client-site --strict --test-downloads</code></pre>
+                    <p>Run these from your own project folder. Replace <code>SKILL_DIR</code> with the full path of the installed skill.</p>
+                    <pre><code>python3 SKILL_DIR/scripts/web_design_picker.py init ./client-site --name "Client name"
+python3 SKILL_DIR/scripts/web_design_picker.py run ./client-site --strict --test-downloads</code></pre>
                     <p class="note">Scaffolding and favicon exports require Pillow and resvg-cli. Browser previews require Playwright and Chromium. Video exports require ffmpeg. Generated sites are framework-free static files.</p>
                     <div class="actions">
                         <a class="button button-primary" href="https://github.com/jamditis/claude-skills-journalism/tree/master/web-design-picker">View source</a>
@@ -240,7 +241,7 @@ python scripts/web_design_picker.py run ./client-site --strict --test-downloads<
             <div class="wrap section-grid">
                 <h2>Release boundary</h2>
                 <div>
-                    <p class="lede">The Cloudflare Drop ZIP starts with <code>index.html</code> and contains only deployable static files. The design-assets ZIP holds editable artwork, tokens, notes, and source derivatives.</p>
+                    <p class="lede">The Cloudflare Drop ZIP starts with <code>index.html</code> and contains only deployable static files. An unclaimed Drop upload is public and is deleted after 60 minutes. The design-assets ZIP holds editable artwork, tokens, notes, and source derivatives.</p>
                     <p>Prototype forms must state that they are not connected or download a structured brief. Production submission needs a real endpoint. The QA report records what ran and does not label browser previews complete when Chromium could not open the local test server.</p>
                 </div>
             </div>

@@ -327,7 +327,7 @@ def scaffold_project(root: Path, args: argparse.Namespace, slug: str) -> None:
 6. Run:
 
 ```bash
-python PATH_TO_SKILL/scripts/run_factory.py . --test-downloads
+python3 PATH_TO_SKILL/scripts/run_factory.py . --test-downloads
 ```
 
 Cloudflare Drop receives `deliverables/{slug}-cloudflare-drop.zip`.
