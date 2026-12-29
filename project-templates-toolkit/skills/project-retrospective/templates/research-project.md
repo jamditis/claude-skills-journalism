@@ -60,6 +60,14 @@
 - [What motivated sources to talk]
 - [What scared sources off]
 
+## Source decisions revisited
+
+- **Sources we trusted, and why:** [Types, not names]
+- **Sources we declined, and why:** [Types, not names]
+- **Redaction and anonymity:** [What we withheld, and whether it held up]
+- **What we would decide differently:** [Decision and reason]
+- **What to carry to the next investigation:** [Pattern]
+
 ## Findings summary
 - [Key finding 1]
 - [Key finding 2]
@@ -86,18 +94,24 @@
 - [Mistake to avoid]
 - [Tool to use]
 
+## Action items
+
+| # | Action | Owner | Deadline | Tracker | Priority |
+|---|--------|-------|----------|---------|----------|
+| 1 | [Specific change] | [Name or role] | [Date] | [Issue URL] | P0 / P1 / P2 |
+
 ## Artifacts worth keeping
 
 | Component | Why |
 |-----------|-----|
 | [Data collection scripts] | [Could be reused for follow-up] |
-| [Source database] | [Contacts for future stories] |
+| [Source database] | [Private location and who may open it] |
 | [Analysis notebooks] | [Methodology documentation] |
 
 ## Source log
-*(Keep detailed, consider security)*
-- [Source type, not name if sensitive]
-- [How contacted, response]
+Keep names and contact details in the approved private source log, not here.
+- [Source type]
+- [What this kind of source could and could not give us]
 
 ## Documents obtained
 - [Document type, source, date obtained]
@@ -109,4 +123,4 @@
 
 ---
 
-*Investigations may be revisited. Keep notes thorough.*
+*Investigations may be revisited. Keep methods complete and sources protected.*

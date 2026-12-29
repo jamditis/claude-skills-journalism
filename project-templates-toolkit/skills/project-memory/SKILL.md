@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Generates project instruction files (AGENTS.md or CLAUDE.md) that transfer institutional knowledge. Use when setting up projects or onboarding. For lessons from a finished project or investigation, use project-retrospective.
+description: Write or restructure a project's AGENTS.md or CLAUDE.md so that it carries institutional knowledge. Use when setting up a project, onboarding a person or agent, or cutting an instruction file that is too long. For lessons from a finished project or investigation, use project-retrospective.
 ---
 
 # Project memory generator
@@ -13,14 +13,19 @@ colleague. Do not explain how journalism works; explain this project's quirks.
 
 Resolve the target before writing:
 
-1. If `AGENTS.md` exists, update it. If no `CLAUDE.md` exists, then
-   in Claude Code, also create a one-line
-   `CLAUDE.md` that imports it with `@AGENTS.md`. Claude Code loads
-   `CLAUDE.md`, not `AGENTS.md`.
+1. If `AGENTS.md` exists, update it.
 2. If only `CLAUDE.md` exists, update it.
 3. If both exist and one imports the other, edit the imported canonical file.
-4. If neither exists, create `AGENTS.md`. In Claude Code, also create the
-   same one-line `CLAUDE.md` import.
+   If neither imports the other, ask which one is canonical, then make the
+   other import it.
+4. If neither exists, create `AGENTS.md`.
+
+Claude Code 2.1.277 and later reads `AGENTS.md` when there is no `CLAUDE.md`,
+`.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working directory or above it.
+Create a one-line `CLAUDE.md` that imports it with `@AGENTS.md` when someone on
+the project uses an older version, keeps a `CLAUDE.local.md`, or has a
+`CLAUDE.md` in a parent directory. Source:
+https://code.claude.com/docs/en/memory#agents-md
 
 Do not create competing copies of the same guidance. Keep nested instruction
 files only when a subdirectory needs narrower rules than its parent.
@@ -32,7 +37,7 @@ not enforce a rule by itself.
 
 In Claude Code, `CLAUDE.md` content is delivered as user context after the
 system prompt. Claude reads it and tries to follow it, but the file does not
-guarantee strict compliance with vague or conflicting instructions. Source:
+guarantee strict compliance. Source:
 https://code.claude.com/docs/en/memory
 
 | Mechanism | Use for | Behavior |
@@ -99,20 +104,24 @@ threshold, not a target. When the file grows:
   notes file.
 - Remove duplicated and superseded rules.
 
-If both supported clients are used, keep shared guidance in `AGENTS.md` and
-let `CLAUDE.md` import it. Add client-specific guidance only when the behavior
-cannot be expressed portably, and label the client.
+If both supported clients are used, keep shared guidance in `AGENTS.md`. Add
+client-specific guidance only when the behavior cannot be expressed portably,
+and label the client.
 
 Client-specific scoping options:
 
 - Claude Code: `.claude/rules/` files with `paths:` frontmatter load only when
   the agent works on matching files. An `@import` loads in full at launch, so
   it does not reduce context size.
-- Codex: a nested `AGENTS.md` applies to its directory and below.
+- Codex: a nested `AGENTS.md` applies to its directory and below. Codex reads
+  the files from the project root down to the working directory when it starts,
+  and stops adding files at 32 KiB in total (`project_doc_max_bytes`).
 
 ### Client-specific locations
 
-In Claude Code, more specific locations take precedence. Source:
+Claude Code adds every file it finds to the context, from the broadest location
+to the most specific. It does not replace one with another, so a conflict
+between two files stays a conflict. Source:
 https://code.claude.com/docs/en/memory
 
 | Scope | Claude Code location | Use case |
@@ -120,12 +129,12 @@ https://code.claude.com/docs/en/memory
 | Managed policy | Linux/WSL: `/etc/claude-code/CLAUDE.md`<br>macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md`<br>Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | Organization standards that individual settings cannot exclude |
 | Project | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Team-shared instructions checked into version control |
 | User | `~/.claude/CLAUDE.md` | Personal preferences across projects |
-| Local | `./CLAUDE.local.md` | Gitignored personal project notes |
+| Local | `./CLAUDE.local.md` | Gitignored personal project notes. In a project without a `CLAUDE.md`, it stops Claude Code from reading `AGENTS.md` |
 
 In Codex, instructions load from global scope through the current working
-directory. Later directories override earlier ones, and `AGENTS.override.md`
-takes precedence over `AGENTS.md` in the same directory. Source:
-https://developers.openai.com/codex/guides/agents-md
+directory. Guidance in a later directory takes precedence. Codex reads at most
+one file in each directory and prefers `AGENTS.override.md`. Source:
+https://learn.chatgpt.com/docs/agent-configuration/agents-md
 
 | Scope | Codex location | Use case |
 |---|---|---|
@@ -160,8 +169,8 @@ file. Those rules belong to the organization, not one client.
 ## Auto memory is separate from project instructions
 
 In Claude Code v2.1.59 and later, auto memory stores notes under
-`~/.claude/projects/<project>/memory/`. The first 200 lines of `MEMORY.md` load
-into each session. Source: https://code.claude.com/docs/en/memory
+`~/.claude/projects/<project>/memory/`. The first 200 lines or 25 KB of
+`MEMORY.md`, whichever comes first, load into each session. Source: https://code.claude.com/docs/en/memory
 
 Do not ask the user to write down things Claude learns through corrections.
 Auto memory handles those notes. Project instructions hold durable facts that
@@ -233,8 +242,8 @@ Templates are in the `templates/` directory:
    owners, paths, or service state.
 6. Keep separately scoped rules in their applicable directories.
 7. Review the final file for duplicates, conflicts, stale facts, and secrets.
-8. If this created `AGENTS.md` in Claude Code, create the one-line import file
-   described above.
+8. Check that each client loads the file. In Claude Code, run
+   `/context all` in a new session. In Codex, start a new session and ask which instruction files it loaded.
 
 ## Minimum starter
 
@@ -261,9 +270,3 @@ Start small. Add a rule only after the project demonstrates that agents need it.
 ## Reference files
 
 Read [Pinned repository ledger](references/repo-ledger.md) when several agents, runtimes, or people coordinate in one repository.
-
-## Last currency sweep
-
-2026-05-09. Sources verified: https://code.claude.com/docs/en/memory and
-https://code.claude.com/docs/en/best-practices. Codex instruction scoping was
-checked against official OpenAI documentation on 2026-10-23.
