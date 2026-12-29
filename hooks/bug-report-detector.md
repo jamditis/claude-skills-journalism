@@ -4,6 +4,7 @@ event: UserPromptSubmit
 description: Detects bug reports and reminds Claude to establish the failure before fixing it
 match_patterns:
   - "bug"
+  - "bugs"
   - "broken"
   - "not working"
   - "doesn't work"
@@ -11,7 +12,11 @@ match_patterns:
   - "failed"
   - "failing"
   - "error"
+  - "errors"
   - "crash"
+  - "crashes"
+  - "crashed"
+  - "crashing"
   - "fix"
 ---
 

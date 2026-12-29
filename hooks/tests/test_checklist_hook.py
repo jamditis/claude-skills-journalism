@@ -67,6 +67,7 @@ def test_content_filter():
 
 @pytest.mark.parametrize("text, name, fires", [
     ("The page is broken", "bug-report-detector", True),
+    ("The app crashes when I save", "bug-report-detector", True),
     ("Add a prefix to each name", "bug-report-detector", False),
     ("Draft a newsletter about housing", "copywriting-preflight", True),
     ("Build a newsletter signup form", "copywriting-preflight", False),

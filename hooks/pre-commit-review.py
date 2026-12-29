@@ -21,35 +21,40 @@ CHECKLIST = """Read the diff before you go on:
 2. No debug line, secret, or unrelated change is included.
 3. The message explains why, not only what.
 If something is wrong, tell the user and correct it before a push."""
-OPERATORS = {"&&", "||", ";", "|", "&", "(", ")", "\n"}
 VALUE_OPTIONS = {"-m", "-F", "-C", "-c", "-t", "--message", "--file", "--author", "--date",
                  "--template", "--trailer", "--fixup", "--squash", "--reuse-message",
                  "--reedit-message", "--cleanup", "--pathspec-from-file"}
 
 
 def segments(command):
+    """Split a command into simple commands, without redirections."""
     lexer = shlex.shlex(command.replace("\\\n", " "), posix=True, punctuation_chars="();<>|&\n")
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
-    part = []
+    part, skip_target = [], False
     for token in lexer:
-        if token in OPERATORS or not token.strip("();|&\n"):
+        if skip_target and token.strip("\n"):
+            skip_target = False
+        elif not token.strip("<>&|") and set(token) & set("<>"):
+            if part and part[-1].isdigit():  # The 2 in 2>&1
+                part.pop()
+            skip_target = True
+        elif not token.strip("();|&\n"):
             yield part
-            part = []
+            part, skip_target = [], False
         else:
             part.append(token)
     yield part
 
 
 def find_commit(command, cwd):
-    """Return (directory, commit arguments, staged by this command) or None."""
+    """Return (directory, commit arguments, commands that stage files) or None."""
     try:
         parts = list(segments(command))
-    except ValueError:  # Quoting that shlex cannot follow: review the likely diff.
-        is_commit = re.search(r"\bgit\b[^\n]*\bcommit\b", command)
-        return (cwd, [], "git add" in command) if is_commit else None
-    stages = False
+    except ValueError:  # Quoting that shlex cannot follow: review every change.
+        return (cwd, ["-a"], []) if re.search(r"\bgit\b[^\n]*\bcommit\b", command) else None
+    staging, start = [], cwd
     for words in parts:
         while words and re.match(r"\w+=", words[0]):
             words = words[1:]
@@ -64,55 +69,54 @@ def find_commit(command, cwd):
                     directory = os.path.join(directory, words[1])
                 words = words[1:]
             words = words[1:]
-        if words[:1] == ["add"]:
-            stages = True
+        if words[:1] and words[0] in ("add", "rm", "mv"):
+            staging.append("git " + " ".join(words))
         elif words[:1] == ["commit"]:
-            return directory, words[1:], stages
+            # A directory such as "$REPO" is not expanded here.
+            return directory if os.path.isdir(directory) else start, words[1:], staging
     return None
 
 
-def parse_arguments(args):
-    """Return (commits all tracked files, named paths, dry run)."""
-    everything, paths, dry_run = False, [], False
+def reads_working_tree(args):
+    """Tell whether the commit can take unstaged changes. None means a dry run."""
+    broad = False
     words = iter(args)
     for word in words:
-        if word == "--":
-            paths.extend(words)
-        elif word in VALUE_OPTIONS:
+        if word == "--dry-run":
+            return None
+        if word in VALUE_OPTIONS:
             next(words, None)
         elif word.startswith("--"):
-            everything |= word == "--all"
-            dry_run |= word == "--dry-run"
+            broad |= word == "--all"
         elif word.startswith("-"):
             flags = re.match(r"-([^mFCct]*)([mFCct]?)(.*)", word)
-            everything |= "a" in flags[1]
+            broad |= "a" in flags[1]
             if flags[2] and not flags[3]:
                 next(words, None)
         else:
-            paths.append(word)
-    return everything, paths, dry_run
+            broad = True  # A named path
+    return broad
 
 
 def git(directory, *args):
     result = subprocess.run(["git", "-C", directory, *args], capture_output=True, text=True,
                             encoding="utf-8", errors="replace", timeout=8)
-    return result.stdout if result.returncode == 0 else None
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip())
+    return result.stdout
 
 
-def read_diff(directory, args, stages):
-    everything, paths, dry_run = parse_arguments(args)
-    if dry_run:
+def read_diff(directory, args, staging):
+    broad = reads_working_tree(args)
+    if broad is None:
         return ""
     diff = ["diff", "--no-color", "--no-ext-diff"]
-    output = None
-    if everything or stages or paths:
-        output = git(directory, *diff, "HEAD", "--", *paths)
-    if not output:  # A plain commit, or the first commit in a repository.
-        output = git(directory, *diff, "--cached") or ""
-    if stages:
-        new_files = git(directory, "ls-files", "--others", "--exclude-standard") or ""
-        if new_files:
-            output = f"Untracked files that this command may add:\n{new_files}\n{output}"
+    has_head = git(directory, "rev-list", "--all", "--max-count=1").strip()
+    output = git(directory, *diff, "HEAD" if (broad or staging) and has_head else "--cached")
+    if staging:
+        new_files = git(directory, "ls-files", "--others", "--exclude-standard")
+        output = ("This command changes the index first, so the diff is an estimate:\n"
+                  + "\n".join(staging) + f"\nUntracked files:\n{new_files or 'none'}\n{output}")
     return output
 
 

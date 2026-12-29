@@ -20,8 +20,10 @@ The hook reads the diff that the command will commit:
 |---|---|
 | `git commit` | Staged changes |
 | `git commit -a` | Staged and unstaged changes to tracked files |
-| `git commit <path>` | Changes in the named paths |
-| `git add ... && git commit` | All changes to tracked files, and a list of untracked files. The hook runs before `git add`, so this can show more than the commit takes |
+| `git commit <path>` | Staged and unstaged changes to all tracked files |
+| `git add ... && git commit` | The same, and a list of untracked files |
+
+The last two can show more than the commit takes, because the hook runs before Git changes anything. For the same reason, a `git rm` or `git mv` in the same command is listed by name, without its content, and does not trigger the question below. Run it as a separate command first to get the full review.
 
 A diff over 200 lines is cut, with its full length noted. An amended commit shows only the new changes.
 

@@ -46,14 +46,16 @@ def test_plain_commit_shows_only_staged_changes(repo):
     (repo / "other.txt").write_text("staged\n")
     git(repo, "add", ".")
     (repo / "rules.txt").write_text("Do not push to main.\nunstaged\n")
-    output = run(repo, 'git commit -m "All about -a"')
+    output = run(repo, 'git commit -m "All about -a" 2>&1')
     assert "+staged" in output["additionalContext"]
     assert "+unstaged" not in output["additionalContext"]
     assert "permissionDecision" not in output
 
 
 @pytest.mark.parametrize("command", [
-    "git commit -am 'Change'", "git commit --all -m x", "git commit other.txt -m x",
+    "git commit -am 'Change'", "git commit -am x 2>&1 | tail -5", "git commit -am x > /dev/null",
+    'cd "$REPO" && git commit -am x', "git commit -aF - <<'EOF'\nmessage\nEOF",
+    "git add -A && git commit -m \"$(cat <<'EOF'\nFix the \"old cache\" bug\nEOF\n)\"", "git commit --all -m x", "git commit other.txt -m x",
     "git add -A && git commit -m x", "git add . \ngit commit -m \"$(cat <<'EOF'\nDon't \"stop\"\nEOF\n)\""])
 def test_commits_that_reach_past_the_index(repo, command):
     (repo / "other.txt").write_text("two\n")
@@ -85,6 +87,11 @@ def test_removed_safety_rule_asks(repo):
 
     (repo / "rules.txt").write_text("keep\nDo not push to main.\n")
     assert "permissionDecision" not in run(repo, "git commit -am x")
+
+
+def test_removal_in_the_same_command_is_named(repo):
+    text = run(repo, "git rm rules.txt && git commit -m x")["additionalContext"]
+    assert "git rm rules.txt" in text
 
 
 def test_first_commit(tmp_path):

@@ -3,8 +3,8 @@ type: Reference
 title: "the hooks catalog"
 description: "Seventeen standalone workflow hooks under hooks/, grouped by purpose, including a Stop guard for prose questions."
 source: ["hooks/", "AGENTS.md"]
-verified: 2026-10-28
-timestamp: 2026-10-28
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: [hooks, catalog]
 ---
 # the hooks catalog
@@ -18,7 +18,8 @@ Most are **non-blocking warnings**: they surface guidance without stopping the
 action. Two block until resolved: `one-way-door-check` (a shell hook that exits 2
 on an irreversible-decision file until confirmed) and `no-ai-attribution` (denies a
 commit, PR, or comment that carries AI authorship credit). `pre-commit-review`
-surfaces the staged diff before a commit. `prose-question-guard` blocks a stop
+gives Claude the diff of each commit and asks the user before a commit that
+removes a safety rule. `prose-question-guard` blocks a stop
 once to move a possible prose question into `AskUserQuestion`. Its Python 3
 implementation supports Windows, macOS, and Linux.
 
