@@ -124,7 +124,7 @@ This will permanently delete:
 Type 'discard' to confirm.
 ```
 
-Wait for that exact word. Then clean up the worktree (Step 6) and run `git branch -D <feature-branch>`.
+Wait for that exact word. Then clean up the worktree (Step 6) and run `git branch -D <feature-branch>`. Git does not delete a branch that is checked out, so in a normal checkout run `git switch <base-branch>` first. If changed files block the switch and the confirmation named them, use `git switch --discard-changes <base-branch>`. Delete the untracked files that the confirmation named one by one.
 
 ## Step 6: Clean up the worktree
 

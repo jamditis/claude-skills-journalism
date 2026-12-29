@@ -78,16 +78,17 @@ Use this only when there is no native tool. Choose the directory in this order:
 2. An existing `.worktrees/`, then an existing `worktrees/`
 3. `.worktrees/` at the project root
 
-**A directory inside the project must be ignored.** Otherwise the contents of the worktree can be committed. Check the directory that you chose:
+**A directory inside the project must be ignored.** Otherwise the contents of the worktree can be committed. Set the directory that you chose, and check it:
 
 ```bash
-git check-ignore -q .worktrees/ && echo ignored
+worktree_dir=".worktrees"   # or the directory that you chose
+git check-ignore -q "$worktree_dir/" && echo ignored
 ```
 
 If it is not ignored, add it to `.gitignore` and commit that change first. Skip this check for a directory outside the repository.
 
 ```bash
-worktree_path=".worktrees/$BRANCH_NAME"
+worktree_path="$worktree_dir/$BRANCH_NAME"   # set worktree_dir again in a new shell
 git worktree add "$worktree_path" -b "$BRANCH_NAME"
 cd "$worktree_path"
 ```
