@@ -68,14 +68,16 @@ def test_a_second_import_changes_nothing(machine, tmp_path):
 
 
 def test_an_import_keeps_the_stronger_evidence_of_both_machines(machine, tmp_path):
-    machine.promote("a", {**LESSON, "confidence": 0.95, "validated_count": 4})
+    machine.promote("a")
     export = tmp_path / "export.json"
     machine.run("export", "--file", export)
-    other = Machine(tmp_path / "two")
-    other.promote("b", {**LESSON, "confidence": 0.85, "validated_count": 6})
-    other.run("import", "--file", export)
-    (lesson,) = other.ready()
-    assert (lesson["confidence"], lesson["validated_count"]) == (0.95, 6)
+    data = json.loads(export.read_text())
+    data["skills"]["web-scraping"][0].update(
+        confidence=0.95, validated_count=2, source_projects=["b"])
+    export.write_text(json.dumps(data))
+    machine.run("import", "--file", export)
+    (lesson,) = machine.ready()
+    assert (lesson["confidence"], lesson["validated_count"]) == (0.95, 4)
     assert lesson["source_projects"] == ["a", "b"]
 
 
