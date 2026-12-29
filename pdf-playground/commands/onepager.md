@@ -66,7 +66,7 @@ Content MUST NOT touch or overlap the footer. This is a common issue.
 - The page MUST use `display: grid; grid-template-rows: auto 1fr auto` so the footer takes its natural height and content fills the rest, no magic-number `calc()` for heights
 - The `.content` area MUST have `overflow: hidden` to prevent text bleeding past its bounds
 - Use `padding-bottom: 0.3in` (minimum) on the content area to create a buffer
-- After generating, check the page for cut-off content: `scrollHeight` must not be greater than `clientHeight` on the page or its body. A screenshot alone can look correct while content is hidden. Then take a screenshot and look at the bottom of the page
+- After generating, check the page for cut-off content: `scrollHeight` must not be greater than `clientHeight` on `.content`. A screenshot alone can look correct while content is hidden. Then take a screenshot and look at the bottom of the page
 - If content is too long, **remove content** rather than shrinking the clearance, the footer gap is non-negotiable
 - Tighten the header padding first if you need more room for content
 
