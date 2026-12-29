@@ -1,6 +1,6 @@
 ---
 name: okf-wiki
-description: Builds an Open Knowledge Format (OKF) knowledge base from existing docs, notes, or a repo. Use to scaffold an OKF wiki.
+description: Builds a validated Markdown knowledge base in Open Knowledge Format (OKF). Use to start a team wiki or knowledge base, or to turn docs, notes, or a repo into linked one-topic files with sources.
 license: MIT
 metadata:
   author: jamditis
@@ -150,7 +150,7 @@ mechanical transform. Author the concepts directly in this loop:
    - `type` from the vocab. Infrastructure: Machine, Network, Service, Session, Project,
      Repo, Credential, Path, Process. Domain-neutral: Concept, Decision, Event, Person,
      Org, Source. Plus Reference (the catch-all). The set is closed; an unlisted type fails.
-   - `description` is one line. `source`, quote every element, points at where the fact
+   - `description` is one line; the validator rejects a line break. `source`, quote every element, points at where the fact
      actually came from (the origin file path, URL, command, or event), not at this skill.
    - Set `timestamp` to today. `verified`/`verified_on` is the date the fact was last confirmed
      true, set it by how you came to know it, not reflexively to today:
@@ -309,8 +309,8 @@ python3 /absolute/path/to/okf-wiki/scripts/gh-wiki-bootstrap.py owner/repo --sta
 
 Note the impedance: GitHub wikis are flatter than an OKF tree and use `[[WikiLinks]]`, so
 OKF's nested directories and relative links need adapting for the wiki surface. Treat the
-wiki as a published view, not the source of truth. (v0.1 ships the bootstrap step; an
-automatic bundle-to-wiki sync is not built yet.)
+wiki as a published view, not the source of truth. (The skill creates only the first page. There is no
+automatic bundle-to-wiki sync.)
 
 ## Before finishing
 

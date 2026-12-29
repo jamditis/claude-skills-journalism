@@ -17,6 +17,7 @@ Checks:
        - source   is a non-empty list of non-empty strings (provenance pointers).
                   An unquoted '#' in a block-style element (which YAML would silently
                   drop as a comment, losing the rest) is rejected, quote it.
+       - description is one line.
        - tags     is a list.
        - verified/verified_on parses as an ISO date (YYYY-MM-DD).
        - timestamp parses as an ISO date, or under okf_version 0.3+ as a full
@@ -24,8 +25,9 @@ Checks:
   3. Reserved filenames (index.md, log.md) name no concept and carry no
      frontmatter, except the bundle-root index.md may carry okf_version only.
   4. Internal markdown links resolve. Links must be relative, a root-relative
-     ('/'-prefixed) link is rejected. Every link to a .md file inside the bundle
-     must point at a file that exists, with the case it has on disk (a
+     ('/'-prefixed) link is rejected. Every link inside the bundle, including
+     images and reference definitions, must point at a file or directory that
+     exists, with the case it has on disk (a
      case-insensitive filesystem would otherwise let a wrong-case link pass on
      macOS or Windows and dangle on Linux); a link that escapes the bundle root
      or dangles is a hard failure. Optional link titles and <>-wrapped destinations
@@ -58,6 +60,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path, PureWindowsPath
+from urllib.parse import quote, unquote
 
 import yaml
 
@@ -145,6 +148,13 @@ def supports_datetime_timestamp(bundle_version):
 # parens so a filename like `missing(v2).md` is still captured (a plain [^)]+
 # would stop at the first ')' and skip the link entirely).
 LINK_RE = re.compile(r"\[[^\]]*\]\(((?:[^()]|\([^()]*\))*)\)")
+# A reference definition: `[label]: dest "title"`. Footnotes (`[^1]: ...`) are prose.
+REF_DEF_RE = re.compile(
+    r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*\n?[ \t]*(<[^>\n]*>|\S+)"
+    r"(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$", re.MULTILINE)
+# Two or more characters, so a Windows drive letter is not read as a scheme. No dots,
+# so `file.md:12` is checked as a path.
+URL_SCHEME_RE = re.compile(r"[a-z][a-z0-9+-]+:", re.IGNORECASE)
 # OKF links are relative markdown links only. The [[slug]] wikilink idiom (from the
 # auto-memory system) is not OKF, so a typo'd or deleted [[ref]] would otherwise pass
 # the link check unseen. It is reported as an error. Checked against strip_code output,
@@ -1128,6 +1138,10 @@ def main() -> int:
             if val is None or (isinstance(val, str) and not val.strip()):
                 errors.append(f"{rel}: missing/empty required frontmatter key '{key}'")
 
+        description = fm.get("description")
+        if isinstance(description, str) and "\n" in description.strip():
+            errors.append(f"{rel}: 'description' must be one line")
+
         allowed_types = allowed_types_for(bundle_version)
         if ctype not in allowed_types and ctype != "<none>":
             errors.append(f"{rel}: type '{ctype}' not in the spec vocab {sorted(allowed_types)}")
@@ -1144,7 +1158,7 @@ def main() -> int:
             check_stale_after(rel, fm, raw_fm, errors)
             check_attested_computation(rel, fm, errors)
 
-    # Link resolution: every internal link to a .md file must resolve to a file
+    # Link resolution: every internal link must resolve to a file or directory
     # that exists inside the bundle. A link escaping the bundle root or pointing at
     # a missing file is a hard failure, the bundle is validated as one
     # self-contained tree. To validate federated content, assemble the bundles into
@@ -1159,22 +1173,22 @@ def main() -> int:
                 f"{f.relative_to(bundle)}: '[[{slug}]]' is not an OKF link, use a "
                 f"relative markdown link like [text]({slug}.md). The [[slug]] form is "
                 f"the auto-memory convention, not OKF.")
-        for raw in LINK_RE.findall(text):
+        for raw in LINK_RE.findall(text) + REF_DEF_RE.findall(text):
             target, fragment = link_destination(raw)
             if not target:
                 continue
-            low = target.lower()
-            # External/anchor links are out of scope. Lower-case the scheme test so an
-            # uppercase scheme (HTTPS://...) is still recognized and skipped, not
-            # resolved as a local path (which would falsely fail as escaping/dangling).
-            if low.startswith(("http://", "https://", "mailto:", "#", "tel:")):
+            # External links are out of scope; same-page anchors have an empty target.
+            if URL_SCHEME_RE.match(target):
                 continue
-            # Match .md case-insensitively, the same way discovery now does, so a link
-            # to an uppercase-extension file (ghost.MD) is checked for dangling/escape
-            # instead of silently skipped. If such a target file exists it is separately
-            # rejected as non-conforming above, so the two checks stay in agreement.
-            if ".md" not in low:
-                continue
+            # Read the target as a URL (query, percent-escapes) unless a file has that
+            # literal name.
+            is_url = (("%" in target or "?" in target) and not is_rooted_link(target)
+                      and real_case_path(f.parent / target, bundle) is None)
+            if is_url:
+                target, separator, query = target.partition("?")
+                target, fragment = unquote(target), separator + query + fragment
+                if not target:
+                    continue
             if is_rooted_link(target):
                 errors.append(f"{f.relative_to(bundle)}: root-relative link not allowed "
                               f"(use a relative path) -> {target}")
@@ -1234,7 +1248,8 @@ def main() -> int:
                     # so it can be pasted straight in. Bundle-relative would be the
                     # error-line convention but is not what goes between the parens.
                     # Do not normalize symlink/.. out of the suggested link.
-                    fix = real.relative_to(f.parent).as_posix() + fragment
+                    fix = real.relative_to(f.parent).as_posix()
+                    fix = (quote(fix) if is_url else fix) + fragment
                     errors.append(
                         f"{f.relative_to(bundle)}: link case does not match the file on "
                         f"disk -> {target}; write {fix}. Links are case-sensitive "
