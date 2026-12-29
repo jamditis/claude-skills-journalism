@@ -4,7 +4,7 @@ description: Builds a validated Markdown knowledge base in Open Knowledge Format
 license: MIT
 metadata:
   author: jamditis
-  version: "0.8.4"
+  version: "0.9.0"
   okf_spec: v1
 ---
 

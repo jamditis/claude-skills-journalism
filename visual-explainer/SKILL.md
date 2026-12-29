@@ -4,7 +4,7 @@ description: Builds HTML explainers, diagrams, timelines, source maps, compariso
 license: MIT
 metadata:
   author: nicobailon (upstream); journalism adaptations by jamditis
-  version: "0.7.5"
+  version: "0.8.0"
   upstream: https://github.com/nicobailon/visual-explainer
 ---
 

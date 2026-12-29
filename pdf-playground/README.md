@@ -88,7 +88,6 @@ You can also run `/pdf-playground:update` inside Claude Code to check your versi
 If you see any of these, you probably need to update:
 - The preview opens without a control panel sidebar
 - Commands reference features that don't seem to work
-- Claude mentions your plugin version is outdated
 
 ---
 

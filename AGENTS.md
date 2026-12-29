@@ -52,7 +52,7 @@ claude-skills-journalism/
 │   ├── pre-commit-review.md     # Development: Review staged diff before commit
 │   └── no-ai-attribution.md     # Development: Block AI attribution in commits, PRs, and comments
 │
-├── # Plugin: journalism-core (16 skills, v1.7.0), registered in marketplace.json
+├── # Plugin: journalism-core (16 skills, v1.8.0), registered in marketplace.json
 ├── journalism-core/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
@@ -90,17 +90,17 @@ claude-skills-journalism/
 │       ├── scheduled-briefing/          # Source-backed, phone-readable briefings
 │       └── unattended-agent-runs/       # Leases, checkpoints, recovery, and resource limits
 │
-├── # Plugin: research-toolkit (6 skills, v1.1.4), registered in marketplace.json
+├── # Plugin: research-toolkit (6 skills, v1.2.0), registered in marketplace.json
 ├── research-toolkit/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── skills/
 │       ├── academic-writing/           # Research and scholarly communication
-│       ├── content-access/             # Unpaywall, library databases, paywall bypass
+│       ├── content-access/             # Unpaywall, library databases, legal access to paywalled material
 │       ├── digital-archive/            # AI-enriched archives, entity extraction
 │       ├── free-apis-catalog/          # Curated free-API catalog with sunset currency notes
 │       ├── page-monitoring/            # Change detection, availability tracking
-│       └── web-archiving/              # Wayback, Archive.today, evidence preservation
+│       └── web-archiving/              # Wayback Machine, Perma.cc, ArchiveBox, evidence preservation
 │
 ├── # Plugin: dev-toolkit (15 skills), registered in marketplace.json
 ├── dev-toolkit/
@@ -148,7 +148,7 @@ claude-skills-journalism/
 │       ├── video-frames/        # Frame extraction and vision analysis
 │       └── video-transcribe/    # Reproducible Whisper transcription
 │
-├── # Plugin: web-design-picker (1 skill, v1.0.1), registered in marketplace.json
+├── # Plugin: web-design-picker (1 skill, v1.0.2), registered in marketplace.json
 ├── web-design-picker/           # Website directions, review picker, asset handoff
 │   ├── .claude-plugin/plugin.json
 │   ├── agents/openai.yaml
@@ -185,7 +185,7 @@ claude-skills-journalism/
 │       ├── private-secret-scanning/    # Pinned Gitleaks: staged, push-range, and history scans
 │       ├── secure-auth/                # Password hashing, sessions, JWT, OAuth, passkeys
 │       ├── security-checklist/         # Pre-deployment OWASP audit
-│       └── supply-chain-hardening/     # npm/bun install-time cooldown + sandboxed bypass scan
+│       └── supply-chain-hardening/     # npm, pnpm and bun install-time cooldown + sandboxed bypass scan
 │
 ├── # Plugin: autocontext (no skills, hooks/commands/agents), registered in marketplace.json
 ├── autocontext/                 # Cross-session knowledge persistence with skill evolution
@@ -197,16 +197,15 @@ claude-skills-journalism/
 │   ├── templates/              # Lesson and archive templates
 │   └── tests/
 │
-├── # Plugin: pdf-playground (8 commands, v1.3.8), registered in marketplace.json
+├── # Plugin: pdf-playground (8 commands, v1.4.0), registered in marketplace.json
 ├── pdf-playground/              # Interactive proposal/report/slide builder with live control panel
 │   ├── .claude-plugin/plugin.json
 │   ├── brands/                  # Brand presets
 │   ├── commands/                # /proposal, /report, /onepager, /newsletter, /slides, /event, /preview, /update
 │   ├── controls/template-maps/  # Live design-editing control wiring
-│   ├── hooks/
 │   ├── scripts/playground.py    # Preview setup, localhost server, cleanup (the only pre-approved Bash)
 │   ├── templates/               # Document templates
-│   └── skills/                  # document-design/ + playground.md (user-invocable entry skill)
+│   └── skills/                  # document-design/
 │
 └── # Plugin: superjawn (13 skills, v2.1.0), registered in marketplace.json
     ├── # Research-augmented fork of obra/superpowers; standalone, no upstream dependency

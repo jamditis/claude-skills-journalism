@@ -34,7 +34,7 @@ export const EXPECTED_SKILL_NAMES = [
 ];
 
 const PLUGIN_ID = 'journalism-core@claude-skills-journalism';
-export const EXPECTED_VERSION = '1.7.0';
+export const EXPECTED_VERSION = '1.8.0';
 export const SUBPROCESS_TIMEOUT_MS = 180_000;
 
 export function buildCommandPlan(client, repoRoot, tempRoot) {
