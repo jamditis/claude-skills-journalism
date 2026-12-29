@@ -14,8 +14,9 @@ client = gspread.service_account(
 )
 worksheet = client.open_by_key(os.environ['GOOGLE_SHEET_ID']).worksheet('Stories')
 
-rows = worksheet.get_all_records()      # One request for the whole sheet
-row_by_id = {str(row['id']): number for number, row in enumerate(rows, start=2)}
+# One request for the whole sheet. 'all' keeps the ID '001' as text, not the number 1.
+rows = worksheet.get_all_records(numericise_ignore=['all'])
+row_by_id = {row['id']: number for number, row in enumerate(rows, start=2)}
 
 
 def cell_text(value: object) -> str:

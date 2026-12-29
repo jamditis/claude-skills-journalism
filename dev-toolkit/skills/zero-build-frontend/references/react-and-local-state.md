@@ -102,23 +102,25 @@ function readCache(key) {
 
 export async function fetchWithCache(url, key) {
   const cached = readCache(key);
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL) return cached.data;
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) return { ...cached, stale: false };
 
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const fresh = { data: await response.json(), timestamp: Date.now() };
     try {
-      localStorage.setItem(key, JSON.stringify({ data, timestamp: Date.now() }));
+      localStorage.setItem(key, JSON.stringify(fresh));
     } catch {
       // Storage is full or blocked; continue without a cache
     }
-    return data;
+    return { ...fresh, stale: false };
   } catch (error) {
-    if (cached) return cached.data;   // Old data; tell the reader its age
+    if (cached) return { ...cached, stale: true };
     throw error;
   }
 }
 ```
+
+The result is `{ data, timestamp, stale }`. When `stale` is true, the download failed and the data is over an hour old: show its age from `timestamp`.
 
 `localStorage` holds about 5 MB for each origin, and every script on the origin can read it. Use the HTTP cache or the Cache API for large files, and never store private data.

@@ -7,7 +7,7 @@ Emulation sets the screen size, touch, and user agent. It does not reproduce a p
 ```javascript
 import { webkit, devices } from 'playwright';
 
-export async function captureMobileErrors(url) {
+export async function captureMobileErrors(url, readySelector) {
   const browser = await webkit.launch();
   try {
     const context = await browser.newContext({ ...devices['iPhone 17'] });
@@ -23,8 +23,13 @@ export async function captureMobileErrors(url) {
       if (response.status() >= 400) events.push({ type: 'http', url: response.url(), text: response.status() });
     });
 
-    await page.goto(url);
-    await page.locator('main').waitFor();   // Wait for content that proves the page is ready
+    try {
+      await page.goto(url);
+      // Name an element that proves the page is ready, such as 'main'
+      if (readySelector) await page.locator(readySelector).first().waitFor();
+    } catch (error) {
+      events.push({ type: 'load', text: error.message });   // Keep the events so far
+    }
     return events;
   } finally {
     await browser.close();
