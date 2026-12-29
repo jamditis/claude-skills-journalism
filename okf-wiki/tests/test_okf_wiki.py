@@ -2919,6 +2919,7 @@ def test_looping_symlink_link_reports_dangling(tmp_path, spelling):
 @pytest.mark.parametrize("body", [
     "[f](missing.pdf)", "[f](missing-page)", "![f](missing.png)", "[f][r]\n\n[r]: missing.md",
     "[f](missing.md:12)", "[f](My%20missing.png)",
+    "[f](missing.svg?v=1)", "[f][r]\n\n[r]:\n  missing.pdf",
 ])
 def test_every_internal_link_form_must_resolve(tmp_path, body):
     scaffold(tmp_path / "kb", "--no-validate")
@@ -2931,7 +2932,8 @@ def test_every_internal_link_form_must_resolve(tmp_path, body):
 @pytest.mark.parametrize("body", [
     "[f](data.csv)", "[f](../concepts/)", "[f][r]\n\n[r]: data.csv \"Data\"",
     "[^1]: a footnote", "[Note]: this is prose, not a link", "[f](ftp://example.com/x)", "[f](#part)",
-    "![f](My%20chart.png)",
+    "![f](My%20chart.png)", "![f](My%20chart.png?v=1#x)", "[f](data.csv?v=1)",
+    "[f][r]\n\n[r]:\n  data.csv", "[Note]:\nthis is prose", "[f](?page=2)",
 ])
 def test_resolved_external_and_prose_forms_pass(tmp_path, body):
     scaffold(tmp_path / "kb", "--no-validate")
@@ -2957,3 +2959,12 @@ def test_percent_encoded_root_link_rejected(tmp_path):
     write_concept(b, GOOD + "\n[f](%2Fetc/hosts)\n")
     rc, out = validate(b)
     assert rc == 1 and "root-relative" in out
+
+
+def test_case_fix_for_encoded_link_stays_encoded(tmp_path):
+    scaffold(tmp_path / "kb", "--no-validate")
+    b = tmp_path / "kb" / "bundle"
+    (b / "concepts/My chart.png").write_bytes(b"")
+    write_concept(b, GOOD + "\n![f](my%20chart.png?v=1)\n")
+    rc, out = validate(b)
+    assert rc == 1 and "write My%20chart.png?v=1." in out

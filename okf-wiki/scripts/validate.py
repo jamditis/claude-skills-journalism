@@ -60,7 +60,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path, PureWindowsPath
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import yaml
 
@@ -150,7 +150,7 @@ def supports_datetime_timestamp(bundle_version):
 LINK_RE = re.compile(r"\[[^\]]*\]\(((?:[^()]|\([^()]*\))*)\)")
 # A reference definition: `[label]: dest "title"`. Footnotes (`[^1]: ...`) are prose.
 REF_DEF_RE = re.compile(
-    r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)"
+    r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*\n?[ \t]*(<[^>\n]*>|\S+)"
     r"(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$", re.MULTILINE)
 # Two or more characters, so a Windows drive letter is not read as a scheme. No dots,
 # so `file.md:12` is checked as a path.
@@ -1180,10 +1180,15 @@ def main() -> int:
             # External links are out of scope; same-page anchors have an empty target.
             if URL_SCHEME_RE.match(target):
                 continue
-            # Editors percent-encode spaces. A file whose real name holds the escape wins.
-            if ("%" in target and not is_rooted_link(target)
-                    and real_case_path(f.parent / target, bundle) is None):
-                target = unquote(target)
+            # Read the target as a URL (query, percent-escapes) unless a file has that
+            # literal name.
+            is_url = (("%" in target or "?" in target) and not is_rooted_link(target)
+                      and real_case_path(f.parent / target, bundle) is None)
+            if is_url:
+                target, separator, query = target.partition("?")
+                target, fragment = unquote(target), separator + query + fragment
+                if not target:
+                    continue
             if is_rooted_link(target):
                 errors.append(f"{f.relative_to(bundle)}: root-relative link not allowed "
                               f"(use a relative path) -> {target}")
@@ -1243,7 +1248,8 @@ def main() -> int:
                     # so it can be pasted straight in. Bundle-relative would be the
                     # error-line convention but is not what goes between the parens.
                     # Do not normalize symlink/.. out of the suggested link.
-                    fix = real.relative_to(f.parent).as_posix() + fragment
+                    fix = real.relative_to(f.parent).as_posix()
+                    fix = (quote(fix) if is_url else fix) + fragment
                     errors.append(
                         f"{f.relative_to(bundle)}: link case does not match the file on "
                         f"disk -> {target}; write {fix}. Links are case-sensitive "
