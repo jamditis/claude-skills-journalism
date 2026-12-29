@@ -24,18 +24,20 @@ If something is wrong, tell the user and correct it before a push."""
 
 
 def segments(command):
-    """Split a command into simple commands."""
+    """Split a command into simple commands, with "(" and ")" on their own."""
     lexer = shlex.shlex(command.replace("\\\n", " "), posix=True, punctuation_chars="();<>|&\n")
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
     part = []
     for token in lexer:
-        if token.strip("();|&\n"):
-            part.append(token)
-        else:
+        # A redirect stays in its command, unless a parenthesis is joined to it: ")>" or "<(".
+        if re.fullmatch(r"[();|&\n]*|[<>|&]*[()][();<>|&\n]*", token):
             yield part
             part = []
+            yield from ([mark] for mark in token if mark in "()")
+        else:
+            part.append(token)
     yield part
 
 
@@ -45,8 +47,12 @@ def find_commit(command, cwd):
         parts = list(segments(command))
     except ValueError:  # Quoting that shlex cannot follow.
         return (cwd, []) if re.search(r"\bgit\b[^\n]*\bcommit\b", command) else None
-    staging, start = [], cwd
+    staging, start, outer = [], cwd, []
     for words in parts:
+        if words == ["("]:
+            outer.append(cwd)
+        elif words == [")"] and outer:  # A subshell keeps its own directory.
+            cwd = outer.pop()
         while words and re.match(r"\w+=", words[0]):
             words = words[1:]
         if words[:1] == ["cd"] and len(words) > 1:
@@ -94,11 +100,14 @@ def read_diffs(directory, staging):
 
 
 def removed_guardrails(diff):
-    lines = diff.splitlines()
-    added = {line[1:].strip() for line in lines if line.startswith("+")}
-    return [line[1:].strip() for line in lines
-            if line.startswith("-") and not line.startswith("--- ")
-            and GUARDRAIL.search(line) and line[1:].strip() not in added]
+    removed = []
+    for file_diff in re.split(r"^(?=diff --git )", diff, flags=re.M):
+        lines = file_diff.splitlines()
+        added = {line[1:].strip() for line in lines if line.startswith("+")}
+        removed += [line[1:].strip() for line in lines
+                    if line.startswith("-") and not line.startswith("--- ")
+                    and GUARDRAIL.search(line) and line[1:].strip() not in added]
+    return removed
 
 
 def build_output(payload):

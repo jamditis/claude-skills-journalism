@@ -116,7 +116,7 @@ When you compare volume with a normal period, leave the spike itself out of the 
 
 ### Screen posts for near-identical text
 
-This screen finds clusters of similar text from different accounts in a short window. It returns posts to read, not a verdict. Every timestamp must include a time zone. The function prints the number of short posts that it skips. An empty result does not cover those posts.
+This screen finds clusters of similar text from different accounts in a short window. It returns posts to read, not a verdict. Every timestamp must include a time zone. The function prints the number of short posts that it skips. An empty result does not cover those posts. Links with Chinese, Japanese, Thai, Lao, Burmese, or Khmer characters in the path are only partly removed; check those posts by hand.
 
 ```python
 import re

@@ -3,7 +3,6 @@ name: source-diversity-check
 description: Note when sources in an article may lack diversity of perspective
 event: PostToolUse
 tools: [Write, Edit]
-content_pattern: '["“]'
 ---
 
 # Source diversity check hook

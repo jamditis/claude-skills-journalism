@@ -90,6 +90,28 @@ def test_removed_safety_rule_asks(repo):
     assert "permissionDecision" not in run(repo, "git commit -am x")
 
 
+def test_safety_rule_copied_to_another_file_asks(repo):
+    (repo / "rules.txt").write_text("keep\n")
+    (repo / "other.txt").write_text("one\nDo not push to main.\n")
+    assert run(repo, "git commit -am x")["permissionDecision"] == "ask"
+
+
+def test_renamed_file_keeps_its_safety_rule(repo):
+    git(repo, "mv", "rules.txt", "policy.txt")
+    assert "permissionDecision" not in run(repo, "git commit -m x")
+
+
+def test_directory_change_in_a_subshell_ends_with_it(repo, tmp_path_factory):
+    elsewhere = tmp_path_factory.mktemp("elsewhere")
+    (repo / "other.txt").write_text("two\n")
+    for command in (f"(cd {elsewhere} && true); git commit -am x",
+                    f"(cd {elsewhere} && true)>/dev/null; git commit -am x",
+                    f"cd {elsewhere} && (cd {repo} && diff <(cat a) <(cat b); git commit -am x)",
+                    f"echo $(cd {elsewhere} && (cd / && pwd)) && git commit -am x",
+                    f"cd {elsewhere} && (cd {repo} && git commit -am x)"):
+        assert "+two" in run(repo, command)["additionalContext"]
+
+
 def test_staged_removal_that_the_working_tree_hides(repo):
     (repo / "rules.txt").write_text("keep\n")
     git(repo, "add", "rules.txt")

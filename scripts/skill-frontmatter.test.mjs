@@ -123,13 +123,13 @@ test('published package versions stay aligned with the marketplace', () => {
   const marketplace = JSON.parse(
     readFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'),
   );
-  assert.equal(marketplace.version, '2.10.0', 'marketplace version');
+  assert.equal(marketplace.version, '2.10.1', 'marketplace version');
   const expected = new Map([
     ['autocontext', '1.2.0'],
-    ['dev-toolkit', '2.3.0'],
-    ['journalism-core', '1.8.0'],
+    ['dev-toolkit', '2.3.1'],
+    ['journalism-core', '1.8.1'],
     ['newsroom-agent-ops', '1.1.1'],
-    ['okf-wiki', '0.9.0'],
+    ['okf-wiki', '0.9.1'],
     ['pdf-design', '1.1.5'],
     ['pdf-playground', '1.4.0'],
     ['project-templates-toolkit', '1.2.0'],

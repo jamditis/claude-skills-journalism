@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixes after the December 2026 updates
+
+- **dev-toolkit 2.3.1:** the `web-scraping` log sample now shows the HTTP status code,
+  so a missing page and a server fault look different.
+- **journalism-core 1.8.1:** a Federal Register link in `data-journalism` works again.
+  `social-media-intelligence` states a limit of its similar-text screen: links with
+  Chinese, Japanese, Thai, Lao, Burmese, or Khmer characters in the path are only partly
+  removed, so check those posts by hand.
+- **okf-wiki 0.9.1:** the example wiki has the current description of
+  `template-selector`.
+- **Hooks:** the checklist hook reads the full lines around an edit, so a change to only
+  the text of a link or an `alt` value now gets its reminder. `source-diversity-check`
+  also runs on articles without quotation marks. `pre-commit-review` asks when a safety
+  rule moves to a different file, and a `cd` in a subshell ends with the subshell.
+
 ### December 2026 package updates
 
 - **autocontext 1.2.0:** the hooks did not run before. They now run in a project

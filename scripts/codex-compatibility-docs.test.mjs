@@ -69,7 +69,7 @@ test('the compatibility matrix classifies every marketplace package', () => {
   assert.match(matrix, /Codex security-toolkit preflight \| 0\.153\.2/u);
   assert.match(
     matrix,
-    /`journalism-core` \| 1\.8\.0; 16 nested skills \| Runtime pilot passed for the earlier 15-skill snapshot/u,
+    /`journalism-core` \| 1\.8\.1; 16 nested skills \| Runtime pilot passed for the earlier 15-skill snapshot/u,
   );
   assert.match(
     matrix,
@@ -77,7 +77,7 @@ test('the compatibility matrix classifies every marketplace package', () => {
   );
   assert.match(
     matrix,
-    /`okf-wiki` \| 0\.9\.0; one root skill; scripts and generated Claude settings \| Pre-set portable runtime pilot passed; optional Claude-output adapter remains/u,
+    /`okf-wiki` \| 0\.9\.1; one root skill; scripts and generated Claude settings \| Pre-set portable runtime pilot passed; optional Claude-output adapter remains/u,
   );
   assert.match(
     matrix,

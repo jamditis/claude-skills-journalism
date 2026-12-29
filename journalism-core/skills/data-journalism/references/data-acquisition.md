@@ -15,7 +15,7 @@ Before you rely on a federal series, check three things: whether the agency stil
 - **SEC EDGAR**, Corporate filings.
 
 *Specific domains:*
-- **EPA** (epa.gov/data), Environmental data. At least 80 climate pages were removed in December 2025, and the Climate Change Indicators pages are offline. Use the Wayback Machine or EPA's own [January 2021 snapshot](https://19january2021snapshot.epa.gov/). The [repeal of the endangerment finding](https://www.federalregister.gov/documents/2026/02/18/2026-03157/) for motor vehicles took effect April 20, 2026, and is being challenged in court.
+- **EPA** (epa.gov/data), Environmental data. At least 80 climate pages were removed in December 2025, and the Climate Change Indicators pages are offline. Use the Wayback Machine or EPA's own [January 2021 snapshot](https://19january2021snapshot.epa.gov/). The [repeal of the endangerment finding](https://www.federalregister.gov/d/2026-03157) for motor vehicles took effect April 20, 2026, and is being challenged in court.
 - **FDA / openFDA** (open.fda.gov), Drug approvals, recalls, adverse events.
 - **CDC WONDER**, Health statistics. Many datasets were removed from data.cdc.gov after Jan 2025, then partly restored under [*Doctors for America v. Office of Personnel Management*](https://clearinghouse.net/case/46029/), with changed terms in some of them. Compare column names and categories with an older copy. The volunteer project RestoredCDC keeps [dataset copies](https://data.restoredcdc.org/); its main site returned errors on the check date.
 - **NHTSA FARS / vPIC APIs**, Vehicle safety data.

@@ -23,7 +23,7 @@ A diff over 200 lines is cut, with its full length noted. An amended commit show
 ## What happens
 
 - **An ordinary commit proceeds.** Claude Code delivers the diff together with the result of the command, so Claude reads it after a local commit and before a push. If something is wrong, Claude tells you and corrects it.
-- **A removed safety rule asks you first.** The hook looks for removed lines, staged or unstaged, with words such as "no exceptions", "mandatory", "must not", or "do not push", and shows them to you. A line that only moved does not count.
+- **A removed safety rule asks you first.** The hook looks for removed lines, staged or unstaged, with words such as "no exceptions", "mandatory", "must not", or "do not push", and shows them to you. A line that moved within the same file does not count.
 
 The checklist:
 
