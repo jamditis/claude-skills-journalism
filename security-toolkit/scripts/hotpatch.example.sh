@@ -109,13 +109,15 @@ p = json.load(open(sys.argv[1]))
 out = []
 for field in ('dependencies', 'optionalDependencies', 'peerDependencies'):
     for k, v in (p.get(field) or {}).items():
-        if isinstance(v, str) and ('github:' in v or v.startswith('git+') or v.startswith('git@')):
+        # Registry specs are ranges, tags, or npm: aliases. Anything else with a
+        # slash or colon is git, a URL, a path, or the owner/repo shorthand.
+        if isinstance(v, str) and not v.startswith('npm:') and ('/' in v or ':' in v):
             out.append(f'{field}.{k} = {v}')
 print('\n'.join(out))
 PY
 )
   if [ -n "$sus" ]; then
-    flag_red "git URLs in dependency fields (Mini Shai-Hulud pattern):"
+    flag_red "non-registry sources in dependency fields (Mini Shai-Hulud pattern):"
     echo "$sus" | sed 's/^/         /'
   fi
 }
@@ -236,7 +238,8 @@ sandboxed_extract_bwrap() {
   # bwrap: ro system, only the scan dir is writable.
   # /bin and /lib are symlinks into /usr on Debian unified-/usr layout, so
   # binding /usr alone is sufficient. Add symlinks back inside the sandbox so
-  # tools that hardcode /bin/sh still work.
+  # tools that hardcode /bin/sh still work. /lib64 must resolve to usr/lib64,
+  # which holds the x86-64 dynamic loader; without it tar cannot start.
   #
   # We enumerate --unshare-* flags individually instead of --unshare-all because
   # --unshare-net triggers loopback (lo) interface setup inside the new netns,
@@ -250,7 +253,7 @@ sandboxed_extract_bwrap() {
     --ro-bind /usr /usr \
     --symlink usr/bin /bin \
     --symlink usr/lib /lib \
-    --symlink usr/lib /lib64 \
+    --symlink usr/lib64 /lib64 \
     --ro-bind-try /etc/alternatives /etc/alternatives \
     --bind "$(dirname "$tarball")" "$(dirname "$tarball")" \
     --bind "$dest" "$dest" \
@@ -387,7 +390,7 @@ for v in d.get('vulns', [])[:5]:
 # ---- Main flows ----
 do_self_test() {
   # Look for the fixture in (1) the plugin's test-fixtures dir relative to this
-  # script, (2) ~/.claude/hotpatch-fixtures/ (officejawn convention).
+  # script, (2) ~/.claude/hotpatch-fixtures/.
   local fixture
   for candidate in \
       "$SCRIPT_DIR/../test-fixtures/fake-mini-shai.tgz" \
@@ -481,7 +484,7 @@ PY
   local tarball="$SCAN_DIR/pkg.tgz"
   curl -fsSL --max-time 60 --connect-timeout 10 -o "$tarball" "$tarball_url" \
     || die "tarball download failed (or timed out)"
-  local size_kb=$(( $(stat -c%s "$tarball") / 1024 ))
+  local size_kb=$(( $(wc -c < "$tarball") / 1024 ))
   echo "         tarball:  ${size_kb}KB"
 
   # Size + fileCount delta vs prior version, using registry metadata (no

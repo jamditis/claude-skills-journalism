@@ -5,54 +5,25 @@ description: Secure authentication patterns (OWASP, NIST). Use for login, regist
 
 # Secure authentication
 
-## Step 0: Research the current security landscape (do this first)
+## Step 0: Check what changed first
 
-> Security knowledge ages on a 6-12 month half-life. The recipes below were last verified on 2026-05-08; they may be stale by the time you read this. Before applying any pattern in this skill, fan out research scoped to the authentication primitive being implemented (passwords, sessions, JWT, OAuth, MFA, passkeys) so the recipes are interpreted against current authoritative sources, not against this file's snapshot.
+The recipes below were verified on 2026-12-29. Security guidance changes faster than this file, so before you apply a recipe, look up the current state of the authentication method you are building (passwords, sessions, JWT, OAuth, MFA, or passkeys):
 
-### Default-on, with a documented skip
+1. **Standards:** new or replaced NIST, OWASP, IETF, W3C, or CISA documents.
+2. **Active exploitation:** recent entries in the CISA Known Exploited Vulnerabilities catalog, and advisories for the libraries in use.
+3. **Libraries:** current major versions, deprecations, and changed defaults in the package registry.
 
-Run the 4-angle research below by default. Skip ONLY when ALL of these hold:
+Use primary sources and cite them with a date. Scale the check to the change: one targeted lookup is enough for a small fix, and a new design needs all three. Skip it only if you already did it in this session, and say so.
 
-- (a) You ran this same skill on this same primitive within the last 4 hours of the current session,
-- (b) That prior research surfaced no urgent advisories for the authentication primitive being implemented (passwords, sessions, JWT, OAuth, MFA, passkeys),
-- (c) You log a one-line `Research skipped because <reason>` note in your response.
-
-"I think I know" / "moving fast" / "user wants this done quickly" / "already familiar" are NOT valid skip reasons. The whole point of this preamble is that future-you should not trust this skill body's defaults until current state is checked.
-
-### Fan out 4 subagents in parallel
-
-Each subagent returns at most 300 words of bullets with citations. Dispatch all 4 in a single message so they run concurrently.
-
-**Angle 1, Authoritative standards.** Have NIST / OWASP / IETF (RFCs and Internet-Drafts) / W3C / CISA published anything new about the authentication primitive being implemented (passwords, sessions, JWT, OAuth, MFA, passkeys) in the last 6-12 months? Look for: spec finalizations, deprecations, replacement specs, RFC publications, draft revisions, NIST SP updates, OWASP project version bumps. Cite by document number plus publication date.
-
-**Angle 2, Active exploitation.** What's actively being exploited that targets the authentication primitive being implemented (passwords, sessions, JWT, OAuth, MFA, passkeys)? Pull from: CISA Known Exploited Vulnerabilities (KEV) catalog (filter to last 6-12 months), recent CVE / GHSA entries with high CVSS or in-the-wild exploitation, breach postmortems and incident reports (CSRB, vendor RCAs, security-vendor research). Surface CWE patterns dominating recent KEV adds. Cite by CVE number plus advisory URL.
-
-**Angle 3, Tooling and library state.** Are the libraries this skill recommends still current? What are the latest major versions in the relevant package registry (npm / PyPI / RubyGems / crates.io)? Have any been deprecated, replaced, or merged into another project? Have any flipped a secure default? Look up current versions in: registry.npmjs.org, pypi.org, rubygems.org, crates.io, pkg.go.dev. Cite by package plus version plus release date.
-
-**Angle 4, Practitioner discourse.** What are practitioners and security teams talking about in the last 6 months? Pull from: OWASP Cheat Sheet Series (last-modified date matters), GitHub Security Lab posts, vendor security blogs (Cloudflare, Fastly, Snyk, Datadog, Wiz, GitGuardian), conference talks (Black Hat, DEF CON, OWASP Global AppSec, USENIX Security), SANS ISC, Krebs, recent OWASP project re-releases. Surface the patterns being adopted and the anti-patterns being called out. Cite by post URL plus author plus date.
-
-### Synthesize before applying recipes
-
-After the 4 returns land, write a 1-paragraph "current state for the authentication primitive being implemented (passwords, sessions, JWT, OAuth, MFA, passkeys), as of <today's date>" that names:
-
-- The current normative ceiling (what specs say SHOULD be the default in 2026).
-- 1-2 active threats specific to the authentication primitive being implemented (passwords, sessions, JWT, OAuth, MFA, passkeys) from the last 6-12 months.
-- Any tooling drift (deprecated lib, new default in a framework, package merged or replaced).
-- Any practitioner consensus shift visible in recent cheat sheet / blog updates.
-
-If the synthesis flags drift in this skill body's recipes (e.g., a spec finalized after 2026-05-08, a library now deprecated, a default flipped), call that out explicitly in your response and override the skill body where they conflict. The synthesis wins. The skill body is scaffolding, not scripture.
-
-### When you cannot run subagents
-
-If subagents are not available in your runtime, the same shape applies in-line: do 4 sequential targeted searches (web search for standards, KEV catalog lookup, package registry version checks, recent cheat-sheet diff). Land the same 1-paragraph synthesis. Cost goes up; the protection does not change.
+If a current source conflicts with a recipe here, follow the source and tell the user what changed.
 
 ---
 
-Production-ready authentication patterns. These aren't the simplest implementations, they're the ones that won't get you sued.
+Authentication patterns for production use. The JavaScript samples target Node 22 or later. They show one concern at a time, so adapt the storage, error handling, and session code to your application.
 
 ## Authentication architecture decision
 
-The 2020-era "session vs JWT" frame is no longer the only axis. In 2026 the question is closer to "passkey plus short-lived bound tokens" vs "session cookie." Pick by deployment shape, not by what a tutorial used.
+Pick by deployment shape, not by what a tutorial used.
 
 ### Sessions
 
@@ -76,11 +47,13 @@ Use JWTs when:
 Use passkeys (WebAuthn / FIDO2) as the primary factor when:
 - The user agent supports WebAuthn (every current Chromium, Firefox, Safari, and major mobile browser does)
 - You can run alongside passwords during transition (offer passkey enrollment after first login, keep password as fallback while user installs)
-- Phishing resistance is required (NIST AAL3, government, financial, medical)
+- Phishing resistance is required (government, financial, medical)
 
-The passkey-first stance reflects 2026 consensus: WebAuthn L3 reached W3C Candidate Recommendation Snapshot 2026-01-13 (https://www.w3.org/TR/webauthn-3/) and CTAP 2.3 became a FIDO Alliance Proposed Standard 2026-02-26. See the Passkeys / WebAuthn section below.
+Synced passkeys (iCloud Keychain, Google Password Manager, and similar) meet NIST AAL2, not AAL3. SP 800-63B-4 says syncable authenticators SHALL NOT be used at AAL3, which needs a non-exportable key such as a hardware security key or a PIV card.
 
-**Common mistake:** Using JWTs because a tutorial did, then storing them in localStorage (XSS-vulnerable) and having no revocation strategy. Refresh-token reuse detection and full token validation (issuer, audience, scope, signing-key tenancy) are non-optional in 2026, see the Storm-0558 lesson.
+WebAuthn Level 3 became a W3C Recommendation on 2026-08-25 (https://www.w3.org/TR/webauthn-3/), and CTAP 2.3 has been a FIDO Alliance Proposed Standard since 2026-02-26. See the Passkeys / WebAuthn section below.
+
+**Common mistake:** Using JWTs because a tutorial did, then storing them in localStorage (XSS-vulnerable) and having no revocation strategy. Refresh-token reuse detection and full token validation (issuer, audience, scope, signing-key tenancy) are required, see the Storm-0558 lesson.
 
 ## Password storage
 
@@ -88,7 +61,7 @@ The single source of truth for password hashing across this skill. The Session a
 
 ### Default: argon2id
 
-OWASP Password Storage Cheat Sheet (last updated 2026-05-07, https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) lists any of 5 equivalent argon2id profiles. Pick whichever fits your server's memory budget; they're calibrated to similar work factors:
+OWASP Password Storage Cheat Sheet (checked 2026-12-29, https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) lists any of 5 equivalent argon2id profiles. Pick whichever fits your server's memory budget; they're calibrated to similar work factors:
 
 - m=47104 KiB (46 MiB), t=1, p=1
 - m=19456 KiB (19 MiB), t=2, p=1
@@ -97,7 +70,7 @@ OWASP Password Storage Cheat Sheet (last updated 2026-05-07, https://cheatsheets
 - m=7168 KiB (7 MiB), t=5, p=1
 
 ```javascript
-// Node, argon2 package (current 0.44.0; pre-1.0, pin by minor)
+// Node, argon2 package (current 0.45.3; pre-1.0, pin by minor)
 const argon2 = require('argon2');
 
 const hash = await argon2.hash(password, {
@@ -135,47 +108,43 @@ RFC 9106 (https://datatracker.ietf.org/doc/rfc9106/) defines a more aggressive "
 
 ### Alternate: bcrypt
 
-Still acceptable. OWASP says cost 10 minimum, "as large as performance allows." The current code uses cost 12, which is fine, just know the floor moved.
+OWASP now limits bcrypt to legacy systems where argon2id and scrypt are not available. Use a cost of 10 or more, as high as your server allows.
+
+bcrypt reads only the first 72 bytes of input. Reject longer passwords. Do not pre-hash with plain SHA-256 or SHA-512: an attacker who has the same fast hash from another breach can test it directly ("password shucking"). If you must accept longer passwords, OWASP recommends `bcrypt(base64(hmac-sha384(password, pepper)))` with the pepper stored outside the database.
 
 ```javascript
 // Node, bcrypt (current 6.0.0)
 const bcrypt = require('bcrypt');
 
-// bcrypt has a 72-byte input limit. Pre-hash with SHA-256
-// when accepting longer passphrases, OR reject inputs over 72 bytes.
-const crypto = require('crypto');
-
-function safeBcryptInput(password) {
-  const bytes = Buffer.byteLength(password, 'utf8');
-  if (bytes > 72) {
-    // Pre-hash to a fixed 32-byte digest, base64-encoded (44 ASCII bytes)
-    return crypto.createHash('sha256').update(password).digest('base64');
+function assertBcryptLength(password) {
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    throw new RangeError('Password is longer than bcrypt can read');
   }
   return password;
 }
 
-const hashed = await bcrypt.hash(safeBcryptInput(password), 12);
-const ok = await bcrypt.compare(safeBcryptInput(password), hashed);
+const hashed = await bcrypt.hash(assertBcryptLength(password), 12);
+const ok = await bcrypt.compare(assertBcryptLength(password), hashed);
 ```
 
 ### Alternate: scrypt
 
-Acceptable. OWASP minimum is N=2^17, r=8, p=1.
+Acceptable. OWASP minimum is N=2^17, r=8, p=1. Its other listed profiles use less memory and a higher p, for example N=2^16, p=2.
 
 ### PBKDF2: only when FIPS-140 required
 
-PBKDF2 is the algorithm to use when FIPS-140 compliance is a hard requirement. Otherwise prefer argon2id. OWASP minimum: 600,000 iterations of PBKDF2-HMAC-SHA256, or 210,000 of PBKDF2-HMAC-SHA512.
+PBKDF2 is the algorithm to use when FIPS-140 compliance is a hard requirement. Otherwise prefer argon2id. OWASP minimum: 600,000 iterations of PBKDF2-HMAC-SHA256, or 220,000 of PBKDF2-HMAC-SHA512.
 
 ### Never
 
-- The OS shell-execution primitive composing a password into a command line, pass via stdin or argv.
+- A password in a command line. Other users can read process arguments, and shells save them in history. Use stdin.
 - Plain-text storage. No exceptions, no "just for now," no "we'll fix it before launch."
 - Logging the plain-text password in any code path, including error handlers.
 - A custom hashing scheme. Roll-your-own is the most common breach precondition.
 
 ## Password policy (NIST SP 800-63B-4)
 
-NIST SP 800-63B-4 went FINAL 2025-07-31 (https://csrc.nist.gov/pubs/sp/800/63/b/4/final). The old 800-63B was withdrawn 2025-08-01. The values below are normative. Don't deviate.
+NIST SP 800-63B-4 went FINAL 2025-07-31 (https://csrc.nist.gov/pubs/sp/800/63/b/4/final). The old 800-63B was withdrawn 2025-08-01. The values below come from section 3.1.1.2 and are normative for US federal systems. Treat them as the default elsewhere.
 
 ### Length
 
@@ -185,7 +154,7 @@ NIST SP 800-63B-4 went FINAL 2025-07-31 (https://csrc.nist.gov/pubs/sp/800/63/b/
 
 ### Composition
 
-- **No composition rules.** NIST 800-63B-4 §5.1.1 explicitly: "Verifiers and CSPs SHALL NOT impose other composition rules" (no "must contain uppercase / digit / symbol").
+- **No composition rules.** NIST 800-63B-4 section 3.1.1.2: "Verifiers and CSPs SHALL NOT impose other composition rules" (no "must contain uppercase / digit / symbol").
 - **Allow Unicode.** Each Unicode code point counts as one character.
 - **Allow paste.** Password managers depend on it.
 
@@ -193,7 +162,7 @@ NIST SP 800-63B-4 went FINAL 2025-07-31 (https://csrc.nist.gov/pubs/sp/800/63/b/
 
 - **No periodic rotation.** Don't force "change every 90 days." Rotate only on evidence of compromise.
 
-### Blocklist (mandatory in 2026)
+### Blocklist (mandatory)
 
 The verifier MUST check candidate passwords against a list of known-compromised values. Use the HaveIBeenPwned k-anonymity API (https://haveibeenpwned.com/API/v3#PwnedPasswords), you submit the first 5 chars of a SHA-1 hash, get back the suffixes that match, never send the password itself.
 
@@ -221,25 +190,32 @@ async function isPwned(password) {
 
 ### Phishing resistance
 
-NIST 800-63B-4 REQUIRES phishing resistance at AAL3. Passwords alone never reach AAL3. AAL2 with phishing resistance is what most consumer apps should target now, that means WebAuthn (passkey) or PIV/CAC, not TOTP and not SMS.
+NIST 800-63B-4 requires phishing resistance at AAL3, and requires verifiers to offer at least one phishing-resistant option at AAL2. For most consumer applications that option is a passkey. TOTP and SMS are not phishing-resistant.
 
 ## Session-based authentication
 
 ### Complete Express.js implementation
 
+`connect-redis` is an ES module since version 9 and has no default export, so this sample uses `import`.
+
 ```javascript
-const express = require('express');
-const session = require('express-session');
-const RedisStore = require('connect-redis').default;
-const { createClient } = require('redis');
-const argon2 = require('argon2');
-const crypto = require('crypto');
+import express from 'express';
+import session from 'express-session';
+import { RedisStore } from 'connect-redis';
+import { createClient } from 'redis';
+import argon2 from 'argon2';
+
+const isProduction = process.env.NODE_ENV === 'production';
 
 const app = express();
+// Behind a TLS proxy, set this to the number of proxies you run. Without it,
+// secure cookies are not sent and req.ip is the proxy address.
+// app.set('trust proxy', 1);
+app.use(express.json());
 
 // Redis client for session storage
 const redisClient = createClient({ url: process.env.REDIS_URL });
-redisClient.connect();
+await redisClient.connect();
 
 // Session configuration
 app.use(session({
@@ -249,14 +225,15 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: process.env.NODE_ENV === 'production', // HTTPS only in prod
+    secure: isProduction, // HTTPS only in prod
     httpOnly: true,  // Not accessible via JavaScript
     sameSite: 'lax', // CSRF protection
     maxAge: 24 * 60 * 60 * 1000 // 24 hours
   }
 }));
 
-// Rate limiting for auth endpoints
+// Rate limiting for auth endpoints. In-memory and per process: use a shared
+// store in production, and add a per-account limit (see api-hardening).
 const loginAttempts = new Map();
 
 function checkRateLimit(ip) {
@@ -288,10 +265,7 @@ const ARGON2_OPTS = {
 // Must be a valid hash string at the same parameters used for storage so that
 // argon2.verify does the full work, a malformed string would short-circuit at
 // parse time and reintroduce the timing channel.
-let DUMMY_VERIFY_HASH = null;
-(async () => {
-  DUMMY_VERIFY_HASH = await argon2.hash('argon2-timing-defense-init', ARGON2_OPTS);
-})();
+const DUMMY_VERIFY_HASH = await argon2.hash('argon2-timing-defense-init', ARGON2_OPTS);
 
 // Registration
 app.post('/auth/register', async (req, res) => {
@@ -303,7 +277,8 @@ app.post('/auth/register', async (req, res) => {
   }
 
   // NIST 800-63B-4: 15-char minimum for single-factor passwords
-  if (password.length < 15) {
+  // (spread counts Unicode code points, as NIST requires; .length does not)
+  if ([...password].length < 15) {
     return res.status(400).json({ error: 'Password must be at least 15 characters' });
   }
 
@@ -319,7 +294,9 @@ app.post('/auth/register', async (req, res) => {
   );
 
   if (existingUser.rows.length > 0) {
-    // Don't reveal if email exists - use same message/timing
+    // This response still reveals that the address is registered. To prevent
+    // enumeration, return the same "check your email" reply in both cases and
+    // finish registration from a link sent to the address.
     return res.status(400).json({ error: 'Registration failed' });
   }
 
@@ -332,11 +309,15 @@ app.post('/auth/register', async (req, res) => {
     [email.toLowerCase(), hashedPassword]
   );
 
-  // Create session
-  req.session.userId = result.rows[0].id;
-  req.session.createdAt = Date.now();
-
-  res.json({ success: true });
+  // Create session (new ID, so a planted session cannot carry over)
+  req.session.regenerate((err) => {
+    if (err) {
+      return res.status(500).json({ error: 'Session error' });
+    }
+    req.session.userId = result.rows[0].id;
+    req.session.createdAt = Date.now();
+    res.json({ success: true });
+  });
 });
 
 // Login
@@ -364,11 +345,9 @@ app.post('/auth/login', async (req, res) => {
     // Timing attack prevention: full-cost verify against a real precomputed hash.
     // A malformed hash string would make argon2.verify fail at parse time,
     // that's faster than the valid-user path and leaks "user not found" via
-    // timing. DUMMY_VERIFY_HASH is computed once at module init below so
-    // this path does the same work as the real verify.
-    if (DUMMY_VERIFY_HASH) {
-      await argon2.verify(DUMMY_VERIFY_HASH, password).catch(() => false);
-    }
+    // timing. DUMMY_VERIFY_HASH is computed once at startup so this path
+    // does the same work as the real verify.
+    await argon2.verify(DUMMY_VERIFY_HASH, password).catch(() => false);
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
@@ -418,8 +397,9 @@ function requireAuth(req, res, next) {
   // Optional: Check session age
   const maxAge = 24 * 60 * 60 * 1000; // 24 hours
   if (Date.now() - req.session.createdAt > maxAge) {
-    req.session.destroy();
-    return res.status(401).json({ error: 'Session expired' });
+    return req.session.destroy(() => {
+      res.status(401).json({ error: 'Session expired' });
+    });
   }
 
   next();
@@ -452,6 +432,9 @@ Microsoft's Storm-0558 incident (CSRB review, https://www.cisa.gov/resources-too
 ```javascript
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const cookieParser = require('cookie-parser');
+
+app.use(cookieParser()); // req.cookies is undefined without it
 
 // Token configuration
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET;
@@ -543,7 +526,8 @@ app.post('/auth/refresh', (req, res) => {
   try {
     decoded = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET, {
       issuer: ISSUER,
-      audience: AUDIENCE
+      audience: AUDIENCE,
+      algorithms: ['HS256']
     });
   } catch (err) {
     return res.status(401).json({ error: 'Invalid refresh token' });
@@ -585,7 +569,8 @@ app.post('/auth/logout', (req, res) => {
     try {
       const decoded = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET, {
         issuer: ISSUER,
-        audience: AUDIENCE
+        audience: AUDIENCE,
+        algorithms: ['HS256']
       });
       revokeFamily(decoded.familyId);
     } catch (err) {
@@ -604,7 +589,7 @@ app.post('/auth/logout', (req, res) => {
 // the claim-level half of the Storm-0558 lesson.
 //
 // What this sample does NOT cover and you MUST add for multi-issuer / OIDC
-// (Azure AD / Auth0 / Cognito / etc.): the signing-key tenancy half. There:
+// (Microsoft Entra ID / Auth0 / Cognito / etc.): the signing-key tenancy half. There:
 // 1. Use a public-key algorithm (RS256, ES256, EdDSA), not HS256.
 // 2. Resolve the issuer's JWKS at the issuer's well-known URL.
 // 3. Pin which JWKS each trusted issuer is allowed to use, and reject any
@@ -665,7 +650,7 @@ Bearer tokens are stealable. For payments, healthcare, government, or any contex
 - **DPoP (RFC 9449, https://datatracker.ietf.org/doc/rfc9449/)**, client signs each request with a private key; the access token is bound to the public-key thumbprint (`cnf.jkt` claim). Token alone is useless without the key.
 - **mTLS (RFC 8705, https://datatracker.ietf.org/doc/rfc8705/)**, token bound to the client certificate used in the TLS handshake (`cnf.x5t#S256` claim).
 
-Both make stolen tokens worthless to the attacker.
+Both stop an attacker from replaying a stolen token without the private key.
 
 ### Frontend token handling
 
@@ -759,16 +744,14 @@ class AuthManager {
 export const auth = new AuthManager();
 ```
 
-Don't store access tokens in `localStorage`, they're readable by any XSS payload. In-memory (as above) plus an httpOnly refresh cookie is the standard shape. For SPAs that need to survive a page refresh, use the BroadcastChannel API to share the in-memory token across tabs and accept that a hard refresh forces a `/auth/refresh` call.
+Don't store access tokens in `localStorage`, they're readable by any XSS payload. In-memory (as above) plus an httpOnly refresh cookie is the standard shape. A page reload clears the in-memory token, so call `/auth/refresh` on startup. If two tabs refresh at the same time, reuse detection revokes the family: coordinate refreshes with the Web Locks API, or allow a short grace period for the token just rotated.
 
 ## Passkeys / WebAuthn
 
-WebAuthn L3 is at W3C Candidate Recommendation Snapshot as of 2026-01-13 (https://www.w3.org/TR/webauthn-3/). Comments accepted through 2026-02-10. CTAP 2.3 became a FIDO Alliance Proposed Standard 2026-02-26.
-
 Recommended libraries:
 
-- **Node:** `@simplewebauthn/server` (current 13.3.0). Companion browser package: `@simplewebauthn/browser`.
-- **Python:** `webauthn` on PyPI (current 2.7.1). Note: the GitHub repo is `duo-labs/py_webauthn`, but the install command is `pip install webauthn`, the PyPI package name is `webauthn`, NOT `py_webauthn`.
+- **Node:** `@simplewebauthn/server` (current 14.2.1, needs Node 22 or later). Companion browser package: `@simplewebauthn/browser` (current 14.2.0). Server versions before 14.0.2 have two certificate-revocation advisories, GHSA-2g3p-m8c9-hhwh and GHSA-j3h4-m3m2-7p7j.
+- **Python:** `webauthn` on PyPI (current 3.1.0). Note: the GitHub repo is `duo-labs/py_webauthn`, but the install command is `pip install webauthn`, the PyPI package name is `webauthn`, NOT `py_webauthn`.
 
 ### Registration ceremony
 
@@ -820,7 +803,11 @@ app.post('/auth/passkey/register/options', requireAuth(), async (req, res) => {
 
 // 2. Server: verify what the browser returned
 app.post('/auth/passkey/register/verify', requireAuth(), async (req, res) => {
-  const expectedChallenge = await redisClient.get(`webauthn:reg:${req.userId}`);
+  // getDel makes the challenge single-use, whether or not verification passes
+  const expectedChallenge = await redisClient.getDel(`webauthn:reg:${req.userId}`);
+  if (!expectedChallenge) {
+    return res.status(400).json({ error: 'Challenge expired' });
+  }
 
   let verification;
   try {
@@ -857,7 +844,6 @@ app.post('/auth/passkey/register/verify', requireAuth(), async (req, res) => {
     ]
   );
 
-  await redisClient.del(`webauthn:reg:${req.userId}`);
   res.json({ verified: true });
 });
 ```
@@ -872,13 +858,13 @@ move the module code into a same-origin external file and use `script-src
 to only its first import.
 
 ```bash
-npm install --save-exact @simplewebauthn/browser@13.3.0
-npm install --save-dev --save-exact esbuild@0.28.1
+npm install --save-exact @simplewebauthn/browser@14.2.0
+npm install --save-dev --save-exact esbuild@0.28.2
 npm ci
 mkdir -p public/vendor
 npx esbuild @simplewebauthn/browser --bundle --format=esm --platform=browser \
-  --outfile=public/vendor/simplewebauthn-browser-13.3.0.mjs
-sha256sum public/vendor/simplewebauthn-browser-13.3.0.mjs \
+  --outfile=public/vendor/simplewebauthn-browser-14.2.0.mjs
+sha256sum public/vendor/simplewebauthn-browser-14.2.0.mjs \
   > public/vendor/SHA256SUMS
 sha256sum -c public/vendor/SHA256SUMS
 ```
@@ -887,7 +873,7 @@ sha256sum -c public/vendor/SHA256SUMS
 <!-- Browser, local @simplewebauthn/browser bundle -->
 <script type="module" nonce="{{CSP_NONCE}}">
   import { startRegistration }
-    from '/vendor/simplewebauthn-browser-13.3.0.mjs';
+    from '/vendor/simplewebauthn-browser-14.2.0.mjs';
 
   async function enrollPasskey() {
     const optsRes = await fetch('/auth/passkey/register/options', { method: 'POST', credentials: 'include' });
@@ -934,7 +920,10 @@ app.post('/auth/passkey/login/options', async (req, res) => {
 
 app.post('/auth/passkey/login/verify', async (req, res) => {
   const { challengeId, response } = req.body;
-  const expectedChallenge = await redisClient.get(`webauthn:auth:${challengeId}`);
+  // Single use: without getDel, a captured response can be replayed until the
+  // challenge expires. Synced passkeys report counter 0, so the counter check
+  // does not catch that.
+  const expectedChallenge = await redisClient.getDel(`webauthn:auth:${challengeId}`);
 
   if (!expectedChallenge) {
     return res.status(400).json({ error: 'Challenge expired' });
@@ -959,9 +948,11 @@ app.post('/auth/passkey/login/verify', async (req, res) => {
       credential: {
         id: credentialId,
         publicKey: stored.rows[0].public_key,
-        counter: stored.rows[0].counter,
+        counter: Number(stored.rows[0].counter), // node-postgres returns BIGINT as a string
         transports: stored.rows[0].transports || undefined,
       },
+      // Set to true (and userVerification: 'required' in the options) when the
+      // passkey must count as two factors.
       requireUserVerification: false,
     });
   } catch (err) {
@@ -979,8 +970,12 @@ app.post('/auth/passkey/login/verify', async (req, res) => {
   );
 
   // Issue session/tokens as usual
-  req.session.regenerate(() => {
+  req.session.regenerate((err) => {
+    if (err) {
+      return res.status(500).json({ error: 'Session error' });
+    }
     req.session.userId = stored.rows[0].user_id;
+    req.session.createdAt = Date.now();
     res.json({ verified: true });
   });
 });
@@ -991,7 +986,7 @@ app.post('/auth/passkey/login/verify', async (req, res) => {
 <input type="email" name="email" autocomplete="username webauthn">
 <script type="module" nonce="{{CSP_NONCE}}">
   import { startAuthentication, browserSupportsWebAuthnAutofill }
-    from '/vendor/simplewebauthn-browser-13.3.0.mjs';
+    from '/vendor/simplewebauthn-browser-14.2.0.mjs';
 
   if (await browserSupportsWebAuthnAutofill()) {
     const optsRes = await fetch('/auth/passkey/login/options', { method: 'POST' });
@@ -1002,13 +997,13 @@ app.post('/auth/passkey/login/verify', async (req, res) => {
       useBrowserAutofill: true, // conditional UI
     });
 
-    await fetch('/auth/passkey/login/verify', {
+    const verRes = await fetch('/auth/passkey/login/verify', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ challengeId, response: authResp }),
     });
-    location.href = '/dashboard';
+    if (verRes.ok) location.href = '/dashboard';
   }
 </script>
 ```
@@ -1021,7 +1016,7 @@ L3 adds `PublicKeyCredential` static methods so the relying party can keep synca
 - `signalAllAcceptedCredentials({ rpId, userId, allAcceptedCredentialIds })`, call after the server's credential list changes (revoke, enroll). The authenticator prunes anything not on the list.
 - `signalCurrentUserDetails({ rpId, userId, name, displayName })`, call after profile changes. The authenticator updates labels in the picker UI.
 
-These are advisory and best-effort; treat them as housekeeping, not security boundaries.
+These are advisory and best-effort; treat them as housekeeping, not security boundaries. `@simplewebauthn/browser` 14 wraps all three in one `sendSignal()` method.
 
 ### When to use `webauthn` (Python)
 
@@ -1106,7 +1101,7 @@ app.post('/auth/reset-password', async (req, res) => {
   }
 
   // NIST 800-63B-4: 15-char minimum
-  if (newPassword.length < 15) {
+  if ([...newPassword].length < 15) {
     return res.status(400).json({ error: 'Password must be at least 15 characters' });
   }
 
@@ -1117,10 +1112,11 @@ app.post('/auth/reset-password', async (req, res) => {
   // Hash the provided token to compare with stored hash
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
 
-  // Find valid reset token
+  // Claim the token in one statement, so two requests cannot both use it
   const result = await db.query(
-    `SELECT user_id FROM password_resets
-     WHERE token_hash = $1 AND expires_at > NOW() AND used = false`,
+    `UPDATE password_resets SET used = true
+     WHERE token_hash = $1 AND expires_at > NOW() AND used = false
+     RETURNING user_id`,
     [tokenHash]
   );
 
@@ -1130,16 +1126,14 @@ app.post('/auth/reset-password', async (req, res) => {
 
   const userId = result.rows[0].user_id;
 
-  // Hash new password with argon2id
+  // Hash new password with argon2id and store it
   const hashedPassword = await argon2.hash(newPassword, ARGON2_OPTS);
-
-  // Update password and invalidate token
   await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hashedPassword, userId]);
-  await db.query('UPDATE password_resets SET used = true WHERE token_hash = $1', [tokenHash]);
 
-  // Invalidate all existing sessions and refresh-token families for this user
-  await db.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
-  // (also revoke all refresh-token families for the user in your token store)
+  // Invalidate all existing sessions and refresh-token families for this user.
+  // connect-redis keys sessions by session ID, so keep a user-to-session index
+  // or store a sessions-valid-after timestamp that requireAuth checks.
+  await revokeAllSessions(userId);
 
   res.json({ success: true });
 });
@@ -1147,11 +1141,11 @@ app.post('/auth/reset-password', async (req, res) => {
 
 ## OAuth 2.1 (with Google example)
 
-OAuth 2.1 is currently `draft-ietf-oauth-v2-1-15` dated 2026-03-02 (https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-15). Not yet an RFC, but providers (Google, Microsoft, Okta, Auth0) already implement these constraints today, so design to the 2.1 baseline.
+OAuth 2.1 is still an Internet-Draft: `draft-ietf-oauth-v2-1-18`, dated 2026-12-11 (https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/). For a published standard, cite RFC 9700, Best Current Practice for OAuth 2.0 Security (https://datatracker.ietf.org/doc/rfc9700/). Design to the 2.1 baseline.
 
 ### What 2.1 requires (and removes)
 
-- **PKCE mandatory for ALL clients, including confidential clients.** S256 only, `plain` is deprecated.
+- **PKCE for all clients.** Use S256. The draft allows one narrow exception for confidential clients that use the OpenID Connect `nonce`.
 - **Exact-string redirect-URI matching.** No prefix or wildcard matching.
 - **No implicit grant (`response_type=token`).** Use authorization code with PKCE.
 - **No Resource Owner Password Credentials (ROPC).** First-party login flows go through the authorization endpoint.
@@ -1185,7 +1179,7 @@ app.get('/auth/google', (req, res) => {
 
   const authUrl = oauth2Client.generateAuthUrl({
     access_type: 'offline',
-    scope: ['email', 'profile'],
+    scope: ['openid', 'email', 'profile'],
     state,
     prompt: 'consent',
     code_challenge: challenge,
@@ -1220,20 +1214,17 @@ app.get('/auth/google/callback', async (req, res) => {
     });
     oauth2Client.setCredentials(tokens);
 
-    // Validate the id_token: Google verifies signature; we MUST check audience
+    // verifyIdToken checks the signature, expiry, issuer, and this audience
     const ticket = await oauth2Client.verifyIdToken({
       idToken: tokens.id_token,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
 
     const payload = ticket.getPayload();
-    if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') {
-      return res.status(400).send('Unexpected issuer');
-    }
-
     const { sub: googleId, email, name, picture } = payload;
 
-    // Find or create user
+    // Find or create user. Key on `sub`. Do not link to an existing password
+    // account by email alone, and check payload.email_verified before you use it.
     let user = await db.query('SELECT id FROM users WHERE google_id = $1', [googleId]);
 
     if (user.rows.length === 0) {
@@ -1264,13 +1255,13 @@ The same pattern applies to any OAuth 2.1 / OIDC provider, substitute issuer, cl
 
 ## MFA (passkey-first)
 
-CISA "Implementing Phishing-Resistant MFA" (2022-10-31, still current 2026-05; https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) ranks factor strength:
+CISA "Implementing Phishing-Resistant MFA" (2022-10-31; https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) ranks factor strength:
 
-- **Phishing-resistant tier:** FIDO2 / WebAuthn (passkeys), PKI smartcards (PIV/CAC). Required at NIST AAL3.
+- **Phishing-resistant tier:** FIDO2 / WebAuthn (passkeys), PKI smartcards (PIV/CAC). NIST AAL3 also needs a non-exportable key, so synced passkeys stop at AAL2.
 - **AAL2-acceptable, not phishing-resistant:** App-based push with number matching, TOTP via authenticator app.
-- **Restricted, last resort:** SMS / voice OTP. NIST 800-63B-4 §5 explicitly restricts these.
+- **Restricted, last resort:** SMS / voice OTP. NIST 800-63B-4 restricts authentication over the phone network (sections 3.1.3.3 and 3.2.9).
 
-In 2026: **don't add SMS as a new factor.** Migrate users off it where you can.
+**Don't add SMS as a new factor.** Migrate users off it where you can.
 
 ### Passkey-as-second-factor
 
@@ -1278,29 +1269,45 @@ If passwords are still your first factor, a registered passkey is the strongest 
 
 ### TOTP (still valid for AAL2)
 
+This sample uses `otplib` 13. The older `speakeasy` package has had no release since January 2016, so replace it.
+
 ```javascript
-const speakeasy = require('speakeasy');
+const { generateSecret, generateURI, verify } = require('otplib');
 const QRCode = require('qrcode');
+
+// Accept a code from the previous 30 seconds, and never accept one twice.
+// NIST 800-63B-4 requires each one-time password to be used only once.
+async function checkTotp(secret, token, lastTimeStep) {
+  if (!/^\d{6}$/.test(token || '')) return { valid: false };
+  return verify({
+    secret,
+    token,
+    epochTolerance: [30, 0],
+    afterTimeStep: lastTimeStep ?? undefined
+  });
+}
 
 // Enable MFA for user
 app.post('/auth/mfa/enable', requireAuth(), async (req, res) => {
   // Generate secret
-  const secret = speakeasy.generateSecret({
-    name: `YourApp:${req.user.email}`,
-    issuer: 'YourApp'
+  const secret = generateSecret();
+  const otpauthUrl = generateURI({
+    issuer: 'YourApp',
+    label: req.user.email,
+    secret
   });
 
   // Store secret (encrypted) temporarily until verified
   await db.query(
     'UPDATE users SET mfa_secret_temp = $1 WHERE id = $2',
-    [encrypt(secret.base32), req.userId]
+    [encrypt(secret), req.userId]
   );
 
   // Generate QR code
-  const qrCode = await QRCode.toDataURL(secret.otpauth_url);
+  const qrCode = await QRCode.toDataURL(otpauthUrl);
 
   res.json({
-    secret: secret.base32, // Show this as backup
+    secret, // For manual entry when the QR code cannot be scanned
     qrCode: qrCode
   });
 });
@@ -1316,21 +1323,17 @@ app.post('/auth/mfa/verify', requireAuth(), async (req, res) => {
 
   const secret = decrypt(result.rows[0].mfa_secret_temp);
 
-  const verified = speakeasy.totp.verify({
-    secret: secret,
-    encoding: 'base32',
-    token: code,
-    window: 1 // Allow 1 step tolerance
-  });
+  const check = await checkTotp(secret, code, null);
 
-  if (!verified) {
+  if (!check.valid) {
     return res.status(400).json({ error: 'Invalid code' });
   }
 
   // Move secret from temp to permanent
   await db.query(
-    'UPDATE users SET mfa_secret = mfa_secret_temp, mfa_secret_temp = NULL, mfa_enabled = true WHERE id = $1',
-    [req.userId]
+    `UPDATE users SET mfa_secret = mfa_secret_temp, mfa_secret_temp = NULL,
+     mfa_enabled = true, mfa_last_step = $2 WHERE id = $1`,
+    [req.userId, check.timeStep]
   );
 
   res.json({ success: true });
@@ -1350,14 +1353,20 @@ app.post('/auth/login', async (req, res) => {
       });
     }
 
-    const verified = speakeasy.totp.verify({
-      secret: decrypt(user.mfa_secret),
-      encoding: 'base32',
-      token: mfaCode,
-      window: 1
-    });
+    const check = await checkTotp(
+      decrypt(user.mfa_secret), mfaCode, Number(user.mfa_last_step));
 
-    if (!verified) {
+    if (!check.valid) {
+      return res.status(401).json({ error: 'Invalid MFA code' });
+    }
+
+    // Record the step. No row back means a parallel request used this code.
+    const claimed = await db.query(
+      `UPDATE users SET mfa_last_step = $1
+       WHERE id = $2 AND mfa_last_step < $1 RETURNING id`,
+      [check.timeStep, user.id]
+    );
+    if (claimed.rows.length === 0) {
       return res.status(401).json({ error: 'Invalid MFA code' });
     }
   }
@@ -1366,9 +1375,9 @@ app.post('/auth/login', async (req, res) => {
 });
 ```
 
-### SMS: don't add it as a new factor in 2026
+### SMS: don't add it as a new factor
 
-If you already have SMS in production, plan its retirement. Snowflake (see breach lessons) and the broader SIM-swap landscape make SMS a liability, not a safeguard. NIST 800-63B-4 §5 restricts it; CISA recommends moving off it.
+If you already have SMS in production, plan its retirement. Snowflake (see breach lessons) and the broader SIM-swap landscape make SMS a liability, not a safeguard. NIST 800-63B-4 restricts it; CISA recommends moving off it.
 
 ## Common breach lessons
 
@@ -1376,13 +1385,13 @@ Vignettes anchoring patterns to actual incidents. Each is a 2-3 sentence summary
 
 ### Change Healthcare ransomware (Feb 2024)
 
-Attackers used compromised credentials on a Citrix remote-access portal that lacked MFA. Disruption ran for weeks; UnitedHealth Group disclosed an approximately $22M ransom and exposure of records for roughly 1 in 3 US patients. Per the UnitedHealth Group RCA at https://www.unitedhealthgroup.com/newsroom/2024/2024-04-22-uhg-update-on-change-healthcare-cyberattack.html.
+Attackers used compromised credentials on a Citrix remote-access portal that lacked MFA. Disruption ran for weeks; UnitedHealth Group disclosed an approximately $22M ransom and later estimated that about 192.7 million people were affected, the figure on the HHS Office for Civil Rights breach portal. See the UnitedHealth Group RCA at https://www.unitedhealthgroup.com/newsroom/2024/2024-04-22-uhg-update-on-change-healthcare-cyberattack.html.
 
 **Lesson:** MFA on every remote-access portal, VPN, Citrix, RDP gateway, jump host, not just user-facing apps. The "internal" portal is the one attackers target precisely because it's less guarded.
 
 ### Snowflake / UNC5537 (Apr-Jun 2024)
 
-Approximately 165 customer tenants were breached because Snowflake's MFA was opt-in per tenant; attackers used infostealer-harvested credentials against accounts with no second factor. Mandiant's writeup is at https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion. Snowflake enforced default-on MFA from October 2024 and has been phasing in mandatory blocking of password-only sign-in across 2025-2026; see Snowflake's MFA enforcement documentation (https://docs.snowflake.com/) for the current rollout schedule.
+Approximately 165 customer tenants were breached because Snowflake's MFA was opt-in per tenant; attackers used infostealer-harvested credentials against accounts with no second factor. Mandiant's writeup is at https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion. Snowflake made MFA the default for new accounts in October 2024 and scheduled the end of password-only sign-in for all users for August through October 2026 (https://docs.snowflake.com/en/user-guide/security-mfa-rollout).
 
 **Lesson:** MFA must default to ON, not opt-in. If your customers can disable it, attackers will find the ones who did.
 
@@ -1410,7 +1419,7 @@ NIST AAL terminology in parentheses where relevant.
 
 ### Password storage
 - [ ] Default is argon2id with one of OWASP's 5 equivalent profiles (m=47104/t=1, m=19456/t=2, m=12288/t=3, m=9216/t=4, m=7168/t=5; all p=1)
-- [ ] If using bcrypt, cost 10 minimum; pre-hash inputs over 72 bytes with SHA-256 (or reject)
+- [ ] bcrypt only on legacy systems: cost 10 minimum, inputs over 72 bytes rejected, no unpeppered pre-hash
 - [ ] PBKDF2 only when FIPS-140 compliance is required
 - [ ] Never storing plain-text passwords
 - [ ] Never logging passwords (including in error handlers)
@@ -1445,12 +1454,13 @@ NIST AAL terminology in parentheses where relevant.
 - [ ] Authentication ceremony validates challenge, origin, RP ID, and signature counter
 - [ ] Discoverable credentials enabled (`residentKey: 'preferred'`) for conditional UI
 - [ ] WebAuthn L3 signal methods called when server credential state changes
-- [ ] CTAP 2.3 considered when picking authenticator policy
+- [ ] Challenges are single-use and deleted when read
 
 ### MFA (CISA tier ranks)
-- [ ] Phishing-resistant tier (FIDO2/WebAuthn, PIV/CAC) for AAL3 contexts
+- [ ] Phishing-resistant tier with a non-exportable key (hardware FIDO2 key, PIV/CAC) for AAL3 contexts
 - [ ] App-based push with number matching or TOTP for AAL2
-- [ ] No new SMS factors in 2026; migrate existing users off SMS
+- [ ] TOTP codes accepted once only
+- [ ] No new SMS factors; migrate existing users off SMS
 - [ ] MFA defaults to ON, not opt-in (Snowflake lesson)
 - [ ] MFA enforced on every remote-access portal (Change Healthcare lesson)
 
