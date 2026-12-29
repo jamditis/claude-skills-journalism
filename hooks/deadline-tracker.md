@@ -2,31 +2,54 @@
 name: deadline-tracker
 description: Surface upcoming deadlines from editorial workflow at session start
 event: SessionStart
+watch_files:
+  - "deadlines.md"
+  - "deadlines.yaml"
+  - "editorial/deadlines.yaml"
+  - "editorial-calendar.md"
+  - "assignments.md"
+  - "story-tracker.md"
+  - ".claude/deadlines.json"
 ---
 
 # Deadline tracker hook
 
 At the start of a session, check for and surface upcoming deadlines from editorial workflow files.
 
-## When this hook fires
+## When it runs
 
-- At `SessionStart` event
-- When working in a project with editorial workflow files
-- When deadline tracking files exist in the project
+At the start of a new session, if the project has one of the `watch_files` above. The script gives Claude today's date and the files that it found.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/deadline-tracker.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to look for
-
-### Editorial workflow files
-
-Check for files that might contain deadlines:
-
-```
-editorial-calendar.md
-deadlines.md
-assignments.md
-story-tracker.md
-.claude/deadlines.json
-```
 
 ### Deadline patterns in content
 
@@ -87,8 +110,8 @@ deadlines:
 
   - slug: foia-police-records
     type: response-due
-    due: 2026-02-05
-    notes: "20-day deadline from Jan 16 request"
+    due: 2026-02-17
+    notes: "20 working days from the Jan. 16 request"
 ```
 
 ## Integration with editorial-workflow skill
@@ -103,13 +126,12 @@ This hook complements the editorial-workflow skill by:
 
 Don't show deadline reminder if:
 
-- No deadline files found in project
 - All deadlines are more than 2 weeks out
 - User is clearly working on something else
 
 ## Customization
 
-Projects can configure deadline tracking in CLAUDE.md:
+Add your own file to `watch_files`. Put other preferences in the project's `CLAUDE.md` or `AGENTS.md`:
 
 ```markdown
 ## Deadline tracking
@@ -125,4 +147,4 @@ This is informational. The hook surfaces deadlines but doesn't prevent any actio
 
 ## Privacy note
 
-Deadline information may be sensitive (story slugs, source names). This hook only reads local files, no external transmission.
+Deadline information may be sensitive (story slugs, source names). The script sends nothing itself, but Claude reads the file, so its content goes to the model provider. Keep confidential source names out of deadline files.
