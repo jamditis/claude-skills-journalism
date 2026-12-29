@@ -264,7 +264,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 <!-- Skill evolution workflow -->
                 <div class="max-w-3xl mx-auto mt-28 reveal">
                     <div class="text-center mb-6">
-                        <div class="inline-block px-3 py-1 bg-accent/10 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase text-accent mb-4">New in v1.1</div>
+                        <div class="inline-block px-3 py-1 bg-accent/5 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase text-accent mb-4">New in v1.1</div>
                         <h2 class="font-display text-4xl md:text-5xl font-light italic mb-4">How skill evolution works</h2>
                         <p class="text-lg text-mist max-w-2xl mx-auto">The lesson loop above captures project-specific knowledge. Skill evolution takes it further: lessons that apply to a <em>skill itself</em> get folded back into the skill file, so the skill permanently improves.</p>
                     </div>
@@ -395,10 +395,10 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-mono text-sm text-white/50 uppercase tracking-wider">lessons.json</h3>
-                            <span id="lesson-count" class="text-xs font-mono text-white/30">0 lessons</span>
+                            <span id="lesson-count" class="text-xs font-mono text-white/60">0 lessons</span>
                         </div>
                         <div id="lesson-list" class="space-y-3 min-h-[300px]">
-                            <div class="text-white/20 text-center py-16 text-sm italic">No lessons yet. Add one below.</div>
+                            <div class="text-white/60 text-center py-16 text-sm italic">No lessons yet. Add one below.</div>
                         </div>
                         <div class="mt-6 flex flex-wrap gap-2">
                             <button onclick="addSampleLesson()" class="bg-accent hover:bg-accentDark text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Add lesson</button>
@@ -410,7 +410,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-mono text-sm text-white/50 uppercase tracking-wider">playbook.md</h3>
-                            <span class="text-xs font-mono text-white/30">auto-generated</span>
+                            <span class="text-xs font-mono text-white/60">auto-generated</span>
                         </div>
                         <div id="playbook-preview" class="bg-[#0d1117] border border-[#30363d] rounded-xl p-6 min-h-[300px] font-mono text-sm leading-relaxed"></div>
                         <div class="mt-6 p-4 bg-white/5 rounded-lg border border-white/10">
@@ -626,7 +626,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             const cnt = document.getElementById('lesson-count');
             const active = lessons.filter(l => !l.deleted);
             cnt.textContent = active.length + ' lesson' + (active.length !== 1 ? 's' : '');
-            if (!active.length) { el.textContent = ''; const p = document.createElement('div'); p.className = 'text-white/20 text-center py-16 text-sm italic'; p.textContent = 'No lessons yet. Add one below.'; el.appendChild(p); return; }
+            if (!active.length) { el.textContent = ''; const p = document.createElement('div'); p.className = 'text-white/60 text-center py-16 text-sm italic'; p.textContent = 'No lessons yet. Add one below.'; el.appendChild(p); return; }
             el.textContent = '';
             active.sort((a, b) => b.confidence - a.confidence).forEach(l => {
                 const color = l.confidence >= 0.7 ? '#1a6b5a' : l.confidence >= 0.3 ? '#d97706' : '#dc2626';
@@ -652,10 +652,10 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 bar.style.cssText = 'width:' + (l.confidence * 100) + '%;background:' + color;
                 barBg.appendChild(bar);
                 const cat = document.createElement('span');
-                cat.className = 'text-[10px] font-mono text-white/30';
+                cat.className = 'text-[10px] font-mono text-white/60';
                 cat.textContent = l.category;
                 const val = document.createElement('span');
-                val.className = 'text-[10px] font-mono text-white/30';
+                val.className = 'text-[10px] font-mono text-white/60';
                 val.textContent = 'v' + l.validated_count;
                 bottom.appendChild(barBg);
                 bottom.appendChild(cat);
@@ -675,7 +675,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             const addLine = (text, color) => { const d = document.createElement('div'); d.textContent = text; if (color) d.style.color = color; el.appendChild(d); };
             addLine('# Project playbook (auto-generated)', '#e6edf3');
             addLine('Last updated: now | ' + active.length + ' active lessons', '#8b949e');
-            if (!active.length) { const e = document.createElement('div'); e.className = 'mt-4 italic'; e.style.color = '#484f58'; e.textContent = 'Empty.'; el.appendChild(e); return; }
+            if (!active.length) { const e = document.createElement('div'); e.className = 'mt-4 italic'; e.style.color = '#8b949e'; e.textContent = 'Empty.'; el.appendChild(e); return; }
             ['architecture', 'gotcha', 'workflow'].forEach(cat => {
                 const items = (groups[cat] || []).sort((a, b) => b.confidence - a.confidence);
                 if (!items.length) return;

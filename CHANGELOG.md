@@ -55,8 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   prices, billing rules, and permission flags. The kit's example loop no longer stops
   a session that is still working.
 - **Skills site:** the homepage lists the skills added since October, links the
-  autonomy guide, and marks only recent plugins as new. Small labels have more
-  contrast. The sitemap includes every public page with its last change date.
+  autonomy guide, and marks only recent plugins as new. Low contrast is fixed on the
+  homepage and the autocontext page. The sitemap includes every public page with its last change date.
 
 ### Added
 

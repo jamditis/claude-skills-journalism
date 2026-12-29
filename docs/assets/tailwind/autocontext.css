@@ -860,6 +860,9 @@ video {
 .bg-accent\/10 {
   background-color: rgb(26 107 90 / 0.1);
 }
+.bg-accent\/5 {
+  background-color: rgb(26 107 90 / 0.05);
+}
 .bg-accentLight {
   --tw-bg-opacity: 1;
   background-color: rgb(232 244 240 / var(--tw-bg-opacity, 1));
@@ -1136,12 +1139,6 @@ video {
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-.text-white\/20 {
-  color: rgb(255 255 255 / 0.2);
-}
-.text-white\/30 {
-  color: rgb(255 255 255 / 0.3);
 }
 .text-white\/50 {
   color: rgb(255 255 255 / 0.5);
