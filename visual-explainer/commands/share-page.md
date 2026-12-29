@@ -11,4 +11,4 @@ Publish this HTML file with the Vercel CLI: $ARGUMENTS
 3. Give the user the public URL and the expiry time that the CLI prints.
 4. Give the user the claim URL separately. Whoever opens it can take ownership of the deployment, so it must not be shared with the page link.
 
-The script needs the Vercel CLI (`npm install -g vercel`) and no account. It uses `vercel deploy --temporary`, which does not work in CI. An unclaimed deployment expires. Options and limits: https://vercel.com/docs/deployments/deploy-without-logging-in
+The script needs the Vercel CLI (`npm install -g vercel`) and no account. It ignores any existing Vercel login, because a logged-in deployment does not expire. It uses `vercel deploy --temporary`, which does not work in CI. An unclaimed deployment expires. Options and limits: https://vercel.com/docs/deployments/deploy-without-logging-in

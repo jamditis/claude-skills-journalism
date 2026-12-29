@@ -32,7 +32,8 @@ sha256sum -c vendor/SHA256SUMS
 
 **Load every library as a classic script, never with `type="module"`.** Browsers
 block module imports in a page opened from disk (`file://`), and the page then
-shows raw diagram text.
+shows raw diagram text. Classic scripts share one scope, so keep the braces around
+each initializer below.
 
 These versions had no published advisory on December 29, 2026. Check again
 before you change one. Stay on Mermaid 11 for these templates: Mermaid 12
@@ -77,6 +78,7 @@ Always use `theme: 'base'`, it's the only theme where all `themeVariables` are f
 ```html
 <script src="./vendor/mermaid-11.17.2.min.js"></script>
 <script>
+{
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   mermaid.initialize({
     startOnLoad: true,
@@ -104,6 +106,7 @@ Always use `theme: 'base'`, it's the only theme where all `themeVariables` are f
       noteBorderColor: isDark ? '#fbbf24' : '#d97706',
     }
   });
+}
 </script>
 ```
 
@@ -493,6 +496,7 @@ Use for bar charts, line charts, pie/doughnut charts, radar charts, and other da
 <canvas id="myChart" width="600" height="300"></canvas>
 
 <script>
+{
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const textColor = isDark ? '#8b949e' : '#6b7280';
   const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
@@ -523,6 +527,7 @@ Use for bar charts, line charts, pie/doughnut charts, radar charts, and other da
       }
     }
   });
+}
 </script>
 ```
 

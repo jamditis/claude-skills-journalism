@@ -16,12 +16,14 @@ if ! command -v vercel >/dev/null 2>&1; then
 fi
 
 STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
+CLI_CONFIG="$(mktemp -d)"
+trap 'rm -rf "$STAGE" "$CLI_CONFIG"' EXIT
 
 # Upload the page and only the vendor files that it loads.
 cp "$HTML_FILE" "$STAGE/index.html"
 SOURCE_DIR="$(dirname "$HTML_FILE")"
-{ grep -oE '(\./)?vendor/[A-Za-z0-9._-]+' "$HTML_FILE" || true; } | sed 's#^\./##' | sort -u |
+{ grep -oE '<(script|link|img)[^>]*(src|href)="(\./)?vendor/[A-Za-z0-9._-]+"' "$HTML_FILE" |
+    grep -oE 'vendor/[A-Za-z0-9._-]+' || true; } | sort -u |
 while IFS= read -r asset; do
     if [ ! -f "$SOURCE_DIR/$asset" ]; then
         echo "The page loads $asset, but that file is not beside it." >&2
@@ -31,5 +33,6 @@ while IFS= read -r asset; do
     cp "$SOURCE_DIR/$asset" "$STAGE/$asset"
 done
 
+# --temporary works only when logged out, so use an empty CLI configuration.
 cd "$STAGE"
-vercel deploy --temporary
+env -u VERCEL_TOKEN vercel deploy --temporary --global-config "$CLI_CONFIG"

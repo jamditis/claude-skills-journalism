@@ -804,6 +804,7 @@ graph LR
 
 <script src="./vendor/mermaid-11.17.2.min.js"></script>
 <script>
+  {
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   mermaid.initialize({
     startOnLoad: false,
@@ -827,6 +828,7 @@ graph LR
       noteBorderColor: isDark ? '#d4a73a' : '#b8860b',
     }
   });
+  }
 
   function autoFit() {
     document.querySelectorAll('.mermaid svg').forEach(function(svg) {
