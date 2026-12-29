@@ -41,6 +41,10 @@ test('the similar-text screen finds near copies and reports the posts that it sk
     { sizes: [3], message: '' },
   );
 
+  const english = 'share this before the vote on tuesday';
+  const japanese = ['@東京ニュース速報', '@大阪グルメ案内所', '@北海道旅行日記帳'];
+  assert.deepEqual(screen(japanese.map((handle) => `${handle} ${english}`)), { sizes: [3], message: '' });
+
   const russian = 'город закрывает школьные столовые уже со вторника';
   const handles = ['@иван_петров', '@мария_соколова', 'https://пример.рф/новости'];
   assert.deepEqual(screen(handles.map((handle) => `${handle} ${russian}`)), { sizes: [3], message: '' });
