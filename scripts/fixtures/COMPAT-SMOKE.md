@@ -79,9 +79,10 @@ the answer itself.
 
 ## Latest results
 
-The October 23, 2026 results, with every miss and what each pass does and does
-not show, are recorded as S-smoke-1 in
-[`plans/codex-compatibility-matrix.md`](../../plans/codex-compatibility-matrix.md#s-smoke-1-cross-client-selection-smoke).
+The December 29, 2026 results, with every miss, are recorded as S-smoke-2 in
+[`plans/codex-compatibility-matrix.md`](../../plans/codex-compatibility-matrix.md#s-smoke-2-cross-client-selection-smoke).
+S-smoke-1 in the same file has the October 23, 2026 results and explains what a
+pass does and does not show.
 
 ## Run location
 

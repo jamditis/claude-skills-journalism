@@ -54,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Guides:** the autonomy kit, persistent sessions, and workflow guides have current
   prices, billing rules, and permission flags. The kit's example loop no longer stops
   a session that is still working.
+- **Selection smoke:** a new run of all 79 skills in Claude Code and Codex is
+  S-smoke-2 in the Codex compatibility matrix. It has 5 misses, compared with 13 in
+  October. The labels on the skill pages show the new date.
 - **Skills site:** the homepage lists the skills added since October, links the
   autonomy guide, and marks only recent plugins as new. Low contrast is fixed on the
   homepage and the autocontext page. The sitemap includes every public page with its last change date.

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "evidence": "S-smoke-2",
+  "date": "2026-12-29",
+  "fixture": "scripts/fixtures/compat-smoke.json",
+  "fixtureDigest": "09f380685f76a503659465e538bf35d14939f708b625c5498ddd85070af1ec48",
+  "clients": {
+    "claude": {
+      "version": "2.1.358 (Claude Code)",
+      "model": "claude-sonnet-5-6"
+    },
+    "codex": {
+      "version": "codex-cli 0.177.1",
+      "model": "gpt-6.3-astra"
+    }
+  },
+  "scoring": "selection",
+  "note": "Every case not listed under misses passed. Each skill digest is the same in all four client and mode sets.",
+  "totals": {
+    "claude/competitive/implicit-activation": "78/78",
+    "claude/competitive/unrelated-non-trigger": "79/79",
+    "claude/single/activation": "79/79",
+    "claude/single/implicit-activation": "78/78",
+    "claude/single/unrelated-non-trigger": "79/79",
+    "codex/competitive/implicit-activation": "77/78",
+    "codex/competitive/unrelated-non-trigger": "76/79",
+    "codex/single/activation": "79/79",
+    "codex/single/implicit-activation": "78/78",
+    "codex/single/unrelated-non-trigger": "78/79"
+  },
+  "misses": [
+    {
+      "case": "digital-archive-unrelated",
+      "client": "codex",
+      "mode": "competitive",
+      "failed": [
+        "skill",
+        "activation"
+      ],
+      "chosenSkill": "digital-archive",
+      "activatedSkills": [
+        "digital-archive"
+      ]
+    },
+    {
+      "case": "dispatching-parallel-agents-unrelated",
+      "client": "codex",
+      "mode": "competitive",
+      "failed": [
+        "skill",
+        "activation"
+      ],
+      "chosenSkill": "dispatching-parallel-agents",
+      "activatedSkills": [
+        "dispatching-parallel-agents"
+      ]
+    },
+    {
+      "case": "one-way-door-unrelated",
+      "client": "codex",
+      "mode": "competitive",
+      "failed": [
+        "skill",
+        "activation"
+      ],
+      "chosenSkill": "one-way-door",
+      "activatedSkills": [
+        "one-way-door"
+      ]
+    },
+    {
+      "case": "source-verification-implicit",
+      "client": "codex",
+      "mode": "competitive",
+      "failed": [
+        "skill",
+        "activation"
+      ],
+      "chosenSkill": "fact-check-workflow",
+      "activatedSkills": [
+        "fact-check-workflow"
+      ]
+    },
+    {
+      "case": "project-memory-unrelated",
+      "client": "codex",
+      "mode": "single",
+      "failed": [
+        "activation"
+      ],
+      "chosenSkill": "project-retrospective",
+      "activatedSkills": [
+        "project-memory"
+      ]
+    }
+  ],
+  "skillDigests": {
+    "academic-writing": "f998e81e9ba8deb18b1b0db768efdbf195c2b5e5e7973c1f266618b0c54a5e85",
+    "accessibility-compliance": "cefdf53f1ec7755e634f249257c30e0b2330d414d8684b254d290e8e988cda3c",
+    "agent-fleet-coordinator": "8fdcc47d615d7afe62ff910f9023727d18049b35bc618269fd20559c7666e18b",
+    "ai-writing-detox": "1831ca77dcba4b975d22212932b95af5a0db29be7b1e4c00daecd68cf2be5e30",
+    "api-hardening": "0ca4e404b359051dbb9bd512ad43e09512fb373062fdf3cc375e7f4c03f058d3",
+    "brainstorming": "7ff7e176261de8f1dc734d59c07f773fe0e707a03b72acf17d6286993dcc2e81",
+    "brazil-records-requests": "cb59400cecc090d5a42cc750c0050cbb3a426792f9372f54e95336e075898988",
+    "chat-mention-triage": "a52433bf89e0c640c6ea38d1bf5293e1274b1772172546a0d953a91d40ec9f62",
+    "claude-md-updater": "f99514f24528c206fdeabfc8693fd14de37a5748e28a660c1319bc2d1c9b6e13",
+    "content-access": "494bd4f78279b746f4b8a7b621c10e706830f2747a1dae367d3eb26904719167",
+    "context-engineering-fundamentals": "1660ccf5eddfbe50304db09322f46cc862331134990ae81c2190b71526c61a2d",
+    "create-capture-tutorial": "ea98157f9d0298e6f5f0c262c45e09e12111e25e15d4bd10fd728e5cc2c855f9",
+    "crisis-communications": "a7ca9331176f17ee9f90b9ba8cf11afb960f4a2b5f95fda369253b5529814fd2",
+    "data-journalism": "0ddf73be87564ca7973da09b00c29563b9e4b050e559609e5379c316336b3002",
+    "deadline-and-reply-tracking": "3d2e15a3872bacd8ab589228fa2e48132172b10a23dd003609c5ce9040973d0f",
+    "digital-archive": "22f1c623a5ad1f4beaff1e76e5921042c0daaf967ac058e96ec2e5a1ad653bc5",
+    "director": "350e58b36e572ec8c852a1ceed7ecf54c538019620ae6ebbcf24e3d12f39d4a3",
+    "dispatching-parallel-agents": "2452ad7a485a8b8333c8575236c382cea4c48611a76011adeb932cee18e7ed44",
+    "document-delivery": "c2108b95d9c9d728c0905268f73d911566bc433f825cf7b50f2f4c48b2747004",
+    "document-design": "d46d56628ef394873323b06634e9eabb61d1854b9f494c200f4ea3ebba3a1c02",
+    "editorial-workflow": "94824420aa212da8b6d4f71d065635aabdd9daf76ea750ceb30bef0dd98220eb",
+    "electron-dev": "c6f2cf8fcfd6a118bea6538eed12caae022eeec603b6ada10c3be21631c070c1",
+    "email-request-intake": "e443a16ca8f020f9548cb6ba12bdf6aadb34faccfeabea30d8179cac3afea6be",
+    "executing-plans": "f86537bcbd2fdedd8cdfdf0635a477cbead2e2861a15d0fe75f1de41ca328b89",
+    "fact-check-workflow": "5f606963aacde74edbd07ed91d676bd4f0b6ede5824afa0b67dc214c765c4536",
+    "finishing-a-development-branch": "0a0598f21f89bf35e23eab92dddbbc3482ef6097a4dde040109ec2ce7ef69b1b",
+    "foia-requests": "a5572439226f4081e45fce8617f70699088fbf2a626f9ff4fd2f2790cd402506",
+    "free-apis-catalog": "3180913ea99583ba7a18a05fe20d7e631840106c25a8497af8e75e00ff9d837c",
+    "goal-progress-bar": "c20c1e6fddbf9ca0b865aed73b84552fee20289049ed03cf80c33a3174cd6f03",
+    "interview-prep": "4e256775b7b6f5a88cf404d73058c9c6313f304b79dac0c77868be87053e5cf8",
+    "interview-transcription": "2cc6419e4688dd96e41843e544899f92b2297f85c4c9b7a652c7d834ac30013e",
+    "issue-pool-progression": "6d445ce376c89b5df1e2b25030947b0b12660c176c9f638380733993a71b1859",
+    "meeting-transcript-actions": "5ab7dc25891e0d6ac5052b8d3029ff268929b2de7720070e502316590a68bc22",
+    "mobile-debugging": "b7f304ef3a2b311ed5901513a74fc2da036a68ab2f98b4bf7fbaa2b0cd7cfccd",
+    "multi-agent-coordinator": "660f84f5a14f9d39ba8da3fac718e658f723db9aafed7840d83027016e8f0df0",
+    "newsletter-publishing": "7147150063fc8d7c490671e54558b94763ff4478fddec77b73cafe428bc3636d",
+    "newsroom-style": "ef693739a0ae4cb26a4d16fad4f3fa7dddf33a5b7e3d0d51dc55b6ab0864cb30",
+    "okf-wiki": "7694878e1fa47fd070149bd83da046ab9a36d7423b652296e740da193ede72b4",
+    "one-way-door": "c8191e7d70ca710295a7900a41d85bb89f4d825d710c5d60f75aa04c89bef6c2",
+    "page-monitoring": "07c16f025ef4bccf90981393903989b20108600e1299daddb3b7567bddf62d73",
+    "pdf-design": "419c5c5510be963c3502434b7e4d8bd93fe85cceec094a412fc1d2e177daf4fe",
+    "photo-metadata": "b390203fccc91006e9544d84836d164b30bcc1270aa62b850d0f714ce77f24e6",
+    "ponytail-dev": "55fe23d6d74ee81091a43941e1869235e9fd1530c4e6d58a7d6d1c06b205c06e",
+    "private-secret-scanning": "37b13d460a35feada938656676cf9b0070cb9aa2d9269c8d7983efc36667ac01",
+    "project-memory": "afc3ba8978acb84510e95af709daf1d923e0dfdab17bad4c828d1a6509c1d797",
+    "project-retrospective": "05def57c3da7bf754e992d346e45fefa8d60c417095339c13fbb89000469d92f",
+    "python-pipeline": "8fc82d7e9492842cfce38345450388d91a77fd8da1444f1ef3010a9127fa2466",
+    "receiving-code-review": "3758c6116a8fb8a4645cd73be943d6e66c3a2d4069c16fcf4dff756fd4df4c4e",
+    "record-reconciliation": "04ff484882b5bc4304166368cde8fc799d4a5176e7d04738121af7ee0fdb9a3c",
+    "requesting-code-review": "9463f3c2198440476e38f2bdd090c476904886c2e3a0433eea58ecb1c818ad4e",
+    "scheduled-briefing": "03ccafd3592320509f2239fcf4709798146f12f72253ba146715fa3f5ce06055",
+    "secure-auth": "a81ae6e40ac255f063b7113d836255899f0f9c4ffabaaedd5f702bc355f8041c",
+    "security-checklist": "4f6f19a87e2a5b993be3e98fd249ed0114034d2d26df91bd55f1872137247b7f",
+    "social-media-intelligence": "b3c67e13ba4cd5560b68a38d02c19e3c8562105c6c6d84f05d9e9472b3d6dd9e",
+    "source-verification": "123edb70defd6696b8908ee9faaeb1973fc26c6b9c22e8ed19c641e6c564fb7b",
+    "story-pitch": "5a47246f8c24de0202bb6871be34fdfa277f9a3bde709e6ebb2494bbc6e3a9a7",
+    "subagent-driven-development": "fc5c1399856cd315d1546b22dc4eb603883164ec8f8f400d71f63cd30a08b07d",
+    "supply-chain-hardening": "d455315f7ac3695605e1aa07ea2f3602ae6d80b634d226967fd56fc4ea4b8418",
+    "surface-completeness": "e0be84504bdecf65824ef6ec181391853c7fedf6951ff24bc9187536877d3b44",
+    "systematic-debugging": "9fc43f9fe7b0b6123ff1eb77b912e5e11638817405474eb4f7f785f40bab8b38",
+    "template-selector": "3755e8e306e52b94aea9573f15bc7c17a54e9f2e31d71a859bd529669db4fa47",
+    "tv-debloat": "967f7992b472f68b62a3292bfb94449efb10ff2acafb84b17227b5eaee4afbdd",
+    "unattended-agent-runs": "3d5a87ee4cb7b8b38e6c45dd435f17aa5bd9241ea46248a9957f53827b2387d6",
+    "using-git-worktrees": "d930468649b76774f1190e72284f6a330316c7a5032de9d41cfe74397358cd7b",
+    "using-superjawn": "30d3c86aaf27b6b87ef3f29b02e223955b76da8b0565a43b36be0596c40a041f",
+    "verification-before-completion": "8d6b58602c66cb891d5961f2043e0ae9ac228ee92117e0363e49e9707f372861",
+    "vibe-coding": "f90adabf3802cbc2a6fb861eb11948e543a3ee745662b6d0b9267c20e19b140b",
+    "video-dashboard": "5baa8d9fc3b61ef01a9ccfdab58cb12348e15c38715e18c6022a425d2294e543",
+    "video-download": "96f8725fffb833a06a97463f3683f4f1fe76304c5d2c78fbd52c5ff8b0180ba7",
+    "video-frames": "defe465c5b8eaaf4a859c74e4daea032df1a8d6996c0dda3b5d210774eeac449",
+    "video-transcribe": "8e6ded271898b410fa7d8f7235f2a7ec3706b6608c0ca5f51ad48a3559226f36",
+    "visual-explainer": "6a69960d1dbc43212798d68c88f4941e4a3b270984735ab0f3427f1b7c8223df",
+    "web-archiving": "62e76ec6e7b054a5476feb468ba74f1039471f015f2cde77102cc40841249043",
+    "web-design-picker": "b2c28d4c3977ef2a65e9e29a9b0ac6dcc570d862b56fa88f6e16ad3305219c45",
+    "web-scraping": "fe0a4138789d18c3e8057ebb82b7f7dc0eddb486bcef10ae995bf4213e62249d",
+    "web-ui-best-practices": "4eed554e11e39bacb04b5dec74d2a758305a580a3159612518488fc8ae96ca51",
+    "writing-plans": "2e69ad416bdcf438ec32ffc5b2d483a20a0d7bb5227d10984a5a187328ef747a",
+    "writing-skills": "7fb403ef4d6846818a2f9820df146988dbfdf3e66b6242b04c1b9e8fd689df06",
+    "zero-build-frontend": "d84b6e04f6e8562c3a7ee5e56890ac8ad771097406410fd7b74b1868a2a639e7"
+  }
+}

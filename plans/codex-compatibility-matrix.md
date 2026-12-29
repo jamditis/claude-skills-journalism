@@ -554,14 +554,51 @@ Misses:
 Skill pages whose skill passed every case in all four sets say "selection smoke
 passed (October 2026)". Pages for skills with a miss keep their earlier label.
 
+### S-smoke-2: cross-client selection smoke
+
+Date: December 29, 2026, on halo (Linux x64). Clients: Claude Code 2.1.358 with
+`claude-sonnet-5-6`, and Codex CLI 0.177.1 with `gpt-6.3-astra`. The harness,
+fixture file, and scoring are the same as in S-smoke-1, now with 79 skills and
+236 cases. Totals, every miss, and the skill digests are in
+[`compat-smoke-results-2026-12.json`](../scripts/fixtures/compat-smoke-results-2026-12.json).
+Skills that changed during the run were tested again in all four sets, so each
+skill digest is the same in all four sets.
+
+| Mode | Claude Code | Codex |
+|---|---|---|
+| Named skill (`activation`) | 79/79 | 79/79 |
+| One skill installed, request without the name | 78/78 | 78/78 |
+| One skill installed, unrelated request | 79/79 | 78/79 |
+| All 79 skills installed, request without the name | 78/78 | 77/78 |
+| All 79 skills installed, unrelated request | 79/79 | 76/79 |
+
+The limits of S-smoke-1 apply here too: a pass covers selection only, and no
+answer is graded.
+
+Two descriptions were corrected during this run, and their cases then passed.
+`python-pipeline` did not name CSV and Parquet jobs, and Claude Code refused such
+a request. `one-way-door` did not name design reviews, and Codex refused one.
+
+Misses, all in Codex:
+
+- All skills installed: `one-way-door`, `digital-archive`, and
+  `dispatching-parallel-agents` were loaded for unrelated requests. Codex named
+  the skill, then said that its workflow does not apply. `source-verification`
+  lost to `fact-check-workflow` for a screenshot claim that fits both.
+- One skill installed: for the unrelated `project-memory` request, Codex loaded
+  the skill to check it, then declined it.
+
+Skill pages that said "selection smoke passed (October 2026)" now say December
+2026, because each of those skills passed every case again.
+
 ## Package matrix
 
 | Package | Version and components | Current classification | Included and excluded scope | Evidence | Next proof |
 |---|---|---|---|---|---|
 | `autocontext` | 1.2.0; no skills; five commands; one agent; one hook file | Claude-only surface | Include nothing in the Codex claim. Commands, curator agent, hook lifecycle, persisted data, and compatibility environment variables need a separate design. | [I-phase-1](#i-phase-1-package-inventory) | Define state, lifecycle, authority, and uninstall contracts in a separate accepted decision. |
 | `dev-toolkit` | 2.3.0; 15 nested skills | Candidate with adapter review | Thirteen instruction-led skills are statically shared. The optional Claude Code enforcement hook for `one-way-door` remains adapter-required and is not load-bearing shared behavior. | [V-phase-1](#v-phase-1-repaired-standards-baseline) covers structure | Run activation and non-trigger fixtures for the portable subset and test the optional enforcement adapter separately. |
-| `journalism-core` | 1.8.0; 16 nested skills | Runtime pilot passed for the earlier 15-skill snapshot; `meeting-transcript-actions` passed only the [S-smoke-1](#s-smoke-1-cross-client-selection-smoke) selection smoke | Include all 16 structurally shared skills. Runtime evidence covers the earlier 15-skill snapshot, not `meeting-transcript-actions`. No commands, agents, or hooks are part of this package. The legacy-compatible Codex package and user-level standards paths remain install-only. | [J-release-1](#j-release-1-paired-journalism-core-runtime-pilot), [S-smoke-1](#s-smoke-1-cross-client-selection-smoke), [C-phase-1](#c-phase-1-repeatable-claude-install-canary), [K-phase-1](#k-phase-1-repeatable-codex-legacy-package-canary), [S-phase-1](#s-phase-1-full-journalism-core-standards-canary), [S-global-phase-1](#s-global-phase-1-user-level-journalism-core-standards-canary), [V-phase-1](#v-phase-1-repaired-standards-baseline) | Add answer-level evidence for `meeting-transcript-actions`, then add a no-Claude-environment gate and scheduled runtime regression before a broader package support claim. |
-| `newsroom-agent-ops` | 1.1.1; ten nested skills | Candidate; eight of the first nine skills passed the [S-smoke-1](#s-smoke-1-cross-client-selection-smoke) selection smoke; `agent-fleet-coordinator` passed a standalone Codex discovery check | Include the ten structurally shared skills. No commands, agents, or hooks are part of this package. Installation and public documentation do not establish runtime support. | [V-phase-1](#v-phase-1-repaired-standards-baseline) covers structure; [S-smoke-1](#s-smoke-1-cross-client-selection-smoke) covers selection | Resolve the Codex unrelated-request miss for `email-request-intake`. Run representative recovery, authority-boundary, and external-action verification fixtures before making a runtime support claim. |
+| `journalism-core` | 1.8.0; 16 nested skills | Runtime pilot passed for the earlier 15-skill snapshot; `meeting-transcript-actions` passed only the [S-smoke-1](#s-smoke-1-cross-client-selection-smoke) and [S-smoke-2](#s-smoke-2-cross-client-selection-smoke) selection smokes | Include all 16 structurally shared skills. Runtime evidence covers the earlier 15-skill snapshot, not `meeting-transcript-actions`. No commands, agents, or hooks are part of this package. The legacy-compatible Codex package and user-level standards paths remain install-only. | [J-release-1](#j-release-1-paired-journalism-core-runtime-pilot), [S-smoke-1](#s-smoke-1-cross-client-selection-smoke), [C-phase-1](#c-phase-1-repeatable-claude-install-canary), [K-phase-1](#k-phase-1-repeatable-codex-legacy-package-canary), [S-phase-1](#s-phase-1-full-journalism-core-standards-canary), [S-global-phase-1](#s-global-phase-1-user-level-journalism-core-standards-canary), [V-phase-1](#v-phase-1-repaired-standards-baseline) | Add answer-level evidence for `meeting-transcript-actions`, then add a no-Claude-environment gate and scheduled runtime regression before a broader package support claim. |
+| `newsroom-agent-ops` | 1.1.1; ten nested skills | Candidate; all ten skills passed the [S-smoke-2](#s-smoke-2-cross-client-selection-smoke) selection smoke | Include the ten structurally shared skills. No commands, agents, or hooks are part of this package. Installation and public documentation do not establish runtime support. | [V-phase-1](#v-phase-1-repaired-standards-baseline) covers structure; [S-smoke-2](#s-smoke-2-cross-client-selection-smoke) covers selection | Run representative recovery, authority-boundary, and external-action verification fixtures before making a runtime support claim. |
 | `okf-wiki` | 0.9.0; one root skill; scripts and generated Claude settings | Pre-set portable runtime pilot passed; optional Claude-output adapter remains | Include the tested Okf-1 path: standards discovery, installed spec and scaffolder reads, explicit project-relative scaffolding, validation, examples, and the generated OKF bundle. Exclude the general onboarding question flow and skill-root resolution; no Codex run has exercised them. The generated `.claude/settings.json` and hook scripts are an inert optional Claude Code adapter, not Codex configuration or lifecycle behavior. | [Okf-release-1](#okf-release-1-okf-wiki-no-claude-runtime-pilot), [V-phase-1](#v-phase-1-repaired-standards-baseline), and [R-phase-1](#r-phase-1-phase-one-repository-checks) | Port and test general onboarding and skill-root resolution; add scheduled Okf-1 coverage against current Codex; test mixed-client hook trust separately before any cross-client lifecycle claim. |
 | `pdf-design` | 1.1.5; one root skill | Adapter required | Shared design guidance and assets use skill-relative path discovery. A fresh Claude Code plugin install and a fresh standards-based project copy both render the bundled template. No Codex session has exercised the skill since, so no broader Codex claim is made. | [V-phase-1](#v-phase-1-repaired-standards-baseline) covers structure; [P-render-1](#p-render-1-pdf-design-install-and-render) covers install and render | Run the quick start inside a Codex session before changing the classification. |
 | `pdf-playground` | 1.4.0; one nested skill; eight commands | Runtime pilot passed on the Codex project-standards path; Claude-only surfaces unclaimed | Include `$document-design`, its self-contained relative resources, and HTML generation through the tested project copy. Its historical project lock identity has an explicit migration. Exclude the Codex user-level and legacy-package paths, all eight Claude commands, and the preview lifecycle. | [D-runtime-1](#d-runtime-1-document-design-codex-project-standards-pilot), [D-lock-release-1](#d-lock-release-1-document-design-standards-lock-migration), [V-phase-1](#v-phase-1-repaired-standards-baseline), and [F-phase-1](#f-phase-1-affected-claude-package-regression) | Add a no-Claude scheduled runtime regression and test user-level installation separately before broadening the claim. |
