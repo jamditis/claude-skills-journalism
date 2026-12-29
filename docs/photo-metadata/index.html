@@ -300,7 +300,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <tr>
                             <td class="px-5 py-3 font-medium">Caption</td>
                             <td class="px-5 py-3 text-clay/70"><code>IPTC:Caption-Abstract</code></td>
-                            <td class="px-5 py-3 text-clay/70"><code>XMP-dc:Description</code>, <code>XMP-iptcCore:ExtDescrAccessibility</code></td>
+                            <td class="px-5 py-3 text-clay/70"><code>XMP-dc:Description</code></td>
                             <td class="px-5 py-3 text-clay/70"><code>EXIF:ImageDescription</code></td>
                         </tr>
                         <tr>
@@ -362,7 +362,7 @@ exiftool -codedcharacterset=utf8 -overwrite_original \
   -EXIF:Artist="Dana Rivera" -XMP-dc:Creator="Dana Rivera" -IPTC:By-line="Dana Rivera" \
   -IPTC:Credit="Example News Collective" -XMP-photoshop:Credit="Dana Rivera / Example News Collective" \
   -IPTC:Caption-Abstract="$CAPTION" -XMP-dc:Description="$CAPTION" \
-    -EXIF:ImageDescription="$CAPTION" -XMP-iptcCore:ExtDescrAccessibility="$CAPTION" \
+    -EXIF:ImageDescription="$CAPTION" \
   -XMP-iptcCore:AltTextAccessibility="$ALT" \
   -IPTC:Keywords="protest" -IPTC:Keywords+="Trenton" \
     -XMP-dc:Subject="protest" -XMP-dc:Subject+="Trenton" \
@@ -412,8 +412,8 @@ exiftool -codedcharacterset=utf8 -overwrite_original \
                             <td class="px-5 py-3 text-clay/70">Always write <code>AltTextAccessibility</code> too, they are different fields</td>
                         </tr>
                         <tr>
-                            <td class="px-5 py-3 font-medium"><code>By-line</code> / <code>Credit</code> / <code>City</code> silently truncated</td>
-                            <td class="px-5 py-3 text-clay/70">Those IIM fields cap at 32 chars; put the full credit in <code>XMP-photoshop:Credit</code></td>
+                            <td class="px-5 py-3 font-medium"><code>By-line</code> / <code>Credit</code> / <code>City</code> cut short or out of spec</td>
+                            <td class="px-5 py-3 text-clay/70">Those IIM fields cap at 32 bytes; put the full credit in <code>XMP-photoshop:Credit</code></td>
                         </tr>
                         <tr>
                             <td class="px-5 py-3 font-medium">Caption states things not in the frame</td>
@@ -443,7 +443,7 @@ exiftool -codedcharacterset=utf8 -overwrite_original \
         <!-- IPTC byte limits -->
         <section class="mb-12">
             <h2 class="font-display text-2xl font-semibold mb-4">IPTC-IIM byte limits</h2>
-            <p class="text-clay/80 mb-4">IIM fields are byte-capped; <code>exiftool</code> truncates silently unless you pass <code>-m</code>. XMP has no limit, so put the short form in IPTC and the full form in XMP. Use <code>-codedcharacterset=utf8</code> so accented names and curly quotes survive in the IPTC layer.</p>
+            <p class="text-clay/80 mb-4">IIM fields are byte-capped; <code>exiftool</code> cuts a long value with a warning, or writes the full value out of spec if you pass <code>-m</code>. XMP has no limit, so put the short form in IPTC and the full form in XMP. Use <code>-codedcharacterset=utf8</code> so accented names and curly quotes survive in the IPTC layer.</p>
             <div class="bg-white rounded-xl border border-mist/30 overflow-hidden overflow-x-auto" tabindex="0" role="region" aria-label="Scrollable content">
                 <table class="w-full">
                     <thead>

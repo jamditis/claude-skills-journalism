@@ -8,36 +8,24 @@ import numpy as np
 import pandas as pd
 import wbdata
 
-# Essential statistics for any dataset
-def describe_for_journalism(df: pd.DataFrame, col: str) -> pd.DataFrame:
-    """Generate journalist-friendly statistics."""
+def describe_for_journalism(df: pd.DataFrame, col: str) -> pd.Series:
+    """Summary statistics, including the top 10% and top 1% cutoffs."""
     stats = df[col].describe(percentiles=[0.25, 0.5, 0.75, 0.9, 0.99])
+    stats["skewness"] = df[col].skew()
+    return stats
 
-    # Add skewness to the describe() output
-    stats['skewness'] = df[col].skew()
-
-    return stats.to_frame(name=col)
-
-# Example interpretation
-stats = describe_for_journalism(salaries, 'salary')
+# salaries is your own DataFrame with a numeric 'salary' column
+stats = describe_for_journalism(salaries, "salary")
 
 print(f"""
-ANALYSIS
----------------
-We analyzed {stats['count']:,} salary records.
-
-The median salary is ${stats['median']:,.0f}, meaning half of workers
-earn more and half earn less.
-
-The average salary is ${stats['mean']:,.0f}, which is
-{'higher' if stats['mean'] > stats['median'] else 'lower'} than the median,
-indicating the distribution is {'right-skewed (pulled up by high earners)'
-if stats['skewness'] > 0 else 'left-skewed'}.
-
-The top 10% of earners make at least ${stats['90th_percentile']:,.0f}.
-The top 1% make at least ${stats['99th_percentile']:,.0f}.
+We analyzed {stats['count']:,.0f} salary records.
+Median: ${stats['50%']:,.0f}. Half of workers earn more and half earn less.
+Mean: ${stats['mean']:,.0f}, {'higher' if stats['mean'] > stats['50%'] else 'lower'} than the median.
+The top 10% earn at least ${stats['90%']:,.0f}. The top 1% earn at least ${stats['99%']:,.0f}.
 """)
 ```
+
+Use the median for pay, home prices, and other data with a few very large values. A high mean there describes almost nobody.
 
 ### Comparisons and context
 
@@ -63,7 +51,7 @@ def calculate_change(df: pd.DataFrame, col: str, periods: int = 1) -> pd.DataFra
 # Per capita calculations (essential for fair comparisons)
 def per_capita(value: float, population: float, multiplier: int = 100000) -> float:
     """Calculate per capita rate."""
-    return (value / population) * multiplier  # Per 100,000 is standard
+    return (value / population) * multiplier  # Use per 1,000 for small places
 
 # Example: Crime rates
 city_a = {'crimes': 5000, 'population': 100000}
@@ -77,45 +65,25 @@ print(f"City B: {rate_b:.1f} crimes per 100,000 residents")
 # City A actually has higher crime rate despite fewer total crimes!
 
 
-def adjust_for_inflation(
-    amount: float | pd.Series,
-    from_year: int | pd.Series,
-    to_year: int,
-    country: str = 'US'
-) -> float | pd.Series:
-    """Adjust dollar amounts for inflation. Works with scalars or Series for .assign().
-
-    Args:
-        amount: Value(s) to adjust
-        from_year: Original year(s) of the amount
-        to_year: Target year to adjust to
-        country: ISO 2-letter country code (default 'US'). US uses BLS data via cpi package,
-                 others use World Bank CPI data (FP.CPI.TOTL indicator)
-    """
-    if country == 'US':
-        # Use cpi package for US (more accurate, from BLS)
+# Run cpi.update() once before you use the cpi package. Its bundled BLS data gets old.
+# A year works only after its annual index is published (2026 arrives in January 2027).
+def adjust_for_inflation(amount, from_year, to_year, country="US"):
+    if country == "US":
+        # Bundled CPI data ages: run cpi.update() first for the latest months.
         if isinstance(from_year, pd.Series):
-            return pd.Series([cpi.inflate(amt, yr, to=to_year)
-                            for amt, yr in zip(amount, from_year)], index=amount.index)
+            return pd.Series([cpi.inflate(a, int(y), to=to_year) for a, y in zip(amount, from_year)],
+                             index=amount.index)
         return cpi.inflate(amount, from_year, to=to_year)
-    else:
-        # Use World Bank data for other countries
-        cpi_data = wbdata.get_dataframe(
-            {'FP.CPI.TOTL': 'cpi'},
-            country=country
-        )['cpi'].to_dict()
+    wb = wbdata.get_dataframe({"FP.CPI.TOTL": "cpi"}, country=country)["cpi"]
+    wb.index = wb.index.astype(int)       # wbdata returns years as strings
+    base = from_year.map(wb) if isinstance(from_year, pd.Series) else wb.loc[from_year]
+    return amount * (wb.loc[to_year] / base)
 
-        from_cpi = pd.Series(from_year).map(cpi_data) if isinstance(from_year, pd.Series) else cpi_data[from_year]
-        to_cpi = cpi_data[to_year]
-        return amount * (to_cpi / from_cpi)
-
-# Usage:
-# adjust_for_inflation(100, 2020, 2024)  # US by default
-# adjust_for_inflation(100, 2020, 2024, country='GB')  # UK
-# df.assign(inf_adjust24=lambda x: adjust_for_inflation(x['amount'], x['year'], 2024, country='DE'))
-
-# Always adjust when comparing dollars across years!
+# adjust_for_inflation(100, 2020, 2024)                 # US, from BLS
+# adjust_for_inflation(100, 2020, 2024, country="GB")   # other countries, from the World Bank
 ```
+
+State the index and the base year in the story: "in 2024 dollars, adjusted with the Consumer Price Index."
 
 ### Correlation vs causation
 

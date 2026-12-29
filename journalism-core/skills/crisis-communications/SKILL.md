@@ -1,6 +1,6 @@
 ---
 name: crisis-communications
-description: Crisis communication and rapid-response workflows. Use when covering breaking news or coordinating fast fact-checking on deadline.
+description: Breaking-news and crisis-response workflows. Use when a newsroom covers a live event on deadline or an organization needs a holding statement, correction, retraction, or misinformation response.
 ---
 
 # Crisis communications
@@ -48,7 +48,7 @@ Use this shape when passing retrieved material onward:
 **Initial source**: [Where we learned of this]
 
 ### Immediate actions (0-10 min)
-- [ ] Verify event is real (minimum 2 independent sources)
+- [ ] Verify event is real (minimum 2 independent sources; two outlets that cite the same report count as one)
 - [ ] Alert editor/team lead
 - [ ] Check wire services (AP, Reuters, AFP)
 - [ ] Monitor official accounts (agencies, officials)
@@ -70,57 +70,16 @@ Use this shape when passing retrieved material onward:
 
 ### Newsroom escalation matrix
 
-```python
-from enum import Enum
-from dataclasses import dataclass
-from typing import List
+Use the highest level that has one matching trigger. A person makes the call; do not escalate on a keyword match.
 
-class CrisisLevel(Enum):
-    LEVEL_1 = "routine"      # Single reporter can handle
-    LEVEL_2 = "elevated"     # Editor involvement needed
-    LEVEL_3 = "major"        # Multiple reporters, editor oversight
-    LEVEL_4 = "critical"     # All hands, executive involvement
+| Level | Response | Triggers |
+|-------|----------|----------|
+| 1, routine | One reporter | None of the triggers below |
+| 2, elevated | Editor involved | Multiple fatalities confirmed; major public figure involved; legal or liability concerns; significant local impact |
+| 3, major | Several reporters, editor oversight | National news potential; active danger to the public; major institution affected; coordinated misinformation detected |
+| 4, critical | All hands, executive involvement | Mass casualty event; implications for government or democracy; our organization directly involved; imminent physical threat |
 
-@dataclass
-class BreakingEvent:
-    description: str
-    level: CrisisLevel
-    confirmed_facts: List[str]
-    unconfirmed_claims: List[str]
-    sources_contacted: List[str]
-    assigned_reporters: List[str]
-
-    def escalation_needed(self) -> bool:
-        """Determine if event needs escalation."""
-        triggers = [
-            len(self.unconfirmed_claims) > 5,  # Too many unknowns
-            "fatalities" in self.description.lower(),
-            "official" in self.description.lower(),
-            "government" in self.description.lower(),
-        ]
-        return any(triggers)
-
-ESCALATION_TRIGGERS = {
-    CrisisLevel.LEVEL_2: [
-        "Multiple fatalities confirmed",
-        "Major public figure involved",
-        "Legal/liability concerns",
-        "Significant local impact",
-    ],
-    CrisisLevel.LEVEL_3: [
-        "National news potential",
-        "Active danger to public",
-        "Major institution affected",
-        "Coordinated misinformation detected",
-    ],
-    CrisisLevel.LEVEL_4: [
-        "Mass casualty event",
-        "Government/democracy implications",
-        "Our organization directly involved",
-        "Imminent physical threat",
-    ],
-}
-```
+Keep three lists open for the whole event: confirmed facts, unconfirmed claims, and sources contacted. If unconfirmed claims outnumber the people who can check them, add a verifier before you add a writer.
 
 ## Rapid verification framework
 
@@ -221,61 +180,15 @@ Questions: [contact]
 
 ### Monitoring during crisis
 
-```python
-from dataclasses import dataclass
-from datetime import datetime
-from typing import List, Dict
-from collections import Counter
+Log each mention that could need a response. Record the platform, URL, author, post time with time zone, exact text, archive link, approximate reach, and the claim it makes. Mark it as a question, a complaint, a false claim, or a request for help.
 
-@dataclass
-class CrisisMention:
-    platform: str
-    content: str
-    author: str
-    timestamp: datetime
-    sentiment: str  # positive, negative, neutral, misinformation
-    reach: int  # followers/potential impressions
-    requires_response: bool = False
+Review the log at each status update:
 
-class CrisisMonitor:
-    """Track crisis-related social mentions."""
+- False claims that are still gaining reach
+- Requests for help with no reply
+- Questions that the next statement must answer
 
-    def __init__(self, crisis_keywords: List[str]):
-        self.keywords = crisis_keywords
-        self.mentions: List[CrisisMention] = []
-
-    def add_mention(self, mention: CrisisMention):
-        self.mentions.append(mention)
-
-    def get_dashboard(self) -> dict:
-        """Real-time crisis overview."""
-        recent = [m for m in self.mentions
-                  if (datetime.now() - m.timestamp).seconds < 3600]
-
-        return {
-            'total_mentions_1h': len(recent),
-            'sentiment_breakdown': self._sentiment_counts(recent),
-            'top_platforms': self._platform_counts(recent),
-            'misinformation_count': len([
-                m for m in recent
-                if m.sentiment == 'misinformation'
-            ]),
-            'high_reach_negative': [
-                m for m in recent
-                if m.sentiment == 'negative' and m.reach > 10000
-            ],
-            'pending_responses': len([
-                m for m in self.mentions
-                if m.requires_response
-            ])
-        }
-
-    def _sentiment_counts(self, mentions: List[CrisisMention]) -> Dict:
-        return dict(Counter(m.sentiment for m in mentions))
-
-    def _platform_counts(self, mentions: List[CrisisMention]) -> Dict:
-        return dict(Counter(m.platform for m in mentions))
-```
+For platform access and coordination checks, use **social-media-intelligence**. Do not use an automated sentiment label as evidence of public opinion.
 
 ### Response decision tree
 
@@ -310,48 +223,14 @@ class CrisisMonitor:
 
 ### Communication chain
 
-```python
-from dataclasses import dataclass
-from typing import List, Optional
-from datetime import datetime
+Before an event, list each role with a name, a phone number, and a backup person: crisis lead, verification lead, publishing editor, legal contact, and social media lead. Keep a copy that works without the office network.
 
-@dataclass
-class CrisisTeamMember:
-    name: str
-    role: str
-    phone: str
-    email: str
-    backup: Optional['CrisisTeamMember'] = None
+During the event, one person keeps the decision log. The after-action review depends on it.
 
-@dataclass
-class CrisisLog:
-    """Maintain record of all crisis decisions."""
-    entries: List[dict] = None
-
-    def __post_init__(self):
-        self.entries = self.entries or []
-
-    def log(self, action: str, decision_maker: str,
-            rationale: str, outcome: str = "pending"):
-        self.entries.append({
-            'timestamp': datetime.now().isoformat(),
-            'action': action,
-            'decision_maker': decision_maker,
-            'rationale': rationale,
-            'outcome': outcome
-        })
-
-    def export_for_postmortem(self) -> str:
-        """Generate timeline for after-action review."""
-        lines = ["# Crisis Response Timeline\n"]
-        for entry in self.entries:
-            lines.append(
-                f"**{entry['timestamp']}** - {entry['action']}\n"
-                f"- Decision by: {entry['decision_maker']}\n"
-                f"- Rationale: {entry['rationale']}\n"
-                f"- Outcome: {entry['outcome']}\n"
-            )
-        return '\n'.join(lines)
+```markdown
+| Time (with zone) | Decision | Made by | Reason | Outcome |
+|------------------|----------|---------|--------|---------|
+| [HH:MM] | [what was decided] | [name] | [evidence at that time] | [pending/result] |
 ```
 
 ### Status update template
@@ -482,16 +361,3 @@ BAD: "Some people are saying the event is at 5pm. That's wrong. It's actually at
 - **source-verification** - Verify claims during fast-moving events
 - **social-media-intelligence** - Monitor spread of information
 - **interview-transcription** - Document statements accurately
-
----
-
-## Skill metadata
-
-| Field | Value |
-|-------|-------|
-| version | 1.0.0 |
-| created | 2025-12-26 |
-| updated | 2026-05-08 |
-| author | Joe Amditis |
-| domain | communications, journalism |
-| complexity | advanced |

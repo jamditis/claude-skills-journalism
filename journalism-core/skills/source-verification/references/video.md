@@ -25,6 +25,6 @@
 
 ### Tools
 - InVID/WeVerify browser extension
-- YouTube DataViewer (citizenevidence.amnestyusa.org)
+- YouTube Data API or the InVID/WeVerify plugin, for exact upload time and thumbnails
 - Frame-by-frame analysis tools
 ```

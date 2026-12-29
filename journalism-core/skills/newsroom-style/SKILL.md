@@ -1,6 +1,6 @@
 ---
 name: newsroom-style
-description: Enforces AP Style and newsroom conventions. Use when writing news, editing drafts, creating headlines, or tightening copy.
+description: AP Style and newsroom writing conventions, including the 2026 Stylebook changes. Use when writing or editing news copy, headlines, ledes, or captions. To remove AI-sounding prose, use ai-writing-detox.
 ---
 
 # Newsroom style guide
@@ -24,12 +24,13 @@ Write like a professional journalist. Follow AP Style. Keep it tight.
 | Spell out one through nine | "three witnesses" not "3 witnesses" |
 | Use numerals for 10 and above | "15 people attended" |
 | Always use numerals for ages | "a 5-year-old girl" |
-| Always use numerals for percentages | AP allows the `%` symbol with numerals (`5%`) since 2019; some publications still spell out "percent" as house style |
+| Use numerals and the `%` symbol for percentages | "5%"; below 1, add a zero: "0.5%". Some publications still spell out "percent" as house style |
+| Use numerals before units of measure | "a 4-mile trail," "6 feet tall" |
 | Always use numerals for addresses | "123 Main St." |
 | Always use numerals for money | "$5 million" not "five million dollars" |
 | Spell out first through ninth for ordinals | "first place" but "10th anniversary" |
 
-**Exception:** Never start a sentence with a numeral. Rewrite or spell out.
+**Start of a sentence:** Spell out the number or rewrite. A year can start a sentence as a numeral ("2026 was the driest year on record"), and so can a number-letter name such as 401(k) or 4K.
 
 ### Titles and names
 
@@ -82,7 +83,6 @@ Write like a professional journalist. Follow AP Style. Keep it tight.
 
 | Use | Instead of |
 |-----|-----------|
-| more than | over (for quantities) |
 | fewer | less (for countable items) |
 | less | fewer (for mass nouns) |
 | that | which (for restrictive clauses) |
@@ -90,6 +90,20 @@ Write like a professional journalist. Follow AP Style. Keep it tight.
 | said | stated, remarked, noted |
 | about | approximately |
 | because | due to the fact that |
+
+"Over" and "more than" are both correct for quantities. AP dropped the distinction in 2014. Change "over" only if the publication's house style requires it.
+
+### Changes in the 2026 AP Stylebook
+
+The 58th edition was published May 28, 2026. These are the changes AP announced publicly; the full list needs a subscription.
+
+- "Healthcare" and "primetime" are one word.
+- Use "crash" instead of "accident" when someone may have been negligent.
+- The past tense of "pet" is "petted."
+- New or changed guidance covers Native Americans and Indigenous people, "woke," "dox," initials, brand names, and periods in bulleted lists.
+- The artificial intelligence chapter is longer. It adds terms such as "AI slop" and "vibe coding."
+
+Merriam-Webster has been AP's primary dictionary since the 2024 edition.
 
 ### Restrictive vs. nonrestrictive clauses
 
@@ -125,7 +139,7 @@ Write like a professional journalist. Follow AP Style. Keep it tight.
 ### Abbreviations
 - Spell out on first reference, then abbreviate
 - Don't use periods in most abbreviations: FBI, CIA, NATO
-- State abbreviations: Use postal codes (NY, CA) only with full addresses; otherwise use AP abbreviations or spell out
+- States: Spell out the name in body text. Use AP abbreviations (N.J., Calif.) in datelines, photo captions and credits, lists, and party affiliation. Use postal codes (NJ, CA) only with a full address. Never abbreviate Alaska, Hawaii, Idaho, Iowa, Maine, Ohio, Texas, or Utah
 
 ## Ledes (opening paragraphs)
 
@@ -219,7 +233,7 @@ Most important information first. Answer the key questions:
 
 Different publications have their own style guides that override AP Style. Common variations:
 
-- Oxford comma (AP doesn't use it; many publications do, verify with your editor)
+- Serial comma (AP leaves it out of a simple series, but uses it when an item contains "and" or the meaning is unclear; many publications always use it)
 - Courtesy titles (AP doesn't use them; NYT does)
 - Web style (AP merged "web site" to "website" in 2010; some legacy guides still split it)
 

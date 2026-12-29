@@ -1,21 +1,19 @@
 ---
 name: interview-transcription
-description: Transcription, recording management, and quote extraction. Use when processing audio/video or generating timestamped transcripts.
+description: Record, transcribe, and verify interviews. Covers WhisperX with speaker labels, tool choice for sensitive audio, timestamped transcripts, and quote checks. Use when working with interview audio or video. To pull decisions and tasks from a meeting, use meeting-transcript-actions.
 ---
 
-# Interview transcription and management
+# Interview transcription
 
-Practical workflows for journalists managing interviews from preparation through publication.
+Turn a recording into a transcript that a fact-checker can trust. The recording is the evidence. The transcript is an index to it.
 
-## When to activate
+## Choose the tool by risk first
 
-- Preparing questions for an interview
-- Processing audio/video recordings
-- Creating or managing transcripts
-- Organizing notes from multiple sources
-- Building a source relationship database
-- Generating timestamped quotes for fact-checking
-- Converting recordings to publishable quotes
+| Material | Use |
+|----------|-----|
+| Confidential source, unpublished legal or medical detail | A local tool on an encrypted computer. No cloud service |
+| Sensitive but on the record | Local tool, or a cloud service that your newsroom approved in writing |
+| Public event or press conference | Any tool |
 
 ## Recording setup for transcription
 
@@ -41,73 +39,50 @@ RECORDING_SETTINGS = {
 
 ## Transcription workflows
 
-### Automated transcription pipeline
+### Local transcription with speaker labels
 
-Vanilla OpenAI Whisper transcribes audio to text but does **not** assign speaker labels. To get diarized output ("Speaker 1:" / "Speaker 2:" / etc.) you need a tool that combines Whisper with a diarization model, typically **WhisperX** (`m-bain/whisperX`), which wraps faster-whisper transcription with pyannote.audio diarization and produces word-level timestamps with speaker IDs in one pass.
+[WhisperX](https://github.com/m-bain/whisperX) adds word timestamps and speaker labels to Whisper. Checked with version 3.8.6, which needs Python 3.10 to 3.13.
 
-```python
-from pathlib import Path
-import subprocess
-import json
+1. Install it in its own environment: `pip install whisperx`. Install `ffmpeg` too.
+2. Sign in to Hugging Face and accept the terms of [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1), the default speaker model. Older guides name the 3.1 model.
+3. Put a read-only token in the `HF_TOKEN` environment variable. Do not write it in a script or a command.
 
-def transcribe_interview(
-    audio_path: str,
-    output_dir: str = "./transcripts",
-    diarize: bool = True,
-    hf_token: str | None = None,
-    min_speakers: int = 2,
-    max_speakers: int = 2,
-) -> dict:
-    """
-    Transcribe an interview using WhisperX (Whisper + pyannote diarization).
-    Returns a transcript with word-level timestamps and speaker labels.
-
-    Diarization needs a Hugging Face token with access to the pyannote
-    speaker-diarization-3.1 model. Accept the model EULA at
-    huggingface.co/pyannote/speaker-diarization-3.1 once, then pass the token.
-    """
-    Path(output_dir).mkdir(exist_ok=True)
-
-    cmd = [
-        'whisperx', audio_path,
-        '--model', 'large-v3',
-        '--output_format', 'json',
-        '--output_dir', output_dir,
-        '--language', 'en',
-        '--compute_type', 'int8',     # CPU-friendly; use 'float16' on GPU
-        '--min_speakers', str(min_speakers),
-        '--max_speakers', str(max_speakers),
-    ]
-
-    if diarize:
-        cmd.append('--diarize')
-        if hf_token:
-            cmd += ['--hf_token', hf_token]
-
-    subprocess.run(cmd, check=True, capture_output=True)
-
-    json_path = Path(output_dir) / f"{Path(audio_path).stem}.json"
-    with open(json_path) as f:
-        return json.load(f)
-
-def format_for_editing(transcript: dict) -> str:
-    """Convert to journalist-friendly format with timestamps."""
-    lines = []
-    for segment in transcript.get('segments', []):
-        timestamp = format_timestamp(segment['start'])
-        text = segment['text'].strip()
-        lines.append(f"[{timestamp}] {text}")
-    return '\n\n'.join(lines)
-
-def format_timestamp(seconds: float) -> str:
-    """Convert seconds to HH:MM:SS format."""
-    h = int(seconds // 3600)
-    m = int((seconds % 3600) // 60)
-    s = int(seconds % 60)
-    return f"{h:02d}:{m:02d}:{s:02d}"
+```bash
+whisperx interview.wav --model large-v3 --language en --diarize \
+  --min_speakers 2 --max_speakers 2 \
+  --compute_type int8 --output_format json --output_dir transcripts
 ```
 
-**Falling back to plain Whisper.** If diarization is overkill or you can't get a Hugging Face token, drop the `--diarize` flag, the model still produces accurate timestamped transcription and you label speakers manually based on context. `faster-whisper` (CTranslate2 backend) is the speed-optimized variant and works the same way at the CLI. `whisper.cpp` is the C++ port for resource-constrained machines (Raspberry Pi, older laptops); it doesn't include diarization but runs the small/medium models on CPU comfortably.
+Use `--compute_type float16` on an NVIDIA GPU. Leave out `--diarize` if you do not need speaker labels; then no token is necessary. The models download once, and the audio stays on your computer.
+
+This turns the JSON into a readable transcript with speaker labels:
+
+```python
+import json
+from pathlib import Path
+
+
+def clock(seconds: float) -> str:
+    total = int(seconds)
+    return f"{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
+
+
+def readable(json_path: str) -> str:
+    segments = json.loads(Path(json_path).read_text(encoding="utf-8"))["segments"]
+    return "\n\n".join(
+        f"[{clock(s['start'])}] {s.get('speaker', 'UNKNOWN')}: {s['text'].strip()}"
+        for s in segments
+    )
+```
+
+Replace `SPEAKER_00` with a name only after you listen to each voice. For several recordings, run one at a time. Each copy of `large-v3` needs several gigabytes of memory, and two files with the same name overwrite each other's output.
+
+### Errors to expect
+
+- **Invented text.** Whisper can write fluent sentences that nobody said, most often in silence, noise, or music. A [2024 study](https://arxiv.org/abs/2402.08021) found this in about 1% of samples. Check every passage near a long pause.
+- **Lost negatives and numbers.** "Can" and "can't," and "15" and "50," change a story. Listen again.
+- **Names.** Correct them from a document, not from the sound.
+- **Wrong speaker.** Labels fail when people talk over each other.
 
 ### Manual transcription template
 
@@ -140,63 +115,9 @@ For sensitive interviews or when AI transcription fails:
 - [00:01:42] "Quote that stands out" - context: [why it matters]
 ```
 
-## Quote extraction and verification
+## Quotes
 
-### Pull quotes workflow
-
-```python
-from dataclasses import dataclass
-from typing import Optional
-import re
-
-@dataclass
-class Quote:
-    text: str
-    timestamp: str
-    speaker: str
-    context: str
-    verified: bool = False
-    used_in: Optional[str] = None
-
-class QuoteBank:
-    """Manage quotes from interview transcripts."""
-
-    def __init__(self):
-        self.quotes = []
-
-    def extract_quote(self, transcript: str, start_time: str,
-                      end_time: str, speaker: str, context: str) -> Quote:
-        """Extract and store a quote with metadata."""
-        # Pull text between timestamps
-        pattern = rf'\[{re.escape(start_time)}\](.+?)(?=\[\d|$)'
-        match = re.search(pattern, transcript, re.DOTALL)
-
-        if match:
-            text = match.group(1).strip()
-            quote = Quote(
-                text=text,
-                timestamp=start_time,
-                speaker=speaker,
-                context=context
-            )
-            self.quotes.append(quote)
-            return quote
-        return None
-
-    def verify_quote(self, quote: Quote, audio_path: str) -> bool:
-        """Mark quote as verified against original recording."""
-        # In practice: listen to audio at timestamp, confirm accuracy
-        quote.verified = True
-        return True
-
-    def export_for_story(self) -> str:
-        """Export verified quotes ready for publication."""
-        output = []
-        for q in self.quotes:
-            if q.verified:
-                output.append(f'"{q.text}"\n- {q.speaker}\n[Timestamp: {q.timestamp}]')
-        return '\n\n'.join(output)
-```
+Log each quote that you may publish: exact words, speaker, start and end time, the question that it answers, and the recording file. Mark a quote "checked" only after a person listens to it in the recording. No script can do that step.
 
 ### Quote accuracy checklist
 
@@ -211,139 +132,10 @@ Before publishing any quote:
 - [ ] Source approved quote (if agreement made)
 ```
 
-## Source management database
+## Audio from video
 
-### Interview tracking schema
-
-```python
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import List, Optional
-from enum import Enum
-
-class SourceStatus(Enum):
-    ACTIVE = "active"           # Currently engaged
-    DORMANT = "dormant"         # Not recently contacted
-    DECLINED = "declined"       # Refused to participate
-    OFF_RECORD = "off_record"   # Background only
-
-class InterviewType(Enum):
-    ON_RECORD = "on_record"
-    BACKGROUND = "background"
-    DEEP_BACKGROUND = "deep_background"
-    OFF_RECORD = "off_record"
-
-@dataclass
-class Source:
-    name: str
-    organization: str
-    contact_info: dict  # email, phone, signal, etc.
-    beat: str
-    status: SourceStatus = SourceStatus.ACTIVE
-    interviews: List['Interview'] = field(default_factory=list)
-    notes: str = ""
-
-    # Relationship tracking
-    first_contact: Optional[datetime] = None
-    trust_level: int = 1  # 1-5 scale
-
-@dataclass
-class Interview:
-    source: str
-    date: datetime
-    interview_type: InterviewType
-    recording_path: Optional[str] = None
-    transcript_path: Optional[str] = None
-    story_slug: Optional[str] = None
-    key_quotes: List[str] = field(default_factory=list)
-    follow_up_needed: bool = False
-    notes: str = ""
-```
-
-### Quick source lookup
-
-```python
-def find_sources_for_story(sources: List[Source], topic: str,
-                           beat: str = None) -> List[Source]:
-    """Find relevant sources for a new story."""
-    matches = []
-    for source in sources:
-        # Filter by beat if specified
-        if beat and source.beat != beat:
-            continue
-        # Only suggest active sources
-        if source.status != SourceStatus.ACTIVE:
-            continue
-        # Check if they've spoken on similar topics
-        for interview in source.interviews:
-            if topic.lower() in interview.notes.lower():
-                matches.append(source)
-                break
-
-    # Sort by trust level
-    return sorted(matches, key=lambda s: s.trust_level, reverse=True)
-```
-
-## Audio/video processing
-
-### Batch processing multiple recordings
-
-```python
-from pathlib import Path
-from concurrent.futures import ProcessPoolExecutor
-import json
-
-def batch_transcribe(recordings_dir: str, output_dir: str) -> dict:
-    """Process all recordings in a directory."""
-    recordings = list(Path(recordings_dir).glob('*.wav')) + \
-                 list(Path(recordings_dir).glob('*.mp3')) + \
-                 list(Path(recordings_dir).glob('*.m4a'))
-
-    results = {}
-
-    with ProcessPoolExecutor(max_workers=4) as executor:
-        futures = {
-            executor.submit(transcribe_interview, str(rec), output_dir): rec
-            for rec in recordings
-        }
-
-        for future in futures:
-            rec = futures[future]
-            try:
-                transcript = future.result()
-                results[rec.name] = {
-                    'status': 'success',
-                    'transcript': transcript
-                }
-            except Exception as e:
-                results[rec.name] = {
-                    'status': 'error',
-                    'error': str(e)
-                }
-
-    return results
-```
-
-### Video interview extraction
-
-```python
-import subprocess
-
-def extract_audio_from_video(video_path: str, output_path: str = None) -> str:
-    """Extract audio track from video for transcription."""
-    if output_path is None:
-        output_path = video_path.rsplit('.', 1)[0] + '.wav'
-
-    subprocess.run([
-        'ffmpeg', '-i', video_path,
-        '-vn',  # No video
-        '-acodec', 'pcm_s16le',  # WAV format
-        '-ar', '44100',  # Sample rate
-        '-ac', '1',  # Mono
-        output_path
-    ], check=True)
-
-    return output_path
+```bash
+ffmpeg -i interview.mp4 -vn -ac 1 -ar 16000 -c:a pcm_s16le interview.wav
 ```
 
 ## Legal and ethical considerations
@@ -378,25 +170,28 @@ def extract_audio_from_video(video_path: str, output_path: str = None) -> str:
 
 ### Recording-consent jurisdiction
 
-For the per-state breakdown of one-party vs. all-party consent, hidden-recording rules, and federal preemption, use the **interview-prep** skill (which points to the Reporters Committee for Freedom of the Press *Reporter's Recording Guide*, the authoritative continuously-updated source).
+For the per-state breakdown of one-party vs. all-party consent, hidden-recording rules, and federal preemption, use the **interview-prep** skill.
 
-**Always get explicit consent on recording** regardless of jurisdiction. Note the consent verbatim at the head of every transcript file (timestamp, speaker, response). This protects you legally everywhere and gives the fact-checker a clean starting point.
+**Always get explicit consent on recording** regardless of jurisdiction. Note the consent verbatim at the head of every transcript file (timestamp, speaker, response). Recorded consent is your best protection in every state, and it gives the fact-checker a clean starting point.
 
-## Tools and resources
+## Tools
 
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| OpenAI Whisper | Local transcription, no diarization | Free, runs offline. `large-v3` is the current best model |
-| WhisperX | Whisper + speaker diarization | `m-bain/whisperX`. Free. Word-level timestamps with speaker IDs. Needs a Hugging Face token for the pyannote model |
-| faster-whisper | Speed-optimized Whisper | CTranslate2 backend. ~4x faster than vanilla Whisper at the same accuracy. Used internally by WhisperX |
-| whisper.cpp | CPU-friendly Whisper port | C++ implementation. Runs the small/medium models on a Raspberry Pi |
-| pyannote.audio | Standalone speaker diarization | Use directly when you already have transcripts from another source |
-| MacWhisper / Buzz | GUI wrappers for Whisper | macOS / cross-platform GUIs for journalists who don't want a CLI |
-| Otter.ai | Cloud transcription, real-time | Verify privacy posture before using with sensitive sources, Otter Pilot has historically joined meetings unannounced and indexed transcripts; check current settings |
-| Descript | Edit audio like text | Good for pulling clips. Cloud-hosted |
-| Rev (human + AI) | Human transcription for sensitive material | Slower, more accurate. Cloud-hosted |
-| Trint | Journalist-focused, collaboration | Cloud-hosted. Has team features |
-| oTranscribe | Free web-based manual transcription aid | Local-only (browser); no upload. Good for off-the-record material you can't hand to a cloud service |
+Checked December 29, 2026.
+
+| Tool | Runs | Notes |
+|------|------|-------|
+| WhisperX | Local | Whisper with word timestamps and speaker labels |
+| faster-whisper | Local | Up to 4 times faster than the original Whisper code. WhisperX uses it |
+| whisper.cpp | Local | Works on older computers without a GPU. No speaker names |
+| MacWhisper, Buzz | Local | Desktop apps for people who do not use a command line. New Buzz versions need Apple silicon on a Mac |
+| oTranscribe | Browser | Free player for typing a transcript by hand. The audio stays in your browser |
+| Otter | Cloud | Its assistant can join meetings on its own; check that setting. A federal privacy lawsuit over its recording practices was still active in 2026 |
+| Descript, Trint | Cloud | Text-based editing and team features |
+| Rev | Cloud | Offers human transcription. People at the company hear the audio |
+
+**Whisper models:** `large-v3` is the most accurate Whisper model, and `large-v3-turbo` is much faster with a small loss. Newer open models score better on public tests, but some give no timestamps or speaker labels. Test any new model on 10 minutes of your own audio, with your accents and room noise, before you switch.
+
+Before you use a cloud service, find three answers in its current terms: who can hear or read the file, whether it trains models on your data, and how you delete it.
 
 ## Related skills
 
@@ -407,16 +202,3 @@ For the per-state breakdown of one-party vs. all-party consent, hidden-recording
 - **foia-requests**, Get documents to inform interview questions
 - **data-journalism**, Analyze data sources mentioned in interviews
 - **newsroom-style**, Convert verbatim quotes into AP-style copy for publication
-
----
-
-## Skill metadata
-
-| Field | Value |
-|-------|-------|
-| version | 1.0.0 |
-| created | 2025-12-26 |
-| updated | 2026-05-08 |
-| author | Joe Amditis |
-| domain | journalism, research |
-| complexity | intermediate |

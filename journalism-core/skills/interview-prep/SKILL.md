@@ -1,6 +1,6 @@
 ---
 name: interview-prep
-description: Interview preparation and recording-consent law. Use for research, question frameworks, one-party or all-party consent rules.
+description: "Prepare for a journalism interview: background research, questions, attribution terms, and one-party or all-party recording-consent law. Use before an interview. For audio, transcripts, and quotes afterward, use interview-transcription."
 ---
 
 # Interview preparation
@@ -139,13 +139,22 @@ Every interview should be built to answer:
 
 State recording-consent law is jurisdiction-specific and shifts. Some states distinguish telephone from in-person recording; others treat electronic communications under a separate statute; case law in several states (e.g., Massachusetts, Michigan, Connecticut) has narrowed or expanded the original statutory rule.
 
-**The single most reliable reference is the Reporters Committee for Freedom of the Press *Reporter's Recording Guide*** at `rcfp.org/reporters-recording-guide`. It is maintained continuously and provides per-state breakdowns covering one-party vs. all-party consent, phone-vs-in-person distinctions, hidden-recording rules, and federal preemption.
+**Start with the Reporters Committee's [Reporter's Recording Guide](https://reporterscommittee.org/reporters-recording-guide).** It covers one-party and all-party consent, phone and in-person rules, and hidden cameras for each state. Many state pages were last updated between 2019 and 2023, so read the current statute too. The guide's Oregon page is out of date (see below).
 
 **General categories:**
 
 - **One-party consent (federal default).** You can record without telling the other person if you are a party to the conversation. You *should* tell them anyway for ethical reasons.
-- **All-party (two-party) consent.** All participants must consent. As of 2025-2026 this category includes (non-exhaustive, verify against RCFP before relying): California, Florida, Illinois, Maryland, Massachusetts, Montana, Nevada, New Hampshire, Pennsylvania, Washington. Several other states (Connecticut, Michigan, Oregon, Delaware, Vermont, Hawaii) apply two-party rules in some contexts but not all, RCFP has the per-context details.
-- **Cross-state calls.** When the parties are in different states, the stricter state's law generally controls. If you are in a one-party state interviewing someone in a two-party state, get consent.
+- **All-party (two-party) consent.** Every participant must consent, at least for private conversations: California, Florida, Illinois, Maryland, Massachusetts, Montana, New Hampshire, Pennsylvania, Washington.
+- **Mixed rules.** Check the statute for the exact situation:
+  - Connecticut, separate rules for phone calls and in-person conversations
+  - Delaware, conflicting statutes; get consent from everyone
+  - Hawaii, extra rules for hidden devices in private places
+  - Maine, extra rules in private places
+  - Michigan, the statute reads as all-party, but courts have let a participant record; the state Supreme Court has not ruled
+  - Missouri, extra rules for in-person recording
+  - Nevada, all-party for phone calls, one-party in person
+  - Oregon, one-party for phone calls, notice to everyone in person. The full 9th Circuit upheld the in-person rule in 2025, and the U.S. Supreme Court declined the case on Oct. 6, 2025
+- **Cross-state calls.** When the parties are in different states, do not assume that your own state's law controls. Follow the stricter law and get consent.
 
 **Always do, regardless of jurisdiction:**
 
@@ -153,7 +162,7 @@ State recording-consent law is jurisdiction-specific and shifts. Some states dis
 - Get affirmative consent on the recording itself.
 - Note the consent in your notes.
 
-This protects you legally everywhere and is the ethical baseline.
+This is the ethical baseline and your best protection in every state. It does not replace a check of the law for hidden recording.
 
 ### Consent template
 
@@ -178,6 +187,8 @@ I'm recording this conversation. Do I have your permission to record?"
 
 ## Attribution guidelines
 
+People use these terms in different ways. Agree on what each one means before the source speaks. The definitions below follow [AP's](https://www.ap.org/about/news-values-and-principles/telling-the-story/).
+
 ### On the record (default)
 - Everything can be published with full name and title
 - This is the standard expectation unless otherwise agreed
@@ -188,13 +199,13 @@ I'm recording this conversation. Do I have your permission to record?"
 - Confirm exact wording before interview ends
 
 ### Deep background
-- Information can guide reporting but cannot be attributed at all
+- Information can be used, but with no attribution at all, not even a general description
 - Verify independently before publishing
 - Rarely appropriate, push for at least background
 
 ### Off the record
 - Information is for your knowledge only
-- Cannot be published or used to seek confirmation elsewhere
+- Cannot be published. AP lets a reporter pursue the same information with other sources, if that does not expose the first source. Some sources expect more, so agree on this point
 - Agree to this BEFORE they share information, not after
 - If they say something on the record then try to take it off, you can refuse
 

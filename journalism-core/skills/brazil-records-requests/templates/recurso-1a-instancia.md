@@ -13,9 +13,9 @@ Executivo federal, o silêncio segue a reclamação dos arts. 22 e 23 do Decreto
 Decree 7.724/2012 complaint route. Check local rules for other bodies.*
 
 **Destinatário:** autoridade hierarquicamente superior à que proferiu a decisão.
-No Fala.BR isso é automático, basta acionar "Recorrer".
-*Addressee: the authority immediately above the one who decided. Fala.BR routes
-this automatically.*
+No Informa.BR, use a opção de recurso do próprio pedido.
+*Addressee: the authority immediately above the one who decided. On Informa.BR,
+use the appeal option on the request itself.*
 
 ---
 
@@ -40,9 +40,10 @@ O pedido solicitou [RESUMO EM UMA FRASE]. A resposta recebida
 **a) Negativa por pedido genérico (art. 13, I, do Decreto 7.724/2012)**
 
 O pedido identificou o documento pretendido, o órgão detentor e o recorte
-temporal, não se enquadrando na hipótese de pedido genérico. A jurisprudência
-administrativa da CGU é firme no sentido de que a alegação de generalidade
-exige demonstração concreta, não bastando a mera afirmação.
+temporal, não se enquadrando na hipótese de pedido genérico. A decisão não
+indicou qual elemento do pedido impediria a sua compreensão. [SE HOUVER: cite
+um precedente da CGU sobre o mesmo fundamento, com o número do processo,
+localizado em buscaprecedentes.cgu.gov.br.]
 
 **b) Negativa por trabalho adicional (art. 13, III, do Decreto 7.724/2012)**
 

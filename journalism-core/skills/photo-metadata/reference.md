@@ -4,7 +4,7 @@ Detail behind `SKILL.md`. Load when you need the exact tag, a byte limit, the Di
 
 This is the full hand-write reference for `exiftool`. `embed.py` in this directory automates the subset of these fields exposed in its JSON manifest (see `SKILL.md`); the rest, `By-lineTitle`, `Source`, `ObjectName`, the AI-system fields, and any other tag without a manifest key, you write by hand.
 
-Current as of the **IPTC Photo Metadata Standard 2025.1** (Nov 2025; Core schema 1.5, Extension schema 1.9) and **exiftool 13.5x** (mid-2026). The AI-system fields (below) need exiftool ≥ 13.40; everything else here works on older builds. Standards move, re-check `iptc.org/standards/photo-metadata/` and `exiftool.org` when precision matters.
+Current as of the **IPTC Photo Metadata Standard 2025.1** (Nov 2025; Core schema 1.5, Extension schema 1.9) and **exiftool 13.68** (production release, December 2026). The AI-system fields (below) need exiftool ≥ 13.40; everything else here works on older builds. Standards move, re-check `iptc.org/standards/photo-metadata/` and `exiftool.org` when precision matters.
 
 ## Why three metadata layers, and which one wins
 
@@ -14,7 +14,7 @@ A JPEG can carry the same fact in three places. Write all three; `exiftool` keep
 - **IPTC-IIM**, the legacy newsroom block. Photo Mechanic and wire intake still read it, so write it as a compatibility copy, but it is byte-limited (below), not UTF-8 by default (needs `-codedcharacterset=utf8`), and **not defined at all in HEIC/AVIF/WebP/PNG** (see the format table). On those formats, write XMP + EXIF only.
 - **EXIF**, written by the camera (shot time, model, exposure). Survives tools that strip everything else. Holds `Artist`, `Copyright`, `ImageDescription`, and the authoritative `DateTimeOriginal`.
 
-To write all three consistently in one shot without listing each tag, exiftool's **MWG composite tags** apply the Metadata Working Group reconciliation rules: `-MWG:Description=`, `-MWG:Creator=`, `-MWG:Copyright=`, `-MWG:Keywords=`, `-MWG:City=` etc. each update the IIM, XMP, and EXIF copies together. Handy for scripts; the explicit per-layer tags below give you finer control.
+To write all three consistently in one shot without listing each tag, exiftool's **MWG composite tags** apply the Metadata Working Group reconciliation rules: `-MWG:Description=`, `-MWG:Creator=`, `-MWG:Copyright=`, `-MWG:Keywords=`, `-MWG:City=` etc. each update the XMP and EXIF copies, and the IIM copy when the file already has an IPTC block. Handy for scripts; the explicit per-layer tags below give you finer control.
 
 ## Field map
 
@@ -55,7 +55,7 @@ exiftool "-IPTC:DateCreated<EXIF:DateTimeOriginal" "-IPTC:TimeCreated<EXIF:DateT
 
 ## IPTC-IIM byte limits
 
-IIM fields are byte-capped; exiftool truncates silently unless you pass `-m` (and even then it warns). XMP has no limit, so put the short form in IPTC and the full form in XMP.
+IIM fields are byte-capped. By default exiftool cuts a long value and prints a warning. With `-m` it prints nothing and writes the full value, which is out of spec and can break a strict reader. XMP has no limit, so put the short form in IPTC and the full form in XMP.
 
 | Field | Max bytes |
 |-------|-----------|
@@ -105,7 +105,7 @@ The three to know cold: fully AI → `trainedAlgorithmicMedia`; a real photo AI-
 
 **Retired terms, do not write** (they still resolve when reading legacy files): `minorHumanEdits` (→ `humanEdits`), `digitalArt` (→ `digitalCreation`), `softwareImage` (dropped as too vague).
 
-Who acts on it: **Meta** (Facebook/Instagram/Threads) and **Google** read `DigitalSourceType` (and C2PA carrying the same value) to apply AI-content labels; generators like OpenAI, Adobe Firefly, and Google's image tools write it at creation. The same vocabulary appears inside C2PA manifests, so a value written here matches the signed one. The EU AI Act (Article 50) makes machine-readable AI disclosure a legal duty with enforcement from **August 2026**.
+Who acts on it: **Meta** (Facebook/Instagram/Threads) and **Google** read `DigitalSourceType` (and C2PA carrying the same value) to apply AI-content labels; generators like OpenAI, Adobe Firefly, and Google's image tools write it at creation. The same vocabulary appears inside C2PA manifests, so a value written here matches the signed one. Article 50 of the EU AI Act makes machine-readable marking a duty for providers of AI generators. It has applied since **August 2, 2026**, with a deadline of **December 2, 2026** for generators that were already on the market ([Article 111(4)](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-111)).
 
 ### AI system and prompt fields (IPTC 2025.1, exiftool ≥ 13.40)
 
@@ -146,7 +146,7 @@ CC deed URLs: `by/4.0`, `by-sa/4.0`, `by-nc/4.0`, `by-nc-sa/4.0`, `by-nd/4.0`, `
 
 ### Google Images "Licensable" badge and PLUS licensor fields
 
-Google Images shows a "Licensable" badge and a "Get this image on …" link when the file carries a web statement plus a licensor. Confirmed active in 2025–2026.
+Google Images shows a "Licensable" badge and a "Get this image on …" link when the file carries a web statement of rights. A licensor URL is recommended and powers the link. Confirmed active in December 2026.
 
 ```bash
 exiftool \
@@ -223,7 +223,7 @@ Cautions to state plainly to any newsroom:
 
 - **Editing metadata invalidates the credential.** The hard binding hashes the asset, metadata included, so any `exiftool` write to a signed file, including the tagging and GPS-stripping in this skill, leaves the manifest embedded but no longer valid. Preserving the JUMBF box is not enough. Keep the signed original untouched and do metadata work on a derivative you re-sign with `c2patool`, or state that the embedded credential no longer validates. Do not tag a signed original and call its credential good.
 - **A valid credential proves a signature and a chain, not truth.** A camera will sign a photo of a screen; a manifest can be forged with a mis-issued cert; certificate revocation checking is optional in the spec and validators have disagreed in practice (e.g., a revoked Nikon signing cert in late 2025). Verify the *signer identity*, not merely that a credential exists.
-- **Adoption is emerging, not universal.** Cameras (Leica M11-P, Nikon Z6III via firmware + Nikon's authenticity service, Sony Alpha via Camera Verify, Canon) and agencies (AFP, AP, BBC pilots) are shipping it, but claims that wire services "require" signed credentials on all images are overstated, treat provenance as a growing practice.
+- **Adoption is emerging, not universal.** Cameras (some Leica, Sony, and Canon models; Nikon suspended its Z6III service in September 2025) and agencies (AFP, AP, BBC pilots) are shipping it, but claims that wire services "require" signed credentials on all images are overstated, treat provenance as a growing practice.
 - **Durability.** Because platforms strip the embedded manifest, "Durable Content Credentials" add an invisible watermark (Digimarc, in the C2PA spec since 2.1) and a content fingerprint so a stripped credential can be recovered from a manifest store. Don't count on the embedded manifest alone surviving a trip through social media.
 
 ## Location privacy, stripping GPS
@@ -238,7 +238,7 @@ exiftool -a -G1 -gps:all "-xmp:GPS*" photo.jpg   # verify: must print nothing
 
 Clear the whole XMP GPS set with the `-xmp:GPS*=` wildcard, not just `GPSLatitude`/`GPSLongitude`/`GPSAltitude`: exiftool's EXIF→XMP GPS mapping can also populate `GPSDestLatitude`/`GPSDestLongitude` and `GPSImgDirection`, and a destination coordinate left behind still leaks a location. The `*` is quoted so the shell passes it to exiftool rather than globbing it.
 
-Keep a full-GPS archival master, locked internally, where coordinates are editorial evidence (geolocation, verification, accountability). Publish the stripped copy. `embed.py --strip-gps` applies this to every file in a tagged folder. Note that a blunt `exiftool -all=` also removes the ICC color profile (colors shift), the EXIF orientation (image may display rotated), and any C2PA credential, for a targeted scrub prefer `-gps:all=`; for a full strip that keeps color, add `--icc_profile:all=` back: `exiftool -all= --icc_profile:all= -overwrite_original photo.jpg`.
+Keep a full-GPS archival master, locked internally, where coordinates are editorial evidence (geolocation, verification, accountability). Publish the stripped copy. `embed.py --strip-gps` applies this to every file in a tagged folder. Note that a blunt `exiftool -all=` also removes the ICC color profile (colors shift), the EXIF orientation (image may display rotated), and any C2PA credential, for a targeted scrub prefer `-gps:all=`; for a full strip that keeps color, copy it back in the same command: `exiftool -all= -tagsfromfile @ -icc_profile -overwrite_original photo.jpg`.
 
 ## Formats: where IIM, XMP, and EXIF live
 
@@ -251,7 +251,7 @@ Keep a full-GPS archival master, locked internally, where coordinates are editor
 | WebP | ✓ | ✓ | **✗** | **XMP + EXIF only** (confirm downstream reads WebP XMP) |
 | PNG | ✓ (eXIf) | ✓ | limited | **XMP + EXIF**; IIM not standard |
 
-exiftool reads and writes all of these. On the no-IIM formats, an `-IPTC:*` write is silently dropped (exiftool writes only the XMP copy), so target the `XMP-*` equivalents. `embed.py` writes both blocks and, on read-back, accepts the IIM tag *or* its XMP twin for byline, caption, and keywords: a valid XMP-only write on HEIC/AVIF/WebP passes rather than false-failing, while a tag that landed in neither layer still fails.
+exiftool reads and writes all of these. WebP drops an `-IPTC:*` write (exiftool writes only the XMP copy). PNG accepts it as a non-standard block that most software ignores. On these formats, target the `XMP-*` equivalents. `embed.py` writes both blocks and, on read-back, accepts the IIM tag *or* its XMP twin for byline, caption, and keywords: a valid XMP-only write on HEIC/AVIF/WebP passes rather than false-failing, while a tag that landed in neither layer still fails.
 
 ## Social platforms strip metadata
 

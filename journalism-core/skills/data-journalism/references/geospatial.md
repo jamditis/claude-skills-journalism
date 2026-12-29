@@ -6,203 +6,103 @@
 
 **Best for:** U.S. addresses only. Returns Census geography (tract, block, FIPS codes) along with coordinates, essential for joining with Census demographic data.
 
-**Pros:** Completely free with no API key required. Returns Census geographies (state/county FIPS, tract, block) that let you join with ACS/decennial Census data. Good match rates for standard U.S. addresses.
+**Pros:** Free, with no API key. Returns coordinates and the state, county, tract, and block codes that join to Census data.
 
-**Cons:** Limited to 10,000 addresses per batch. U.S. addresses only. Slower than commercial alternatives. Lower match rates for non-standard addresses (PO boxes, rural routes, new construction).
-
-**Use when:** You need to geocode nicely formatted U.S. addresses or you don't have budget for a paid service.
+**Cons:** U.S. addresses only, up to 10,000 in each batch. Weaker on PO boxes, rural routes, and new buildings.
 
 ```python
-# pip install censusgeocode
-# (the older `censusbatchgeocoder` package on PyPI hasn't been updated since 2017
-# and is unmaintained, use `censusgeocode` instead, which wraps the same Census
-# batch endpoint and is actively maintained.)
-
+# pip install censusgeocode pandas
 import censusgeocode as cg
 import pandas as pd
 
-# DataFrame must have columns matching the *_col parameters below
-# (defaults: id, address, city, state, zipcode). If your CSV uses
-# different names like 'street' or 'zip', pass them via address_col=,
-# zipcode_col=, etc. internally these are renamed to the keys the
-# Census API expects ('address', 'zip', etc.) before the request.
-# (state and zipcode are optional but improve match rates)
+FIELDS = ["id", "street", "city", "state", "zip"]   # the only keys addressbatch accepts
 
-def census_geocode(
-    df: pd.DataFrame,
-    id_col: str = 'id',
-    address_col: str = 'address',
-    city_col: str = 'city',
-    state_col: str = 'state',
-    zipcode_col: str = 'zipcode',
-    chunk_size: int = 9999,
-) -> pd.DataFrame:
-    """
-    Geocode a DataFrame using the U.S. Census batch geocoder.
-    Automatically handles datasets larger than 10,000 rows by chunking.
 
-    Returns DataFrame with the documented batch-endpoint fields:
-        id, address, match, matchtype, parsed, tigerlineid, side, lat, lon
+def census_geocode(df, id_col="id", street_col="street", city_col="city",
+                   state_col="state", zip_col="zip", chunk_size=9999):
+    """Adds match, matchtype, parsed, lat, lon, statefp, countyfp, tract, block."""
+    send = df.rename(columns={id_col: "id", street_col: "street", city_col: "city",
+                              state_col: "state", zip_col: "zip"})[FIELDS].fillna("").astype(str)
+    rows = []
+    for i in range(0, len(send), chunk_size):
+        rows += cg.addressbatch(send.iloc[i:i + chunk_size].to_dict("records"), returntype="geographies")
+    return pd.DataFrame(rows)
 
-    The batch endpoint does not return state/county/tract FIPS codes.
-    For census-geography output, use the per-address helper below
-    (`cg.onelineaddress(addr, returntype='geographies')`) on the matched
-    rows, or call `cg.address(...)` per row.
-    """
-    col_map = {id_col: 'id', address_col: 'address', city_col: 'city'}
-    if state_col and state_col in df.columns:
-        col_map[state_col] = 'state'
-    if zipcode_col and zipcode_col in df.columns:
-        col_map[zipcode_col] = 'zip'
 
-    renamed_df = df.rename(columns=col_map)
-    records = renamed_df.to_dict('records')
-
-    if len(records) <= chunk_size:
-        return pd.DataFrame(cg.addressbatch(records))
-
-    all_results = []
-    for i in range(0, len(records), chunk_size):
-        chunk = records[i:i + chunk_size]
-        print(f"Geocoding rows {i:,} to {i + len(chunk):,} of {len(records):,}...")
-        try:
-            all_results.extend(cg.addressbatch(chunk))
-        except Exception as e:
-            print(f"Error on chunk starting at {i}: {e}")
-            for record in chunk:
-                all_results.append({**record, 'match': False, 'lat': None, 'lon': None})
-
-    return pd.DataFrame(all_results)
-
-# Usage:
-geocoded = (pd
-              .read_csv('../data/raw/addresses.csv')
-              .assign(id=lambda x: x.index)
-              .pipe(census_geocode,
-                    id_col='id',
-                    address_col='street',
-                    city_col='city',
-                    state_col='state',
-                    zipcode_col='zip'))
-
-# Follow-up per-address lookup for census geographies (state/county/tract FIPS).
-# The batch endpoint above does not return these, only lat/lon and match status.
-def add_geographies(geocoded: pd.DataFrame) -> pd.DataFrame:
-    """For each matched row, fetch census-geography FIPS via per-address API."""
-    fips_rows = []
-    for row in geocoded[geocoded['match']].itertuples():
-        try:
-            geo = cg.onelineaddress(row.address, returntype='geographies')
-            block = geo[0]['geographies']['Census Blocks'][0]
-            fips_rows.append({
-                'id': row.id,
-                'state_fips': block['STATE'],
-                'county_fips': block['COUNTY'],
-                'tract': block['TRACT'],
-                'block': block['BLOCK'],
-            })
-        except (IndexError, KeyError):
-            continue
-    return geocoded.merge(pd.DataFrame(fips_rows), on='id', how='left')
+# dtype keeps the leading zero in ZIP codes such as 07043
+addresses = pd.read_csv("data/raw/addresses.csv", dtype={"zip": str})
+addresses["id"] = addresses.index.astype(str)
+results = census_geocode(addresses)
+joined = addresses.merge(results, on="id", how="left", validate="1:1")
+print(f"Matched {joined['match'].fillna(False).astype(bool).mean():.1%}")
 ```
+
+Report the match rate, and look at who is missing. Unmatched addresses are often in rural, new, or poor areas, so dropping them can bias a map. The service receives the addresses; do not send the addresses of victims or confidential sources.
 
 #### Google Maps Geocoder
 
-**Best for:** International addresses, high match rates, and messy/non-standard address formats.
+**Best for:** International addresses, messy addresses, and rows that the Census service could not match.
 
-**Pros:** Excellent match rates even for poorly formatted addresses. Works worldwide. Fast and reliable. Returns rich metadata (place types, address components, place IDs).
-
-**Cons:** Costs money ($5 per 1,000 requests after free tier). Requires API key and billing account. Does not return Census geography, you'd need to do a separate spatial join.
-
-**Use when:** You need to geocode international addresses, have messy address data that the Census geocoder can't match, or need the highest possible match rate and have budget for it.
+**Cons:** Needs an API key and a billing account. $5 per 1,000 requests after [10,000 free requests a month](https://developers.google.com/maps/billing-and-pricing/pricing). No Census codes, so you need a spatial join. The terms limit how long you can store results and where you can map them; read them before you publish a dataset.
 
 ```python
+import os
+
 import googlemaps
-from typing import Optional
+import pandas as pd
 
-def geocode_address_google(address: str, api_key: str) -> Optional[dict]:
-    """
-    Geocode address using Google Maps API.
-    Requires API key with Geocoding API enabled.
-    """
-    gmaps = googlemaps.Client(key=api_key)
-    result = gmaps.geocode(address)
 
-    if result:
-        location = result[0]['geometry']['location']
-        return {
-            'formatted_address': result[0]['formatted_address'],
-            'lat': location['lat'],
-            'lon': location['lng'],
-            'place_id': result[0]['place_id']
-        }
-    return None
+def google_geocode(df: pd.DataFrame, address_col: str) -> pd.DataFrame:
+    client = googlemaps.Client(key=os.environ["GOOGLE_MAPS_API_KEY"])
 
-# Batch geocode a DataFrame
-def batch_geocode(df: pd.DataFrame, address_col: str, api_key: str) -> pd.DataFrame:
-    gmaps = googlemaps.Client(key=api_key)
+    def lookup(address):
+        hits = client.geocode(address)
+        if not hits:
+            return {"lat": None, "lon": None, "precision": None}
+        geometry = hits[0]["geometry"]
+        return {"lat": geometry["location"]["lat"], "lon": geometry["location"]["lng"],
+                "precision": geometry["location_type"]}
 
-    results = []
-    for address in df[address_col]:
-        try:
-            result = gmaps.geocode(address)
-            if result:
-                loc = result[0]['geometry']['location']
-                results.append({'lat': loc['lat'], 'lon': loc['lng']})
-            else:
-                results.append({'lat': None, 'lon': None})
-        except Exception:
-            results.append({'lat': None, 'lon': None})
-
-    return pd.concat([df, pd.DataFrame(results)], axis=1)
+    return df.join(pd.DataFrame([lookup(a) for a in df[address_col]], index=df.index))
 ```
 
-### Geopandas
+Check `precision`. `ROOFTOP` is an address. `APPROXIMATE` can be the center of a town, which puts many false points in one place.
+
+### GeoPandas
+
+Three mistakes cause most wrong maps:
+
+- **Wrong CRS for measurement.** Never measure in degrees (EPSG:4326) or Web Mercator (EPSG:3857). At New Jersey's latitude, Web Mercator makes areas about 1.7 times too large, and a "1 km" buffer reaches only about 760 meters. Use an equal-area CRS for area and a local UTM zone for distance.
+- **Setting instead of converting.** `set_crs` labels data that has no CRS. `to_crs` converts it.
+- **Points on a border.** A spatial join can match one point to two areas or to none. Count the rows before and after.
+
 ```python
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import Point
 
-# Read data from various formats
-gdf = gpd.read_file('data.geojson')                    # GeoJSON
-gdf = gpd.read_file('data.shp')                         # Shapefile
-gdf = gpd.read_file('https://example.com/data.geojson') # From URL
-gdf = gpd.read_parquet('data.parquet')                  # GeoParquet (fast!)
+areas = gpd.read_file("data/raw/boundaries.geojson")  # also reads .shp, .gpkg, and URLs
+df = pd.read_csv("data/raw/locations.csv")
+points = gpd.GeoDataFrame(
+    df, geometry=gpd.points_from_xy(df["longitude"], df["latitude"]), crs="EPSG:4326")
 
-# Transform DataFrame with lat/lon to GeoDataFrame
-df = pd.read_csv('locations.csv')
-geometry = [Point(xy) for xy in zip(df['longitude'], df['latitude'])]
-gdf = gpd.GeoDataFrame(df, geometry=geometry)
+# Area: EPSG:5070 is equal-area for the contiguous US. Choose another one elsewhere.
+areas["area_km2"] = areas.to_crs("EPSG:5070").area / 1e6
 
-# Set CRS (Coordinate Reference System)
-# EPSG:4326 = WGS84 (standard latitude, longitude)
-gdf = gdf.set_crs('EPSG:4326')
+# Distance: a local UTM zone, for data that fits in one zone
+utm = points.estimate_utm_crs()
+buffers = points.set_geometry(points.to_crs(utm).buffer(1000)).to_crs("EPSG:4326")
 
-# Transform to different CRS (for area/distance calculations, use projected CRS)
-gdf_projected = gdf.to_crs('EPSG:3857')  # Web Mercator, for distance in meters
+# Points in polygons
+joined = gpd.sjoin(points, areas.to_crs(points.crs), how="left", predicate="within")
+print(len(points), "points,", len(joined), "joined rows,",
+      joined["index_right"].isna().sum(), "with no area")
 
-# Basic spatial operations
+# Merge areas that share a value, for example counties into states
+states = areas[["state", "population", "geometry"]].dissolve(by="state", aggfunc="sum")
 
-#Find the area of a shape
-gdf['area'] = gdf_projected.geometry.area
-
-#Find the center of a shape
-gdf['centroid'] = gdf.geometry.centroid
-
-#Draw a 1km boundary around a point
-gdf['buffer_1km'] = gdf_projected.geometry.buffer(1000) #when set to CRS 3857
-
-# Spatial join: find points within polygons
-points = gpd.read_file('points.geojson')
-polygons = gpd.read_file('boundaries.geojson')
-joined = gpd.sjoin(points, polygons, predicate='within')
-
-# Dissolve: merge geometries by attribute
-dissolved = gdf.dissolve(by='state', aggfunc='sum')
-
-# Export to various formats
-gdf.to_parquet('output.parquet')          # GeoParquet (recommended)
-gdf.to_file('output.geojson', driver='GeoJSON') #for tools that dont support GeoParquet
+# Keep one geometry column in each file
+buffers.to_file("data/processed/buffers.geojson", driver="GeoJSON")
+areas.to_parquet("data/processed/areas.parquet")
 ```
 
 ### Geo-Visualization with `.explore()`, `lonboard` and Datawrapper
@@ -279,7 +179,9 @@ m
 from lonboard.colormap import apply_continuous_cmap
 import matplotlib.pyplot as plt
 
-colors = apply_continuous_cmap(gdf['value'], plt.cm.viridis)
+values = gdf['value']
+scaled = (values - values.min()) / (values.max() - values.min())  # must be 0 to 1
+colors = apply_continuous_cmap(scaled.to_numpy(), plt.cm.viridis)
 layer = PolygonLayer.from_geopandas(
     gdf,
     get_fill_color=colors,
@@ -291,70 +193,21 @@ Map(layer)
 
 #### Datawrapper
 
-**Best for:** Publication-ready choropleth and proportional symbol maps for articles and reports.
+**Best for:** Choropleth and symbol maps for publication. The embed is responsive, accessible, and works in most CMSs.
 
-**Pros:** Beautiful, professional defaults out of the box. Generates embeddable, responsive iframes that work in any CMS. Readers can interact (hover, click) without running any code. Accessible and mobile-friendly. Easy to update data programmatically for updating data.
-
-**Cons:** Requires a Datawrapper account (free tier available). Limited to Datawrapper's supported boundary files, you can't bring arbitrary geometries. Less flexibility for custom visualizations.
-
-**Use when:** You need a polished map for publication. Ideal for choropleth maps showing statistics by region (unemployment by state, COVID cases by county, election results by district). Your audience will view the map in a browser, not a notebook.
-
-Unlike `.explore()` or `lonboard`, you don't pass raw geometry, instead you match your data to Datawrapper's built-in boundary files using standard codes (FIPS, ISO, etc.).
+Your data joins to one of Datawrapper's boundary files by a code (FIPS, ISO, or a name). You can also upload your own boundaries as TopoJSON. Build the first map in the web editor, then use the API to refresh its data:
 
 ```python
+# Tested with datawrapper 2.1. Set the DATAWRAPPER_ACCESS_TOKEN environment variable.
 import datawrapper as dw
 import pandas as pd
 
-# Read API key
-with open('datawrapper_api_key.txt', 'r') as f:
-    api_key = f.read().strip()
-
-# Prepare data with location codes that match Datawrapper's boundaries
-# For US states: use 2-letter abbreviations or FIPS codes
-# For countries: use ISO 3166-1 alpha-2 codes
-df = pd.DataFrame({
-    'state': ['AL', 'AK', 'AZ', 'AR', 'CA'],  # State abbreviations
-    'unemployment_rate': [4.9, 3.2, 7.1, 4.2, 5.8]
-})
-
-# Create a choropleth map
-chart = dw.ChoroplethMap(
-    title='Unemployment Rate by State',
-    intro='Percentage of labor force unemployed, 2024',
-    data=df,
-
-    # Map configuration
-    basemap='us-states',           # Built-in US states boundaries
-    basemap_key='state',           # Column in your data with location codes
-    value_column='unemployment_rate',
-
-    # Styling
-    color_palette='YlOrRd',        # Color scheme
-    legend_title='Unemployment %',
-
-    # Attribution
-    source_name='Bureau of Labor Statistics',
-    source_url='https://www.bls.gov/',
-    byline='Your Name'
-)
-
-# Create and publish
-chart.create(access_token=api_key)
-chart.publish()
-
-# Get embed code for your article
-iframe = chart.get_iframe_code(responsive=True)
-print(f"Chart URL: https://datawrapper.dwcdn.net/{chart.chart_id}")
-
-# Update with new data (for live-updating maps)
-new_df = pd.DataFrame({...})  # Updated data
-existing_chart = dw.get_chart('YOUR_CHART_ID')
-existing_chart.data = new_df
-existing_chart.update()
-existing_chart.publish()
+client = dw.Datawrapper()
+new_data = pd.read_csv("data/processed/unemployment_by_state.csv", dtype={"fips": str})
+client.add_data("YOUR_CHART_ID", new_data)
+client.publish_chart("YOUR_CHART_ID")
 ```
 
-**Available Datawrapper basemaps include:**
-- `us-states`, `us-counties`, `us-congressional-districts`
-- `world`, `europe`, `africa`, `asia`
-- Country-specific maps (e.g., `germany-states`, `uk-constituencies`)
+To start a map from code, use `client.create_chart(chart_type="d3-maps-choropleth", ...)`. Get the boundary ID from `client.get_basemaps()`; do not guess it. The [map guide](https://www.datawrapper.de/developer/creating-a-map) lists the other settings.
+
+Map a rate, not a count. A map of counts is usually a map of where people live.

@@ -1,6 +1,6 @@
 ---
 name: editorial-workflow
-description: Manages newsroom editorial workflows. Use when tracking assignments, managing deadlines, or coordinating editorial calendars.
+description: Newsroom assignment tracking, editorial calendars, story statuses, edit handoffs, and publish checklists. Use when planning coverage or moving a story from pitch to publication.
 ---
 
 # Editorial workflow management

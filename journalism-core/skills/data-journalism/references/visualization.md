@@ -26,8 +26,7 @@
 - **Connected scatter**: Change in relationship over time
 
 ### Composition
-- **Pie chart**: Parts of a whole (almost never use, max 5 slices, prefer donut charts)
-- **Donut chart**: Parts of a whole
+- **Pie or donut chart**: Parts of a whole, with two or three slices at most. A bar chart is easier to compare
 - **Stacked bar**: Parts of whole across categories
 - **Treemap**: Hierarchical composition
 
@@ -95,10 +94,8 @@ fig.show()  # Interactive display
 import pandas as pd
 import datawrapper as dw
 
-# Authentication: Set DATAWRAPPER_ACCESS_TOKEN environment variable,
-# or read from file and pass to create()
-with open('datawrapper_api_key.txt', 'r') as f:
-    api_key = f.read().strip()
+# Tested with datawrapper 2.1. Set the DATAWRAPPER_ACCESS_TOKEN environment variable.
+# Do not put the token in the script or the project folder.
 
 # read in your data
 data = pd.read_csv('../data/raw/data.csv')
@@ -125,8 +122,8 @@ chart = dw.BarChart(
     base_color='#1d81a2'
 )
 
-# Create and publish (uses DATAWRAPPER_ACCESS_TOKEN env var, or pass token)
-chart.create(access_token=api_key)
+# Create and publish
+chart.create()
 chart.publish()
 
 # Get chart URL and embed code
@@ -141,11 +138,9 @@ existing_chart.title = 'Updated Title'  # modify properties
 existing_chart.update()  # push changes to Datawrapper
 existing_chart.publish()  # republish to make live
 
-# Optional, Export chart as image
-chart.export(filepath='chart.png', width=800, height=600)
-
-#view chart
-chart
+# Optional, export the chart as an image
+with open('chart.png', 'wb') as f:
+    f.write(chart.export_png(width=800, height=600))
 ```
 
 ### Avoiding misleading visualizations
@@ -166,7 +161,7 @@ chart
 - [ ] 3D effects not distorting perception
 
 ### Context
-- [ ] Title describes what's shown, not conclusion
+- [ ] Title states the finding and the data supports it; the subtitle says what is measured
 - [ ] Time period clearly stated
 - [ ] Source cited
 - [ ] Sample size/methodology noted if relevant

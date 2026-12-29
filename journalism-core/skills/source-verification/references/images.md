@@ -17,7 +17,7 @@ Tools to use:
 - Software used to edit
 
 Tools:
-- Jeffrey's EXIF Viewer (exif.regex.info)
+- ExifTool (exiftool.org), local, so a sensitive image does not leave your machine
 - FotoForensics (fotoforensics.com)
 - InVID verification plugin
 

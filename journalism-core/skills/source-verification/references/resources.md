@@ -8,14 +8,14 @@
 | TinEye | Reverse image search | `tineye.com` |
 | Yandex Images | Reverse image search (best for faces) | `yandex.com/images` |
 | Wayback Machine | Web archives | `web.archive.org` |
-| Archive.today | Web archives (covers sites that block Wayback) | `archive.ph` |
-| Meta Content Library | Meta public-content research (replaces CrowdTangle, sunset Aug 2024) | `transparency.meta.com/researchtools/meta-content-library` |
-| Hoaxy | Claim spread visualization | `hoaxy.osome.iu.edu` |
+| Archive.today | Web archives (covers sites that block Wayback). Do not use it as the only copy | `archive.ph` |
+| Meta Content Library | Meta public-content research, for approved researchers (replaced CrowdTangle, closed Aug. 2024) | `transparency.meta.com/researchtools/meta-content-library` |
+| OSoMeNet | Link and phrase spread visualization (replaced Hoaxy) | `osome.iu.edu/tools/osomenet` |
 | OpenCorporates | Company records | `opencorporates.com` |
-| OCCRP Aleph | Document and entity search | `aleph.occrp.org` |
+| OCCRP Aleph Pro | Document and entity search; much of the archive needs an approved account | `aleph.occrp.org` |
 | FotoForensics | Image error-level analysis | `fotoforensics.com` |
 
-**About CrowdTangle.** Meta sunset CrowdTangle on August 14, 2024. The replacement, the Meta Content Library, requires institutional affiliation (qualifying academic, journalist with a verified .edu/.org/.gov institution) and offers slower, less-feature-rich access. Skill content elsewhere on the web that still treats CrowdTangle as available is out of date.
+**About Meta Content Library.** Meta requires affiliation with an academic institution or a not-for-profit that has research as a core activity. A newsroom alone does not qualify. See **social-media-intelligence** for access paths on each platform.
 
 **About Media Bias/Fact Check.** This site is one observer's editorial classification, not a peer-reviewed authority. Use it as one input among several when assessing an unfamiliar outlet, not as a definitive ruling.
 
@@ -36,16 +36,3 @@
 - **web-archiving**, Full archiving workflows (Wayback, Archive.today, Perma.cc)
 - **crisis-communications**, Time-pressure verification during breaking news
 - **foia-requests**, Obtaining primary-source documents to support verification
-
----
-
-## Skill metadata
-
-| Field | Value |
-|-------|-------|
-| version | 1.1.0 |
-| created | 2025-12-26 |
-| updated | 2026-05-08 |
-| author | Joe Amditis |
-| domain | journalism, verification |
-| complexity | intermediate |

@@ -12,15 +12,15 @@ Sixteen core journalism skills for Claude Code and Codex, covering reporting, ve
 | **data-journalism** | Dataset analysis, chart and map creation, statistical reasoning, data-driven story structure |
 | **editorial-workflow** | Assignment tracking, deadlines, and editorial calendars |
 | **fact-check-workflow** | Structured claim verification, evidence gathering, and rating scales |
-| **foia-requests** | Federal FOIA and state OPRA request templates with current statutory citations (FOIA Improvement Act 2016, NJ OPRA reform 2024) |
+| **foia-requests** | Federal FOIA and state public records requests: templates, deadlines, exemptions, appeals, a New Jersey OPRA guide, and a 50-state law table |
 | **interview-prep** | Pre-interview research, question frameworks, and consent scripts |
-| **interview-transcription** | Whisper / WhisperX transcription pipelines with speaker diarization |
+| **interview-transcription** | Recording setup, local WhisperX transcription with speaker labels, tool choice for sensitive audio, and quote checks |
 | **meeting-transcript-actions** | Verified meeting notes, decisions, owned actions, and unresolved questions |
-| **newsletter-publishing** | Email newsletter workflows including 2024-2026 Gmail / Yahoo / Outlook bulk-sender compliance |
+| **newsletter-publishing** | Email newsletter strategy, template, list hygiene, platform choice, and current Gmail, Yahoo, and Outlook sender rules |
 | **newsroom-style** | AP Style enforcement for journalism writing |
 | **photo-metadata** | Embed caption, byline, credit, alt text, keywords, copyright or Creative Commons license, AI-source labeling (IPTC Digital Source Type), and Google-Images licensing into a photo's IPTC/EXIF/XMP metadata; strip GPS for source protection and read C2PA Content Credentials, for wire and archive use |
-| **social-media-intelligence** | Narrative tracking, coordinated-campaign analysis, account authenticity checks, OSINT for digital investigations |
-| **source-verification** | Source credibility, image and video verification, deepfake detection (2026), and C2PA Content Credentials |
+| **social-media-intelligence** | Narrative tracking, account checks, a screen for near-identical posts, and current platform access rules |
+| **source-verification** | Source credibility, image and video verification, synthetic media checks, and C2PA Content Credentials |
 | **story-pitch** | Pitch templates for daily news, features, investigations, and freelance queries |
 
 ## Installation
@@ -46,14 +46,17 @@ A few skills in this bundle reference siblings in other bundles. The references 
 
 ## Maintenance
 
-Skills are updated against current authoritative sources. Substantive content changes are documented per-skill in `.superpowers/skill-design-<skill-slug>.md` files (in the parent repo, not shipped with the plugin).
+Skills are updated against current authoritative sources.
 
-Notable currency dates:
+Facts that change were last checked on December 29, 2026:
 
-- **foia-requests**, citations verified May 2026 (FOIA Improvement Act of 2016 codification at 5 U.S.C. § 552(a)(8)(A); NJ OPRA P.L. 2024 c.16 effective September 3, 2024)
-- **brazil-records-requests**, citations verified against Lei 12.527/2011 and Decreto 7.724/2012 as published on planalto.gov.br
-- **newsletter-publishing**, Gmail / Yahoo / Outlook bulk-sender requirements verified May 2026 including the November 2025 Gmail enforcement escalation to permanent 5xx rejections
-- **source-verification**, C2PA Content Credentials adoption + deepfake detection tooling verified May 2026
+- **foia-requests**, the federal statute and rules, the NJ OPRA changes of 2024, and state deadline changes
+- **brazil-records-requests**, Lei 12.527/2011, Decreto 7.724/2012, and the move of federal requests from Fala.BR to Informa.BR on June 30, 2026
+- **newsletter-publishing**, Gmail, Yahoo, and Outlook sender rules, and platform prices
+- **social-media-intelligence**, API and research access for each platform
+- **source-verification** and **photo-metadata**, C2PA support in cameras, phones, and tools
+- **newsroom-style**, the 2026 edition of the AP Stylebook
+- **interview-prep**, recording-consent law
 
 ## License
 

@@ -51,6 +51,7 @@ próprio órgão indicar como exequível.
 
 [NOME COMPLETO]
 [CPF ou outro documento de identificação válido]
+[ENDEREÇO FÍSICO OU ELETRÔNICO PARA COMUNICAÇÕES]
 [DATA]
 
 ---
