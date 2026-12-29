@@ -1,11 +1,11 @@
 ---
 name: pdf-design
-description: Designs PDF reports and proposals from HTML with previews and branding. Use to create, export, or securely upload a PDF.
+description: Builds PDF reports, budgets, and funding proposals in the Center for Cooperative Media and Democracy Day house styles. Use for CCM-branded PDFs, or to render an HTML document to PDF, preview its pages, and upload it securely.
 ---
 
 # PDF Design System
 
-Create and edit professional PDF reports and funding proposals with live preview and iterative design.
+Create and edit PDF reports and funding proposals in a house style, with page previews between edits. For another organization's branding, or for slides, flyers, and newsletters, use **document-design** from the pdf-playground plugin when it is installed.
 
 ## Interactive editing mode
 
@@ -66,10 +66,11 @@ set -eu
 
 PROJECT_DIR="$PWD"
 SKILL_DIR="/absolute/path/to/installed/pdf-design"
-BROWSER_BIN="${BROWSER_BIN:-chromium-browser}"
+BROWSER_BIN="${BROWSER_BIN:-$(command -v google-chrome chromium chromium-browser | head -n 1)}"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
+# This browser profile blocks scripts in the source document.
 mkdir -p "$WORK_DIR/browser-profile/Default"
 printf '%s\n' '{"profile":{"default_content_setting_values":{"javascript":2}}}' \
   > "$WORK_DIR/browser-profile/Default/Preferences"
@@ -83,6 +84,10 @@ cp "$PROJECT_DIR/new-report.html" "$WORK_DIR/new-report.html"
   "file://$WORK_DIR/new-report.html"
 cp "$WORK_DIR/output.pdf" "$PROJECT_DIR/output.pdf"
 ```
+
+On macOS, set `BROWSER_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
+After the first render, edit `new-report.html` and run the block again without
+the line that copies the template, because that line overwrites your edits.
 
 ## Document types
 
@@ -124,12 +129,12 @@ cp "$WORK_DIR/output.pdf" "$PROJECT_DIR/output.pdf"
 
 ### Typography
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 ```
 
 ```css
 body {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Source Sans 3', sans-serif;
     font-size: 0.875rem;
     line-height: 1.6;
 }
@@ -168,7 +173,7 @@ h1, h2, h3 {
     <div class="cover-footer">
         <div class="cover-stats"><!-- Stats --></div>
         <div class="cover-footer-right">
-            <div class="cover-date">February 2026</div>
+            <div class="cover-date">[Month Year]</div>
             <div class="cover-logo"><img src="..." alt="Logo"></div>
         </div>
     </div>
@@ -210,8 +215,25 @@ h1, h2, h3 {
 </table>
 ```
 
-### Page footer
 ```css
+.budget-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.budget-table th, .budget-table td { padding: 0.1in 0.12in; text-align: right; }
+.budget-table th:first-child, .budget-table td:first-child { text-align: left; }
+.budget-table td { border-bottom: 1px solid #e2e8f0; font-variant-numeric: tabular-nums; }
+.budget-table thead, .budget-table tfoot { background: var(--ccm-black); color: white; }
+.budget-table .item-desc { display: block; font-size: 0.75rem; color: var(--ccm-gray); }
+```
+
+### Page header, body, and footer
+```css
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4in 0.65in 0.1in;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.8rem;
+}
+
 .page-body {
     padding: 0.2in 0.65in 0.3in;
     overflow: hidden;
@@ -270,12 +292,19 @@ pdftoppm -png -f 1 -l 1 output.pdf preview
 pdfinfo output.pdf | grep Pages
 ```
 
+`pdftoppm` and `pdfinfo` come from Poppler (`poppler-utils` on Debian and
+Ubuntu, `poppler` in Homebrew). Look at every page before delivery.
+
 ### HTML preview
+
+For an image of the first page without a PDF. The window is one letter page at
+twice the pixel density.
+
 ```bash
 set -eu
 
 PROJECT_DIR="$PWD"
-BROWSER_BIN="${BROWSER_BIN:-chromium-browser}"
+BROWSER_BIN="${BROWSER_BIN:-$(command -v google-chrome chromium chromium-browser | head -n 1)}"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
@@ -283,12 +312,12 @@ mkdir -p "$WORK_DIR/browser-profile/Default"
 printf '%s\n' '{"profile":{"default_content_setting_values":{"javascript":2}}}' \
   > "$WORK_DIR/browser-profile/Default/Preferences"
 
-cp "$PROJECT_DIR/template.html" "$WORK_DIR/template.html"
+cp "$PROJECT_DIR/new-report.html" "$WORK_DIR/new-report.html"
 "$BROWSER_BIN" --headless=new --disable-gpu \
   --user-data-dir="$WORK_DIR/browser-profile" \
   --screenshot="$WORK_DIR/preview.png" \
-  --window-size=1275,1650 \
-  "file://$WORK_DIR/template.html"
+  --window-size=816,1056 --force-device-scale-factor=2 \
+  "file://$WORK_DIR/new-report.html"
 cp "$WORK_DIR/preview.png" "$PROJECT_DIR/preview.png"
 ```
 
@@ -310,7 +339,7 @@ Do not read or parse raw OAuth token files. Do not search for credentials, silen
 
 ## Reusable content blocks
 
-These patterns were proven out in the NJ Public TV walkthrough deck (pdf-playground 1.3.0) and work just as well inside report and proposal pages. Drop them into any `.page-body` or `.cover-footer`.
+Drop these blocks into any `.page-body` or `.cover-footer`.
 
 ### Headline with red accent rule
 
@@ -337,14 +366,14 @@ A tight 0.95in × 0.08in red bar under the headline reads cleaner than a full-wi
 
 ### Stats strip (big-number row)
 
-Row of 3–4 big numbers with a short caption and a red left rule. Great for executive-summary numbers on a cover or intro page.
+Row of 3–4 big numbers with a short caption and a red left rule, for a cover or summary page.
 
 ```html
 <div class="stats-strip">
-    <div class="stat"><div class="big">23,000+</div><div class="label">Students enrolled</div></div>
-    <div class="stat"><div class="big">$660M</div><div class="label">Annual operating budget</div></div>
-    <div class="stat"><div class="big">$2.3B</div><div class="label">Economic impact</div></div>
-    <div class="stat"><div class="big">252</div><div class="label">Acre main campus</div></div>
+    <div class="stat"><div class="big">1,240</div><div class="label">Survey responses</div></div>
+    <div class="stat"><div class="big">$382K</div><div class="label">Granted to newsrooms</div></div>
+    <div class="stat"><div class="big">94%</div><div class="label">Partners who returned</div></div>
+    <div class="stat"><div class="big">21</div><div class="label">Counties covered</div></div>
 </div>
 ```
 
@@ -478,14 +507,11 @@ Numbered cards with a red top rule, for parallel capabilities, themes, or commit
 
 ### Vertical rhythm
 
-Every block above was tightened based on real presentation feedback. Key principles:
-
 - Accent rule sits ~0.14in below the headline, not further
 - Lede paragraph sits ~0.18in below the headline or rule
 - Body content sits ~0.22in below the lede
 - Between body sections, 0.25–0.3in gap is enough, don't add more
 - Between grid cards, use 0.15–0.2in gaps
-- The instinct to "add breathing room" almost always makes pages feel emptier rather than cleaner
 
 If a page feels too crowded, *reduce content*, don't expand spacing.
 
@@ -493,9 +519,9 @@ If a page feels too crowded, *reduce content*, don't expand spacing.
 
 ## Known issues
 
-1. **Base64 images**, Don't read HTML with large base64 using Read tool (API error). Use sed/grep/Python.
-2. **Browser confinement**, A snap-packaged Chromium can reject the default temporary directory. Use the explicit adapter above.
-3. **Fonts**, Google Fonts via CDN; for sensitive or offline documents, use bundled local fonts
+1. **Base64 images**: The bundled template holds large embedded images. Do not load the whole file into context; search it or strip the image data first, for example `sed 's/base64,[A-Za-z0-9+/=]*/base64,X/g'`.
+2. **Browser confinement**: A snap-packaged Chromium can reject the default temporary directory. Use the explicit adapter above.
+3. **Fonts**: Google Fonts load from the network. For sensitive or offline documents, use bundled local fonts
 
 ## Brand assets
 
