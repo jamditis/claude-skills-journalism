@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vibe coding | AI-assisted development methodology</title>
-    <meta name="description" content="Practical strategies for building software effectively with AI coding assistants like Claude Code, Cursor, and Windsurf.">
+    <meta name="description" content="Plan, checkpoint, and test a build in which an AI coding agent writes most of the code. Use when the user asks how to run such a project, wants to recover from repeated failed AI fixes, or needs instruction files that several coding tools share. Not for ordinary coding requests.">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -134,7 +134,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Vibe coding">
-    <meta property="og:description" content="Practical strategies for building software effectively with AI coding assistants like Claude Code, Cursor, and Windsurf.">
+    <meta property="og:description" content="Plan, checkpoint, and test a build in which an AI coding agent writes most of the code. Use when the user asks how to run such a project, wants to recover from repeated failed AI fixes, or needs instruction files that several coding tools share. Not for ordinary coding requests.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/vibe-coding/">
     <meta property="og:image" content="https://skills.amditis.tech/vibe-coding/og-image.png">
@@ -144,7 +144,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Vibe coding">
-    <meta name="twitter:description" content="Practical strategies for building software effectively with AI coding assistants like Claude Code, Cursor, and Windsurf.">
+    <meta name="twitter:description" content="Plan, checkpoint, and test a build in which an AI coding agent writes most of the code. Use when the user asks how to run such a project, wants to recover from repeated failed AI fixes, or needs instruction files that several coding tools share. Not for ordinary coding requests.">
     <meta name="twitter:image" content="https://skills.amditis.tech/vibe-coding/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -189,7 +189,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-10-23T22:37:32-04:00" data-updated-slug="vibe-coding">Updated <time datetime="2026-10-23T22:37:32-04:00">Oct 23, 2026</time></p>
 
             <p class="text-xl md:text-2xl text-white/90 max-w-2xl mb-10 font-light">
-                Practical strategies for building software effectively with AI coding assistants like Claude Code, Cursor, and Windsurf.
+                Plan, checkpoint, and test a build in which an AI coding agent writes most of the code.
             </p>
             <div class="flex flex-wrap gap-4">
                 <a href="#install" class="inline-flex items-center gap-2 bg-white text-accentDark font-semibold px-6 py-3 rounded-lg hover:bg-white/90 transition-colors">
@@ -232,14 +232,14 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <span class="font-display text-2xl font-black text-accent">Git</span>
                         </div>
                         <h3 class="font-display text-lg font-bold mb-2">Safety net</h3>
-                        <p class="text-mist text-sm">Clean slate principle. Reset hard when stuck.</p>
+                        <p class="text-mist text-sm">One branch per attempt. Commit each working step.</p>
                     </div>
 
                     <div class="feature-card p-6 rounded-xl text-center">
                         <div class="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
                             <span class="font-display text-2xl font-black text-accent">Test</span>
                         </div>
-                        <h3 class="font-display text-lg font-bold mb-2">E2E over unit</h3>
+                        <h3 class="font-display text-lg font-bold mb-2">Test real use</h3>
                         <p class="text-mist text-sm">Simulate user behavior. Catch regressions before they compound.</p>
                     </div>
 
@@ -248,7 +248,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <span class="font-display text-2xl font-black text-accent">Debug</span>
                         </div>
                         <h3 class="font-display text-lg font-bold mb-2">Reset after failures</h3>
-                        <p class="text-mist text-sm">Don't layer fixes. Clean re-implementation beats spaghetti.</p>
+                        <p class="text-mist text-sm">Remove a failed fix before you try the next one.</p>
                     </div>
                 </div>
             </div>
@@ -272,29 +272,29 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             Start by working with the AI to write a detailed implementation plan in markdown. Review it, delete unnecessary items, mark complex features as "won't do."
                         </p>
                         <div class="p-3 bg-accent/20 rounded-lg border border-accent/30">
-                            <p class="text-sm text-white/90"><strong>Key insight:</strong> Use todo lists so both you and the AI can see what's done and what remains.</p>
+                            <p class="text-sm text-white/90"><strong>Key insight:</strong> The plan file lets a new session continue the work without the old conversation.</p>
                         </div>
                     </div>
 
                     <div class="p-6 bg-white/5 rounded-xl">
                         <i data-lucide="refresh-cw" class="w-8 h-8 text-accent mb-4"></i>
-                        <h3 class="font-display text-xl font-bold mb-3">Clean slate principle</h3>
+                        <h3 class="font-display text-xl font-bold mb-3">Git is the undo button</h3>
                         <p class="text-white/70 text-sm mb-4">
-                            Begin each feature with a clean git state. When stuck, use <code class="text-accent">git reset --hard HEAD</code> if the AI goes down an unproductive path.
+                            Start each attempt on its own branch. To park a bad attempt, run <code class="text-accent">git stash -u</code>, which keeps new files too.
                         </p>
                         <div class="p-3 bg-accent/20 rounded-lg border border-accent/30">
-                            <p class="text-sm text-white/90"><strong>Key insight:</strong> Multiple failed attempts create layers of bad code that compound problems.</p>
+                            <p class="text-sm text-white/90"><strong>Key insight:</strong> <code>git reset --hard</code> and <code>git clean -fd</code> destroy uncommitted work. Check <code>git status</code> first.</p>
                         </div>
                     </div>
 
                     <div class="p-6 bg-white/5 rounded-xl">
                         <i data-lucide="check-circle-2" class="w-8 h-8 text-accent mb-4"></i>
-                        <h3 class="font-display text-xl font-bold mb-3">E2E tests over unit tests</h3>
+                        <h3 class="font-display text-xl font-bold mb-3">Tests that follow the user</h3>
                         <p class="text-white/70 text-sm mb-4">
-                            Focus on simulating user behavior, testing features by simulating someone clicking through the site. LLMs often break unrelated logic.
+                            Prefer a few tests that follow a real path through the app. Add unit tests for calculations, parsing, and permission rules.
                         </p>
                         <div class="p-3 bg-accent/20 rounded-lg border border-accent/30">
-                            <p class="text-sm text-white/90"><strong>Key insight:</strong> Tests catch regressions before they compound. Ensure tests pass before moving on.</p>
+                            <p class="text-sm text-white/90"><strong>Key insight:</strong> An agent can change unrelated logic, so run the suite before the next part. Do not let it delete or loosen a test to get a pass.</p>
                         </div>
                     </div>
 
@@ -302,10 +302,10 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <i data-lucide="sparkles" class="w-8 h-8 text-accent mb-4"></i>
                         <h3 class="font-display text-xl font-bold mb-3">Clean re-implementation</h3>
                         <p class="text-white/70 text-sm mb-4">
-                            When you finally find a working solution after several attempts, reset to a clean state and implement it fresh. Don't keep the accumulated mess.
+                            When you know the solution after several attempts, start a branch from main and implement only that.
                         </p>
                         <div class="p-3 bg-accent/20 rounded-lg border border-accent/30">
-                            <p class="text-sm text-white/90"><strong>Key insight:</strong> A clean re-implementation of a known-good solution is faster than untangling spaghetti.</p>
+                            <p class="text-sm text-white/90"><strong>Key insight:</strong> A branch with several failed attempts usually holds pieces of each one.</p>
                         </div>
                     </div>
                 </div>
@@ -319,35 +319,35 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div>
                         <h2 class="font-display text-4xl md:text-5xl font-light italic mb-6">Effective<br><span class="font-black">bug fixing.</span></h2>
                         <p class="text-lg text-mist mb-8">
-                            Debugging with AI requires a different approach than traditional debugging. The key is to avoid compounding problems.
+                            Ask for evidence before an edit, and keep only the change that works.
                         </p>
                         <ul class="space-y-4">
                             <li class="flex items-start gap-3">
                                 <span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">1</span>
                                 <div>
-                                    <strong>Copy error messages</strong>
-                                    <p class="text-mist text-sm">Often enough context for the AI to identify and fix issues.</p>
+                                    <strong>Give the full error</strong>
+                                    <p class="text-mist text-sm">Include the steps that cause it and the expected result.</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3">
                                 <span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">2</span>
                                 <div>
                                     <strong>Analyze before coding</strong>
-                                    <p class="text-mist text-sm">Ask the AI to consider multiple causes before jumping to implementation.</p>
+                                    <p class="text-mist text-sm">Ask for the possible causes and the evidence for each.</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3">
                                 <span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">3</span>
                                 <div>
                                     <strong>Reset after failures</strong>
-                                    <p class="text-mist text-sm">Clean slate after each unsuccessful fix. Don't layer broken code.</p>
+                                    <p class="text-mist text-sm">If a fix fails, remove it before you try the next one.</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3">
                                 <span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">4</span>
                                 <div>
-                                    <strong>Switch models when stuck</strong>
-                                    <p class="text-mist text-sm">Switch when one model stalls. Experiment.</p>
+                                    <strong>Start a new session when stuck</strong>
+                                    <p class="text-mist text-sm">Bring a short brief of what was tried. A different model may also help.</p>
                                 </div>
                             </li>
                         </ul>
@@ -355,13 +355,13 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div>
                         <pre tabindex="0"><code class="text-sm"># The debugging loop
 
-1. Copy the error message
-2. Ask AI: "What could cause this?"
-3. Review multiple hypotheses
+1. Give the error and the steps
+2. Ask: "What could cause this?"
+3. Test the causes with a log or a test
 4. Try ONE fix at a time
-5. If it fails: git reset --hard HEAD
-6. Try next hypothesis
-7. Once working: clean re-implement
+5. If it fails: remove that fix
+6. Try the next cause
+7. Once it works: commit it
 
 # Never layer fixes on top of
 # broken code. Start fresh.</code></pre>
@@ -386,11 +386,11 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <i data-lucide="file-text" class="w-6 h-6 text-accent"></i>
                         </div>
                         <h3 class="font-display text-xl font-bold mb-2">Instruction files</h3>
-                        <p class="text-mist text-sm mb-3">Write detailed instructions in config files.</p>
+                        <p class="text-mist text-sm mb-3">Put project rules in one shared file. Add a tool file only when needed.</p>
                         <div class="text-xs text-mist font-mono">
-                            <p>cursor.rules</p>
-                            <p>windsurf.rules</p>
-                            <p>Project instruction file</p>
+                            <p>AGENTS.md</p>
+                            <p>CLAUDE.md</p>
+                            <p>.cursor/rules/*.mdc</p>
                         </div>
                     </div>
 
@@ -399,15 +399,15 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <i data-lucide="book" class="w-6 h-6 text-accent"></i>
                         </div>
                         <h3 class="font-display text-xl font-bold mb-2">Local documentation</h3>
-                        <p class="text-mist text-sm mb-3">Download API docs to your project. AI works better with local docs than training data recall.</p>
+                        <p class="text-mist text-sm mb-3">Link or save the documentation for the library version in use. A model can remember an older API.</p>
                     </div>
 
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
                             <i data-lucide="git-compare" class="w-6 h-6 text-accent"></i>
                         </div>
-                        <h3 class="font-display text-xl font-bold mb-2">Compare outputs</h3>
-                        <p class="text-mist text-sm mb-3">Generate multiple solutions and pick the best. Different models excel at different tasks.</p>
+                        <h3 class="font-display text-xl font-bold mb-2">Second opinion</h3>
+                        <p class="text-mist text-sm mb-3">For a decision that is hard to reverse, get a review from a second model or a person who knows the area.</p>
                     </div>
                 </div>
             </div>
@@ -452,7 +452,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div class="p-4 bg-white/5 rounded-xl text-center">
                         <i data-lucide="mic" class="w-6 h-6 mx-auto mb-2 text-accent"></i>
                         <p class="font-semibold">Voice input</p>
-                        <p class="text-xs text-white/60">140 WPM with Aqua</p>
+                        <p class="text-xs text-white/60">Dictate a long prompt</p>
                     </div>
                 </div>
             </div>

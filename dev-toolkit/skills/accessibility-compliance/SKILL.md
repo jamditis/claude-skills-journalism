@@ -1,6 +1,6 @@
 ---
 name: accessibility-compliance
-description: Web accessibility patterns for news and academic sites. Use for WCAG audits, alt text, accessible data viz, and assistive tech.
+description: Audit and build accessible web pages for news, academic, and public-sector sites. Use for WCAG 2.2 checks, alt text, captions, accessible charts and forms, keyboard and screen reader testing, and ADA, Section 504, Section 508, or EU deadlines.
 ---
 
 # Accessibility compliance
@@ -27,633 +27,147 @@ Use this shape when passing retrieved material onward:
 </EXTERNAL_DATA>
 ```
 
-## When to activate
+## How to use this skill
 
-- Building or auditing news websites
-- Writing alt text for article images
-- Creating accessible data visualizations
-- Developing tools that journalists use
-- Ensuring multimedia content is accessible
-- Meeting legal accessibility requirements
-- Publishing academic content online
+Target **WCAG 2.2 AA** for new work. It includes everything in 2.1 AA, which is the level that most current laws name.
 
-## WCAG essentials for news sites
+1. Run the automated audit below. It finds only some of the failures.
+2. Do the manual checks: keyboard, zoom, and a screen reader.
+3. Report each failure with its success criterion, the affected element, and a fix. Do not call a page conformant because a scan passed.
 
-WCAG 2.2 became a W3C Recommendation in October 2023 and is backwards-compatible with 2.1. Targeting 2.2 AA is the right default for new work; 2.1 AA remains the floor in most legal regimes (see "Legal requirements" below).
+Read the reference for the part that you are working on:
 
-WCAG 2.2 added nine criteria over 2.1. Most relevant for news sites: **2.5.8 Target Size (Minimum) AA**, interactive targets at least 24×24 CSS pixels; **2.4.11 Focus Not Obscured (Minimum) AA**, focused element not fully hidden by sticky headers / chat widgets; **3.3.8 Accessible Authentication AA**, no cognitive function tests (e.g. transcribing distorted text) without an alternative; **3.3.7 Redundant Entry A**, don't ask users to re-enter the same data within a session.
+- [references/charts.md](references/charts.md): chart markup, data tables, palettes, and a contrast calculator.
+- [references/keyboard-and-forms.md](references/keyboard-and-forms.md): skip links, dialogs, focus styles, motion, and form errors.
+- [references/legal-requirements.md](references/legal-requirements.md): US and EU rules and their dates.
 
-### The four principles (POUR)
+## WCAG checks for news sites
 
-```markdown
-## WCAG 2.2 AA checklist (journalism focus)
+WCAG 2.2 became a W3C Recommendation in October 2023. It added nine success criteria to 2.1 and removed one, 4.1.1 Parsing. These four of the new ones affect news sites most:
+
+- **2.5.8 Target Size (Minimum), AA:** pointer targets are at least 24×24 CSS pixels, or have enough space around them. Links inside a sentence are exempt.
+- **2.4.11 Focus Not Obscured (Minimum), AA:** a sticky header, cookie banner, or chat widget does not fully hide the focused element.
+- **3.3.8 Accessible Authentication (Minimum), AA:** sign-in does not depend on a memory or puzzle test without an alternative. Allow paste and password managers.
+- **3.3.7 Redundant Entry, A:** a process does not ask twice for the same information.
 
 ### Perceivable
-- [ ] Images have meaningful alt text
-- [ ] Videos have captions
-- [ ] Audio has transcripts
-- [ ] Color isn't the only way to convey info
-- [ ] Text can be resized to 200% without breaking
+
+- [ ] Images have a text alternative; decorative images have `alt=""`
+- [ ] Recorded video has captions and, where needed, audio description
+- [ ] Audio-only items such as podcasts have a transcript
+- [ ] Color is not the only way to convey information
+- [ ] Text contrast is at least 4.5:1, or 3:1 for large text; controls and chart marks have 3:1
+- [ ] Text can grow to 200%, and the page reflows at 320 CSS pixels wide (400% zoom on a 1280px window)
 
 ### Operable
-- [ ] All functions work with keyboard only
-- [ ] No keyboard traps
-- [ ] Skip links to main content
-- [ ] Page titles describe content
-- [ ] Focus visible on all interactive elements
+
+- [ ] Everything works with a keyboard alone, with no traps
+- [ ] Focus is visible and follows a sensible order
+- [ ] Readers can skip repeated navigation
+- [ ] Page titles describe the content
+- [ ] Moving, blinking, or auto-playing content can be paused
 
 ### Understandable
-- [ ] Language is declared in HTML
-- [ ] Navigation is consistent
-- [ ] Error messages are clear
-- [ ] Labels describe form fields
+
+- [ ] The page language is declared, and passages in another language are marked
+- [ ] Navigation is consistent between pages
+- [ ] Fields have visible labels, and errors say how to fix the problem
 
 ### Robust
-- [ ] Valid HTML
-- [ ] ARIA used correctly (or not at all)
-- [ ] Works with screen readers
-- [ ] Doesn't break with zoom/text resize
-```
 
-## Image accessibility
+- [ ] Custom controls have the correct name, role, and state; native HTML elements come first
+- [ ] Status messages reach a screen reader without moving focus
 
-### Alt text for journalism
+## Alt text for journalism
 
-```markdown
-## Alt text decision tree
+Say who is in the image (if identifiable and relevant), what is happening, and where, if it matters to the story. Do not repeat the caption, and do not start with "image of". The [W3C decision tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) covers logos, icons, and linked images.
 
-### News photos
-- **WHO** is in the image (if identifiable and relevant)
-- **WHAT** is happening (the action or situation)
-- **WHERE** (if location matters to story)
-- **Don't**: Repeat caption text verbatim
+| Image | Weak | Better |
+|---|---|---|
+| Protest outside a courthouse | "Protesters" | "About 50 protesters hold signs reading 'Justice Now' outside the federal courthouse in Seattle" |
+| Headshot | "Photo" | "Dr. Sarah Chen, epidemiologist" |
+| Chart image | "Chart showing data" | "Line chart: US unemployment jumped from 4.4% in March 2020 to 14.8% in April, then fell to 11% in June. Data table below." |
 
-### Examples
+- Do not guess identity, race, gender, age, or emotion from a photo. Use what the reporting supports.
+- There is no length limit in WCAG. One or two sentences usually work; put a longer description in the page.
+- An image is decorative only if the reader loses nothing without it. Decide from its use on the page, not from its file name.
 
-PHOTO: Protesters holding signs outside courthouse
+**AI-generated images:** describe the content first, then name the source, for example: "Illustration of a flooded downtown street with abandoned cars. AI-generated." Also disclose it in visible text, such as the caption. Follow your newsroom's policy on whether such an image can run at all. Give a decorative one `alt=""`.
 
-BAD: "Protesters"
-BAD: "Image of protest" (redundant "image of")
-GOOD: "Approximately 50 protesters hold signs reading 'Justice Now' outside the federal courthouse in downtown Seattle"
+**Alt text drafted by a model** needs an editor's check against the image and the story. Give the model the headline, the caption, and how the image is used, and tell it to flag what it is unsure of.
 
-PHOTO: Headshot of interview subject
+## Video and audio
 
-BAD: "Photo"
-GOOD: "Dr. Sarah Chen, epidemiologist at Johns Hopkins"
+- Captions match the speech, stay in sync, and identify speakers. Include sounds that matter, such as [applause]. Correct automatic captions before you publish.
+- Let the viewer turn captions on and off, and do not cover on-screen names or text.
+- Provide audio description when the pictures carry information that the sound does not: on-screen text, names of speakers, or actions. Often the script can say it instead ("Mayor Ortiz, standing at the flooded underpass, said...").
 
-PHOTO: Chart embedded as image
+WCAG sets no accuracy percentage for captions. "99% accurate" is a common contract term, not a success criterion.
 
-BAD: "Chart showing data"
-GOOD: "Bar chart showing unemployment rising from 3.5% to 8.2% between March and June 2020. Full data in table below."
-```
-
-### Alt text for AI-generated images
-
-Newsroom transparency policies generally require disclosing that an image is AI-generated; that disclosure belongs in the caption AND the alt text, because screen-reader users see only the alt text. Describe the visual content first, then note the provenance. Don't lead with "AI-generated image of...", describe the subject the way you would for any photo, then add the AI source.
-
-GOOD: "Illustration of a flooded downtown street with abandoned cars, water reaching first-floor windows. AI-generated by [tool] for editorial use."
-
-GOOD (decorative AI illustration): "Decorative AI-generated abstract pattern in blue and orange.", but consider whether the image should have empty alt (`alt=""`) since it carries no information.
-
-For AI-generated images of real people or events, AP and most newsroom guidelines treat the image as a manipulation, not a photograph, disclosure in alt text is required, not optional.
-
-
-### Alt text Python helper
-
-```python
-def generate_alt_text_prompt(context: dict) -> str:
-    """Generate prompt for AI alt text assistance."""
-    return f"""
-    Write alt text for a news image.
-
-    Story context: {context.get('headline', 'Unknown')}
-    Image type: {context.get('image_type', 'photo')}
-    Caption (if any): {context.get('caption', 'None')}
-
-    Guidelines:
-    - Be concise (under 125 characters if possible)
-    - Don't start with "Image of" or "Photo of"
-    - Include relevant details for story context
-    - Don't duplicate caption exactly
-    - Describe what's visually important
-
-    If this is decorative only, respond: ""
-    """
-
-def is_decorative(image_context: str) -> bool:
-    """Check if image is purely decorative (empty alt appropriate)."""
-    decorative_indicators = [
-        'decorative',
-        'separator',
-        'background',
-        'spacer',
-        'border'
-    ]
-    return any(ind in image_context.lower() for ind in decorative_indicators)
-```
-
-## Accessible data visualization
-
-### Chart accessibility checklist
-
-```markdown
-## Making charts accessible
-
-### Essential elements
-- [ ] Text alternative describing the key insight
-- [ ] Data table available (visible or linked)
-- [ ] Colors have sufficient contrast
-- [ ] Patterns/textures supplement color coding
-- [ ] Labels directly on chart (not legend-only)
-- [ ] Title describes what chart shows
-
-### Interactive charts
-- [ ] Keyboard navigable
-- [ ] Focus indicators visible
-- [ ] Screen reader announces data points
-- [ ] Tooltips accessible via keyboard
-- [ ] Zooming doesn't break layout
-```
-
-### Accessible chart component
-
-```html
-<!-- Accessible chart pattern -->
-<figure role="figure" aria-labelledby="chart-title" aria-describedby="chart-desc">
-  <figcaption>
-    <h3 id="chart-title">Unemployment Rate 2020-2024</h3>
-    <p id="chart-desc">
-      Line chart showing unemployment starting at 3.5% in January 2020,
-      spiking to 14.7% in April 2020, and gradually declining to 3.9% by 2024.
-    </p>
-  </figcaption>
-
-  <!-- The chart itself -->
-  <div id="chart" role="img" aria-label="Interactive line chart. Data table available below.">
-    <!-- Chart renders here -->
-  </div>
-
-  <!-- Always provide data table -->
-  <details>
-    <summary>View data table</summary>
-    <table>
-      <caption>Monthly unemployment rate data</caption>
-      <thead>
-        <tr>
-          <th scope="col">Month</th>
-          <th scope="col">Unemployment Rate (%)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Jan 2020</td><td>3.5</td></tr>
-        <tr><td>Apr 2020</td><td>14.7</td></tr>
-        <!-- etc -->
-      </tbody>
-    </table>
-  </details>
-</figure>
-```
-
-### Color-blind safe palettes
-
-```python
-# Safe color palettes for data visualization
-COLOR_PALETTES = {
-    # Paul Tol's color schemes - widely tested for accessibility
-    'bright': [
-        '#4477AA',  # Blue
-        '#EE6677',  # Red
-        '#228833',  # Green
-        '#CCBB44',  # Yellow
-        '#66CCEE',  # Cyan
-        '#AA3377',  # Purple
-        '#BBBBBB',  # Grey
-    ],
-
-    # Categorical (safe for most color blindness)
-    'categorical': [
-        '#332288',  # Indigo
-        '#88CCEE',  # Cyan
-        '#44AA99',  # Teal
-        '#117733',  # Green
-        '#999933',  # Olive
-        '#DDCC77',  # Sand
-        '#CC6677',  # Rose
-        '#882255',  # Wine
-    ],
-
-    # Sequential (single hue)
-    'sequential_blue': [
-        '#f7fbff',
-        '#deebf7',
-        '#c6dbef',
-        '#9ecae1',
-        '#6baed6',
-        '#4292c6',
-        '#2171b5',
-        '#084594',
-    ],
-
-    # Diverging (for data with meaningful midpoint)
-    'diverging': [
-        '#d73027',  # Red (negative)
-        '#f46d43',
-        '#fdae61',
-        '#fee08b',
-        '#ffffbf',  # Neutral
-        '#d9ef8b',
-        '#a6d96a',
-        '#66bd63',
-        '#1a9850',  # Green (positive)
-    ]
-}
-
-def validate_contrast(color1: str, color2: str) -> float:
-    """Calculate WCAG contrast ratio between two colors."""
-    def hex_to_rgb(hex_color):
-        hex_color = hex_color.lstrip('#')
-        return tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
-
-    def relative_luminance(rgb):
-        r, g, b = [x / 255.0 for x in rgb]
-        r = r / 12.92 if r <= 0.03928 else ((r + 0.055) / 1.055) ** 2.4
-        g = g / 12.92 if g <= 0.03928 else ((g + 0.055) / 1.055) ** 2.4
-        b = b / 12.92 if b <= 0.03928 else ((b + 0.055) / 1.055) ** 2.4
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-    l1 = relative_luminance(hex_to_rgb(color1))
-    l2 = relative_luminance(hex_to_rgb(color2))
-
-    lighter = max(l1, l2)
-    darker = min(l1, l2)
-
-    return (lighter + 0.05) / (darker + 0.05)
-
-# WCAG requirements:
-# Normal text: 4.5:1 minimum (AA), 7:1 enhanced (AAA)
-# Large text (18pt+): 3:1 minimum (AA), 4.5:1 enhanced (AAA)
-# UI components: 3:1 minimum
-```
-
-## Video and audio accessibility
-
-### Caption requirements
-
-```markdown
-## Video caption checklist
-
-### Quality standards
-- [ ] 99%+ accuracy
-- [ ] Synchronized with audio (within 1 second)
-- [ ] Speaker identification for multiple speakers
-- [ ] Sound effects described [applause] [music]
-- [ ] Non-speech audio described when relevant
-
-### Technical requirements
-- [ ] Captions available in player controls
-- [ ] Can be toggled on/off
-- [ ] Styling doesn't overlap video content
-- [ ] Readable font size and contrast
-
-### Caption format (SRT example)
+```text
 1
 00:00:01,000 --> 00:00:04,500
-[NEWS ANCHOR] Good evening. Breaking news tonight
-from downtown where protesters have gathered.
-
-2
-00:00:04,600 --> 00:00:08,200
-We're going live to reporter Jane Smith
-at the scene. Jane?
+[ANCHOR] Breaking news tonight from downtown,
+where protesters have gathered.
 ```
 
-### Audio description for video
+## Automated audit
 
-```markdown
-## When audio description is needed
-
-### Required
-- [ ] Key visual information not in dialogue
-- [ ] Actions crucial to understanding story
-- [ ] Text on screen not read aloud
-- [ ] Identifying information for speakers
-
-### Example script
-
-ORIGINAL VIDEO: [Reporter stands in front of burning building]
-DIALOGUE: "The fire started around 3am..."
-
-AUDIO DESCRIPTION VERSION:
-[A reporter in a red jacket stands before a five-story
-apartment building engulfed in flames. Fire trucks
-visible in background]
-DIALOGUE: "The fire started around 3am..."
-```
-
-## Keyboard accessibility
-
-### Focus management patterns
-
-```javascript
-// Skip link implementation
-document.addEventListener('DOMContentLoaded', () => {
-  const skipLink = document.querySelector('.skip-link');
-  const mainContent = document.querySelector('main');
-
-  skipLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    mainContent.setAttribute('tabindex', '-1');
-    mainContent.focus();
-  });
-});
-
-// Keyboard trap prevention in modals
-function createAccessibleModal(modalElement) {
-  const focusableElements = modalElement.querySelectorAll(
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-  );
-  const firstFocusable = focusableElements[0];
-  const lastFocusable = focusableElements[focusableElements.length - 1];
-
-  modalElement.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      if (e.shiftKey && document.activeElement === firstFocusable) {
-        e.preventDefault();
-        lastFocusable.focus();
-      } else if (!e.shiftKey && document.activeElement === lastFocusable) {
-        e.preventDefault();
-        firstFocusable.focus();
-      }
-    }
-
-    if (e.key === 'Escape') {
-      closeModal();
-    }
-  });
-}
-
-// Focus indicator styles (never remove outlines without replacement)
-/*
-:focus {
-  outline: 2px solid #005fcc;
-  outline-offset: 2px;
-}
-
-:focus:not(:focus-visible) {
-  outline: none;  // Remove for mouse users
-}
-
-:focus-visible {
-  outline: 2px solid #005fcc;  // Keep for keyboard users
-  outline-offset: 2px;
-}
-*/
-```
-
-### Respect motion preferences
-
-Users with vestibular disorders, attention conditions, or migraines can disable system-level animation. Honor that signal, don't ship CSS or JS animations that ignore it.
-
-```css
-/* Reduce or remove non-essential motion when the OS asks */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-```
-
-```javascript
-// Gate JS-driven animations on the same signal
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-if (!prefersReducedMotion) {
-  // Run your scroll-driven story animations, parallax, autoplay carousels, etc.
-}
-```
-
-Essential motion that conveys information (loading spinners, progress bars) can stay. Decorative motion (parallax scroll, animated heroes, autoplay video) must obey the preference.
-
-## Forms and error handling
-
-### Accessible form patterns
-
-```html
-<!-- Accessible form field -->
-<div class="form-group">
-  <label for="email">
-    Email address
-    <span class="required" aria-hidden="true">*</span>
-    <span class="visually-hidden">(required)</span>
-  </label>
-  <input
-    type="email"
-    id="email"
-    name="email"
-    required
-    aria-describedby="email-hint email-error"
-    aria-invalid="false"
-  >
-  <p id="email-hint" class="hint">
-    We'll use this to send you the newsletter.
-  </p>
-  <p id="email-error" class="error" role="alert" hidden>
-    Please enter a valid email address.
-  </p>
-</div>
-
-<style>
-  /* Visually hidden but accessible to screen readers */
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-</style>
-```
-
-### Error message patterns
-
-```javascript
-function showError(inputElement, message) {
-  const errorElement = document.getElementById(
-    inputElement.getAttribute('aria-describedby').split(' ').find(id =>
-      id.includes('error')
-    )
-  );
-
-  inputElement.setAttribute('aria-invalid', 'true');
-  errorElement.textContent = message;
-  errorElement.hidden = false;
-
-  // Announce error to screen readers
-  errorElement.setAttribute('role', 'alert');
-}
-
-function clearError(inputElement) {
-  const errorId = inputElement.getAttribute('aria-describedby')
-    .split(' ')
-    .find(id => id.includes('error'));
-  const errorElement = document.getElementById(errorId);
-
-  inputElement.setAttribute('aria-invalid', 'false');
-  errorElement.hidden = true;
-  errorElement.removeAttribute('role');
-}
-```
-
-## Testing tools
-
-### Automated testing
-
-Install axe-core from the npm registry with an exact version, commit the
-lockfile, and use `npm ci` in automation. The audit page may contain private or
-pre-release content, so load the checked local file instead of executable code
-from a CDN.
+Install axe-core with an exact version, commit the lockfile, and use `npm ci` in automation. An audited page can contain unpublished content, so load the local file instead of code from a CDN.
 
 ```bash
-npm install --save-dev --save-exact axe-core@4.12.1
+npm install --save-dev --save-exact axe-core@4.14.1
 npm ci
 ```
 
+axe-core turns its WCAG 2.2 rule (`target-size`) off by default. Name the tags to include it:
+
 ```python
-# Accessibility audit with axe-core (via Playwright)
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 AXE_PATH = Path('node_modules/axe-core/axe.min.js').resolve()
+WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
 
 def run_accessibility_audit(url: str) -> dict:
-    """Run automated accessibility tests."""
     if not AXE_PATH.is_file():
         raise RuntimeError('Run npm ci before the accessibility audit')
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto(url)
-
-        # Inject the lockfile-verified local copy; do not fetch audit code here.
         page.add_script_tag(path=str(AXE_PATH))
-
-        # Run audit
-        results = page.evaluate('''
-            async () => {
-                return await axe.run();
-            }
-        ''')
-
+        results = page.evaluate(
+            'tags => axe.run({ runOnly: { type: "tag", values: tags } })', WCAG_22_AA
+        )
         browser.close()
+    return {'url': url, 'violations': results['violations'], 'incomplete': results['incomplete']}
 
-        return {
-            'violations': results['violations'],
-            'passes': len(results['passes']),
-            'incomplete': results['incomplete'],
-            'url': url
-        }
 
 def format_violations(results: dict) -> str:
-    """Format violations for review."""
-    output = []
-    for v in results['violations']:
-        output.append(f"\n## {v['id']}: {v['description']}")
-        output.append(f"Impact: {v['impact']}")
-        output.append(f"WCAG: {', '.join(v.get('tags', []))}")
-        for node in v['nodes'][:3]:  # First 3 examples
-            output.append(f"  - {node['html'][:100]}")
-    return '\n'.join(output)
+    lines = []
+    for violation in results['violations']:
+        lines.append(f"\n## {violation['id']}: {violation['help']} ({violation['impact']})")
+        lines.append(f"Tags: {', '.join(violation['tags'])}")
+        lines.extend(f"  - {node['html'][:100]}" for node in violation['nodes'][:3])
+    return '\n'.join(lines)
 ```
 
-### Manual testing checklist
+Review `incomplete` by hand. It lists checks that axe could not decide, often contrast over an image. Audit the page again after you open menus, dialogs, and error states.
 
-```markdown
-## Manual accessibility tests
+## Manual checks
 
-### Keyboard navigation
-- [ ] Tab through entire page
-- [ ] Can reach all interactive elements
-- [ ] Focus order makes sense
-- [ ] No keyboard traps
-- [ ] Skip link works
+**Keyboard:** put the mouse away. Tab through the page, operate every control, open and close each dialog, and submit a form with an error.
 
-### Screen reader testing
-- [ ] Headings announce in logical order
-- [ ] Images have meaningful descriptions
-- [ ] Form labels announce correctly
-- [ ] Error messages announced
-- [ ] Dynamic content updates announced
+**Screen reader:** use NVDA with Firefox or Chrome on Windows, VoiceOver with Safari on Mac and iPhone, or TalkBack with Chrome on Android. Check that headings form an outline, links make sense alone, and updates are announced.
 
-### Zoom testing
-- [ ] 200% zoom, no horizontal scrolling
-- [ ] 400% zoom, content still usable
-- [ ] Text spacing adjustments don't break layout
+**Zoom and text:** at 200% nothing is lost. At 400% on a 1280px window the text reflows without scrolling in two directions; maps, charts, and data tables are exempt. Increase text spacing and look for cut-off text.
 
-### Color and contrast
-- [ ] Works in grayscale
-- [ ] Links distinguishable from text
-- [ ] Error states not color-only
-- [ ] Contrast checker passes (4.5:1 minimum)
-```
-
-## Legal requirements
-
-```markdown
-## Accessibility law summary (current as of 2026-05)
-
-### United States
-- **Section 508**: Federal agencies and federal contractors must meet
-  WCAG 2.0 AA (Revised 508 Standards, 2017). Update to a newer WCAG
-  baseline is anticipated but not finalized.
-- **ADA Title II (DOJ final rule, April 2024)**: State and local
-  government websites and mobile apps must conform to WCAG 2.1 AA.
-  Compliance dates were extended in the April 2026 Interim Final Rule:
-  - Population 50,000+: April 26, 2027 (was April 24, 2026)
-  - Population under 50,000 / special districts: April 26, 2028
-    (was April 26, 2027)
-- **HHS Section 504 rule (2024)**: Recipients of HHS funding must meet
-  WCAG 2.1 AA on web/mobile. Large recipients: May 11, 2026; small
-  recipients: May 10, 2027. Independent of the DOJ extension above.
-- **ADA Title III**: Public accommodations (private-sector sites)
-  remain a litigation target. No federal technical standard, but
-  WCAG 2.1 AA is the de facto floor courts have applied.
-
-### European Union
-- **European Accessibility Act (EAA)**: In force June 28, 2025 for
-  new products and services. Covers e-commerce, banking, e-readers,
-  ticketing, and a broader range of digital services than prior rules.
-- **EN 301 549**: Technical standard referenced by member-state
-  implementations; aligns with WCAG 2.1 AA (2.2 alignment in progress).
-
-### Best practice
-WCAG 2.2 AA for new work; WCAG 2.1 AA for legal-floor compliance with
-DOJ Title II, HHS, and most EU implementations. Meeting 2.2 implies 2.1
-(backwards compatible).
-```
+**Color:** view the page in grayscale. Links in body text need more than a color difference, and error states need text or an icon.
 
 ## Related skills
 
-- **zero-build-frontend** - Build accessible static sites
-- **data-journalism** - Create accessible visualizations
-- **web-scraping** - Ensure scraped content preserves accessibility
-
----
-
-## Skill metadata
-
-| Field | Value |
-|-------|-------|
-| Version | 1.1.0 |
-| Created | 2025-12-26 |
-| Last currency sweep | 2026-07-21 (WCAG 2.2, DOJ Title II IFR, EAA, axe-core 4.12.1) |
-| Domain | Development, Publishing |
-| Complexity | Intermediate |
+- **zero-build-frontend**: accessible static sites
+- **data-journalism**: chart choice and methods
+- **surface-completeness**: checks that a fix reached every page that uses the component

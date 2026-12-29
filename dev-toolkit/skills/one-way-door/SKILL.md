@@ -1,6 +1,6 @@
 ---
 name: one-way-door
-description: Flags irreversible decisions before commit. Use for data models, infra, auth boundaries, API contracts, event schemas, CI/CD.
+description: Pause for the user's decision before creating something that is costly to reverse - a database schema, public API contract, auth model, event schema, infrastructure, or CI pipeline. Use before writing the first version of such a file, not for edits, styling, tests, or docs.
 ---
 
 # One-way door check
@@ -107,13 +107,13 @@ Cloud service configs lock you into specific providers and architectures. Firest
 
 These file types are safe to decide quickly and change later:
 
-- **UI components**, React/Vue/Svelte components, CSS, templates
-- **Utility functions**, Helpers, formatters, validators
-- **Test files**, Test infrastructure can be refactored freely
-- **Documentation**, README, guides, comments
-- **Logging and monitoring**, Log formats, metric names
+- **UI components**: React/Vue/Svelte components, CSS, templates
+- **Utility functions**: Helpers, formatters, validators
+- **Test files**: Test infrastructure can be refactored freely
+- **Documentation**: README, guides, comments
+- **Logging and monitoring**: Log formats, metric names
 - **Configuration files**, `.env`, feature flags, app config
-- **Static assets**, Images, fonts, icons
+- **Static assets**: Images, fonts, icons
 
 ### Enforced safelist
 
@@ -128,9 +128,8 @@ review a proposed file manually.
 
 ### Shared project instruction
 
-Add this rule to the project's canonical instruction file. Use `AGENTS.md` for
-Codex or `CLAUDE.md` for Claude Code. If one imports the other, edit the
-canonical file.
+Add this rule to the project's canonical instruction file. If `CLAUDE.md`
+imports `AGENTS.md`, edit `AGENTS.md`.
 
 ```markdown
 ### One-way door check
@@ -173,8 +172,8 @@ above. Do not treat the absence of automatic enforcement as approval.
 
 Before committing to any one-way door, ask:
 
-1. **What am I committing to?**, What does this decision constrain? What becomes harder to change?
-2. **What are the alternatives?**, Is there a simpler approach? A more reversible one?
-3. **What's the migration path?**, If this turns out to be wrong, how do we change course?
+1. **What am I committing to?** What does this decision constrain? What becomes harder to change?
+2. **What are the alternatives?** Is there a simpler approach? A more reversible one?
+3. **What's the migration path?** If this turns out to be wrong, how do we change course?
 
 If you can't answer these questions clearly, you're not ready to walk through the door.

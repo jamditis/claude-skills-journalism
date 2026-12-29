@@ -34,8 +34,8 @@ Use the smallest stack that fits the interface:
 | Stack | Use when |
 |---|---|
 | Vendored React and htm | The app has substantial component state or an existing React design. |
-| htmx 2.x | The server owns state and returns HTML fragments. |
-| Alpine.js 3.x CSP build | A mostly static page needs small client-side interactions. |
+| htmx 2 | The server owns state and returns HTML fragments. |
+| Alpine.js 3 CSP build | A mostly static page needs small client-side interactions. |
 | Plain modules | The interface has little state and no framework need. |
 
 htmx and Alpine can share a page. Keep server interaction in htmx and local interface state in Alpine.
@@ -46,11 +46,11 @@ htmx and Alpine can share a page. Keep server interaction in htmx and local inte
 - Install dependencies with a lockfile.
 - Vendor reviewed browser assets under the site's origin.
 - Record checksums for vendored assets.
-- Use a restrictive Content Security Policy such as `script-src 'self'`.
+- Use a restrictive Content Security Policy such as `script-src 'self'`. An inline import map then needs a nonce or a hash.
 - Do not add a runtime compiler or fetch executable code from a third-party CDN.
 - Keep secrets and privileged data out of browser code.
 
-Verify vendor hashes before deployment. Update the lockfile, reviewed assets, and recorded hashes together.
+Bundle the production build of each package. Verify vendor hashes before deployment. Update the lockfile, reviewed assets, and recorded hashes together.
 
 ## Route to details
 
@@ -61,7 +61,7 @@ Read only the references needed for the selected implementation:
 - Read [references/htmx.md](references/htmx.md) when the server returns HTML fragments or owns application state.
 - Read [references/alpine.md](references/alpine.md) when a static page needs CSP-compatible local reactivity.
 - Read [references/react-and-local-state.md](references/react-and-local-state.md) for a component-heavy interface or browser persistence.
-- Read [references/leaflet.md](references/leaflet.md) when the deliverable includes maps or marker clustering.
+- Read [references/leaflet.md](references/leaflet.md) when the deliverable includes maps, tile providers, or marker clustering.
 - Read [references/google-sheets.md](references/google-sheets.md) when a published sheet supplies public data.
 - Read [references/browser-extensions.md](references/browser-extensions.md) for a Manifest V3 extension.
 - Read [references/deployment.md](references/deployment.md) for cache busting, static hosting, or subdirectory paths.

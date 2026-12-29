@@ -1,376 +1,206 @@
 ---
 name: electron-dev
-description: Electron desktop apps with React, TypeScript, and Vite. Use for IPC, window/tray, PTY terminals, WebRTC, and packaging.
+description: Build, secure, and package Electron desktop apps, including those with React, TypeScript, and Vite. Use for IPC, preload scripts, windows, trays, node-pty, electron-builder, signing, and notarization.
 ---
 
 # Electron desktop development
 
-Patterns and practices for building production-quality Electron applications with React and TypeScript.
+Patterns for Electron apps with a React and TypeScript renderer. Checked against Electron 45 and electron-builder 26 in December 2026.
 
-## Security baseline (Electron 30+)
+Electron supports its latest three major versions. Read the project's installed version first, then check the [release timeline](https://www.electronjs.org/docs/latest/tutorial/electron-timelines) and the [breaking changes](https://www.electronjs.org/docs/latest/breaking-changes) for every major version you cross in an upgrade.
 
-Electron's defaults have hardened over the past several releases. As of Electron 28+, `contextIsolation: true` and `sandbox: true` are the defaults for new BrowserWindow instances, most security advice from older guides assumed you had to opt in. You don't anymore; you have to opt OUT, and you should not.
+## Security baseline
 
-Set explicitly anyway, so a config drift never weakens the security model:
+`contextIsolation` has been on by default since Electron 12, and renderers have been sandboxed by default since Electron 20. Set both anyway, so that a later edit has to turn them off in plain view:
 
 ```javascript
-const win = new BrowserWindow({
-  webPreferences: {
-    contextIsolation: true,        // default since 12, mandatory for any prod app
-    sandbox: true,                  // default since 28; renderer runs sandboxed
-    nodeIntegration: false,         // never enable in renderer
-    webSecurity: true,              // never disable
-    preload: path.join(__dirname, 'preload.cjs')
-  }
-});
+const path = require('node:path');
+const { app, BrowserWindow } = require('electron');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    webPreferences: {
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      webSecurity: true,
+      preload: path.join(__dirname, 'preload.cjs')
+    }
+  });
+
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  return win;
+}
 ```
 
-Validate every IPC message in main. Don't trust the renderer.
+`nodeIntegration: true` turns the sandbox off for that window. Then work through the rest of Electron's [security checklist](https://www.electronjs.org/docs/latest/tutorial/security). These items are missed most often:
 
-### Electron Fuses + ASAR integrity
+- **IPC:** check the sender and every argument in the main process. Any frame in the window can send a message.
+- **Preload:** expose one narrow method for each operation. Never expose `ipcRenderer`, and never pass its `event` object to a callback.
+- **Permissions:** Electron approves permission requests unless you set `session.setPermissionRequestHandler()`. Allow only the permissions and origins that the app needs.
+- **Content Security Policy:** set one for every page that the app loads.
+- **Local pages:** serve them from a custom protocol (`protocol.handle`) instead of `file://`, which has broader privileges.
+- **`shell.openExternal`:** parse the URL and allow only `https:`, or a short list of schemes. An untrusted `file:` URL can run a program.
 
-Electron Fuses are package-time toggles baked into the binary. The two relevant for security distribution:
+### Fuses and ASAR integrity
 
-- `EnableEmbeddedAsarIntegrityValidation`, verifies the app.asar hash at runtime against a hash embedded in the binary. Defends against attackers swapping the asar contents post-install.
-- `OnlyLoadAppFromAsar`, refuses to load app code from anywhere except the validated asar.
+Fuses are switches that are set in the Electron binary at package time. Two of them protect the app code, and both are off by default:
 
-These are **opt-in**, not default. Enable both for production. Requires `@electron/asar` 3.1.0+ to generate the asar with embeddable integrity. electron-builder configures this via `electronFuses` in the build config; `@electron/fuses` does it programmatically.
+- `EnableEmbeddedAsarIntegrityValidation` checks `app.asar` against a hash in the binary. It works on macOS and Windows, but not on Linux.
+- `OnlyLoadAppFromAsar` stops Electron from loading app code from outside `app.asar`. Without it, an attacker can bypass the integrity check.
 
-CVE-2023-44402 (ASAR integrity bypass via filetype confusion) was the canonical motivation here, without integrity + only-load-from-asar, an attacker who can modify app files can swap behavior silently.
+Also turn off `RunAsNode` unless the app uses `child_process.fork`, and turn off the `NODE_OPTIONS` and `--inspect` fuses. See [references/packaging.md](references/packaging.md) for the electron-builder settings. In an app without electron-builder, use `@electron/fuses`.
 
-### Common renderer-side risks
+## Project structure
 
-- **Preload script confusion**, only expose narrow, typed surfaces via `contextBridge.exposeInMainWorld`. Never re-export `ipcRenderer` itself; expose specific methods that map to specific channels.
-- **`file://` IPC and navigation**, restrict navigation with `webContents.on('will-navigate', e => e.preventDefault())` for windows that shouldn't change URL. Deny `setWindowOpenHandler` requests by default; allow-list specific origins.
-- **`shell.openExternal` with user input**, validate the URL scheme before opening. An attacker-controlled `file://` or `javascript:` URL hands them code execution.
-
-## Architecture patterns
-
-### Project structure
 ```
 app/
 ├── electron/
-│   ├── main.cjs              # Main process (CommonJS required)
-│   ├── preload.cjs           # Context bridge for secure IPC
-│   └── server.cjs            # Optional: WebSocket/HTTP server
+│   ├── main.cjs              # Main process
+│   └── preload.cjs           # Context bridge for IPC
 ├── src/
-│   ├── components/           # React components
-│   ├── services/             # Business logic (API clients, Firebase)
-│   ├── utils/                # Utilities (audio, formatting)
-│   ├── types.ts              # TypeScript interfaces
-│   ├── App.tsx               # Root component
-│   └── index.tsx             # React entry
-├── assets/                   # Icons, sounds, images
+│   ├── components/
+│   ├── services/             # API clients and business logic
+│   ├── types.ts              # Shared IPC types
+│   ├── App.tsx
+│   └── index.tsx
+├── build/                    # Entitlements and icons
 ├── package.json
 ├── vite.config.ts
-└── electron-builder.yml      # Build configuration
+└── electron-builder.yml
 ```
 
-### IPC communication pattern
+The main process can use CommonJS, or ES modules since Electron 28 (`main.mjs`, or `"type": "module"`). A sandboxed preload script cannot use ES module imports, so keep the preload in CommonJS or bundle it.
 
-**Main process (main.cjs):**
+## IPC
+
+**Main process:**
+
 ```javascript
 const { ipcMain } = require('electron');
 
-// Handle async requests from renderer
-ipcMain.handle('action-name', async (event, args) => {
-  try {
-    const result = await someAsyncOperation(args);
-    return { success: true, data: result };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
-});
+function isAppFrame(frame) {
+  return frame !== null && frame.origin === APP_ORIGIN;
+}
 
-// Send data to renderer
-mainWindow.webContents.send('event-name', data);
+ipcMain.handle('notes:save', async (event, note) => {
+  if (!isAppFrame(event.senderFrame)) throw new Error('Unexpected sender');
+  if (typeof note !== 'string' || note.length > 100_000) throw new Error('Invalid note');
+  return saveNote(note);
+});
 ```
 
-**Preload script (preload.cjs):**
+Set `APP_ORIGIN` to the origin that you serve: the Vite address in development, and your custom protocol (for example, `app://bundle`) in the packaged app. Register that protocol with `standard: true` before the `ready` event, or its URLs have the origin `null`.
+
+An error thrown in a handler rejects the promise in the renderer. The renderer receives only the message, so send a typed result object if it must tell one failure from another.
+
+**Preload:**
+
 ```javascript
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('electron', {
-  actionName: (args) => ipcRenderer.invoke('action-name', args),
-  onEventName: (callback) => {
-    const handler = (event, data) => callback(data);
-    ipcRenderer.on('event-name', handler);
-    return () => ipcRenderer.removeListener('event-name', handler);
+contextBridge.exposeInMainWorld('notes', {
+  save: (note) => ipcRenderer.invoke('notes:save', note),
+  onChanged: (callback) => {
+    const handler = (_event, note) => callback(note);
+    ipcRenderer.on('notes:changed', handler);
+    return () => ipcRenderer.removeListener('notes:changed', handler);
   }
 });
 ```
 
 **Renderer (React):**
-```typescript
-const result = await window.electron.actionName(args);
 
-useEffect(() => {
-  return window.electron.onEventName((data) => {
-    setState(data);
-  });
-}, []);
+```typescript
+await window.notes.save(draft);
+
+useEffect(() => window.notes.onChanged(setNote), []);
 ```
 
-## System tray integration
+Returning the unsubscribe function is what stops a duplicate listener after each remount.
+
+## System tray
+
+Hide the window on close, but let a real quit through. Set the flag in `before-quit`, which runs for the tray menu, the app menu, and the keyboard shortcut:
 
 ```javascript
-const { Tray, Menu, nativeImage } = require('electron');
+const path = require('node:path');
+const { app, Menu, nativeImage, Tray } = require('electron');
 
-let tray = null;
+let tray;              // Module scope: a collected Tray object loses its icon
+let isQuitting = false;
 
-function createTray() {
+app.on('before-quit', () => { isQuitting = true; });
+
+function createTray(mainWindow) {
   const icon = nativeImage.createFromPath(path.join(__dirname, '../assets/tray-icon.png'));
   tray = new Tray(icon.resize({ width: 16, height: 16 }));
-
-  tray.setToolTip('App Name');
+  tray.setToolTip('App name');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show', click: () => mainWindow.show() },
     { label: 'Quit', click: () => app.quit() }
   ]));
 
-  tray.on('click', () => {
-    mainWindow.isVisible() ? mainWindow.hide() : mainWindow.show();
-  });
-}
-
-// Hide to tray instead of closing
-mainWindow.on('close', (event) => {
-  if (!app.isQuitting) {
+  mainWindow.on('close', (event) => {
+    if (isQuitting) return;
     event.preventDefault();
     mainWindow.hide();
-  }
-});
+  });
+}
 ```
+
+Linux desktops differ in tray support. Keep another way to show and quit the app.
 
 ## Global shortcuts
 
 ```javascript
-const { globalShortcut } = require('electron');
+const { app, globalShortcut } = require('electron');
 
 app.whenReady().then(() => {
-  // Register with conflict detection
-  const registered = globalShortcut.register('Alt+S', () => {
-    mainWindow.webContents.send('shortcut-triggered', 'toggle-recording');
-  });
-
-  if (!registered) {
-    console.error('Shortcut registration failed - conflict detected');
-  }
+  const registered = globalShortcut.register('CommandOrControl+Shift+Y', toggleRecording);
+  if (!registered) reportShortcutConflict();
 });
 
-app.on('will-quit', () => {
-  globalShortcut.unregisterAll();
-});
+app.on('will-quit', () => globalShortcut.unregisterAll());
 ```
 
-## PTY terminal integration (node-pty)
+`register` returns `false` when another app holds the shortcut. Tell the user and let them choose another one.
 
-```javascript
-const pty = require('node-pty');
+## Embedded web content
 
-const shell = process.platform === 'win32' ? 'powershell.exe' : process.env.SHELL || '/bin/bash';
-
-const ptyProcess = pty.spawn(shell, [], {
-  name: 'xterm-256color',
-  cols: 80,
-  rows: 24,
-  cwd: process.env.HOME,
-  env: process.env
-});
-
-ptyProcess.onData((data) => {
-  mainWindow.webContents.send('terminal-data', { tabId, data });
-});
-
-ipcMain.on('terminal-write', (event, { tabId, data }) => {
-  ptyProcess.write(data);
-});
-
-ipcMain.on('terminal-resize', (event, { tabId, cols, rows }) => {
-  ptyProcess.resize(cols, rows);
-});
-```
-
-## Audio recording workflow
-
-```typescript
-// Request microphone access
-const stream = await navigator.mediaDevices.getUserMedia({
-  audio: {
-    echoCancellation: true,
-    noiseSuppression: true,
-    autoGainControl: true
-  }
-});
-
-// Record audio
-const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
-const chunks: Blob[] = [];
-
-mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
-mediaRecorder.onstop = async () => {
-  const blob = new Blob(chunks, { type: 'audio/webm' });
-  const base64 = await blobToBase64(blob);
-  // Send to transcription API
-};
-
-mediaRecorder.start();
-// Later: mediaRecorder.stop();
-```
-
-## WebRTC patterns (PeerJS)
-
-```typescript
-import Peer from 'peerjs';
-
-const peer = new Peer(userId, {
-  host: 'peerjs-server.com',
-  port: 443,
-  secure: true
-});
-
-// Answer incoming calls
-peer.on('call', (call) => {
-  call.answer(localStream);
-  call.on('stream', (remoteStream) => {
-    audioElement.srcObject = remoteStream;
-  });
-});
-
-// Make outgoing calls
-const call = peer.call(remoteUserId, localStream);
-call.on('stream', (remoteStream) => {
-  audioElement.srcObject = remoteStream;
-});
-
-// Screen sharing via replaceTrack (no renegotiation)
-const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-const videoTrack = screenStream.getVideoTracks()[0];
-const sender = peerConnection.getSenders().find(s => s.track?.kind === 'video');
-await sender.replaceTrack(videoTrack);
-```
-
-## Build configuration (electron-builder.yml)
-
-```yaml
-appId: com.yourname.appname
-productName: AppName
-directories:
-  output: release
-
-win:
-  target:
-    - target: nsis
-      arch: [x64]
-  icon: assets/icon.ico
-
-nsis:
-  oneClick: false
-  allowToChangeInstallationDirectory: true
-  installerIcon: assets/icon.ico
-  uninstallerIcon: assets/icon.ico
-
-mac:
-  target:
-    - target: dmg
-      arch: [x64, arm64]
-  icon: assets/icon.icns
-  hardenedRuntime: true
-  gatekeeperAssess: false
-  entitlements: build/entitlements.mac.plist
-  entitlementsInherit: build/entitlements.mac.plist
-  notarize:
-    teamId: YOUR_APPLE_TEAM_ID
-
-linux:
-  target:
-    - target: AppImage
-      arch: [x64]
-  icon: assets/icon.png
-
-publish:
-  provider: github
-  owner: username
-  repo: repo-name
-
-extraResources:
-  - from: "node_modules/node-pty/build/Release/"
-    to: "node-pty/"
-    filter: ["*.node"]
-```
-
-**macOS notarization** is required for distribution outside the App Store; Gatekeeper blocks unnotarized apps on first launch. Set the env vars `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` (or use an App Store Connect API key) before running `npm run package`. electron-builder ≥ 24.13 handles notarization natively via the `mac.notarize` field; older versions require the `electron-notarize` afterSign hook.
-
-For Windows, code signing with an EV cert is increasingly necessary to avoid SmartScreen warnings. electron-builder reads `CSC_LINK` (PFX) and `CSC_KEY_PASSWORD` env vars.
-
-## Common pitfalls
-
-**Stale closures in callbacks:**
-```typescript
-// Problem: State is stale in async callbacks
-const [state, setState] = useState(initialValue);
-peer.on('call', () => {
-  console.log(state); // Always shows initialValue
-});
-
-// Solution: Use refs for async callback access
-const stateRef = useRef(state);
-useEffect(() => { stateRef.current = state; }, [state]);
-peer.on('call', () => {
-  console.log(stateRef.current); // Current value
-});
-```
-
-**Context isolation security:**
-- Never expose `ipcRenderer` directly to renderer
-- Always use `contextBridge.exposeInMainWorld()`
-- Validate all IPC arguments in main process
-- Use TypeScript interfaces for IPC contracts
-
-**BrowserView is deprecated, use WebContentsView:**
-
-`BrowserView` was deprecated in Electron 30 (April 2024) and the underlying implementation has been replaced. `BrowserView` still works as a compatibility shim over `WebContentsView`, but new code should target `WebContentsView` directly. The constructors take the same `webPreferences` shape, so the migration is mostly mechanical. The differences worth knowing:
-
-- `WebContentsView` is added via `win.contentView.addChildView(view)` instead of `win.addBrowserView(view)`
-- Sizing is via `view.setBounds({x, y, width, height})`, no `setAutoResize`. You wire your own resize handlers if you want auto-resize.
-- Z-order is the order of `addChildView` calls; `removeChildView` then re-`addChildView` to bring forward.
+Use `WebContentsView`. `BrowserView` has been deprecated since Electron 30, and Electron plans to remove it in version 47.
 
 ```javascript
 const { WebContentsView } = require('electron');
 
-const view = new WebContentsView({
-  webPreferences: { contextIsolation: true, sandbox: true }
-});
-view.webContents.loadURL('https://example.com');
+const view = new WebContentsView();
 mainWindow.contentView.addChildView(view);
 view.setBounds({ x: 0, y: 80, width: 800, height: 520 });
+view.webContents.loadURL('https://example.com');
+
+mainWindow.on('closed', () => view.webContents?.close());
 ```
 
-See the official [BrowserView → WebContentsView migration guide](https://www.electronjs.org/blog/migrate-to-webcontentsview) for edge cases (popups, devtools, focus management).
+Four differences matter in a migration:
 
-**Cross-platform shell detection:**
-```javascript
-const shell = process.platform === 'win32'
-  ? 'powershell.exe'
-  : process.env.SHELL || '/bin/bash';
+- Closing the window does not destroy the view's `webContents`. Close it yourself, or it leaks.
+- There is no `setAutoResize`. Call `setBounds` from the window's `resize` event.
+- The default background is opaque white. Call `view.setBackgroundColor('#00000000')` for a transparent view.
+- `addChildView` on a view that is already attached moves it to the front.
 
-const shellArgs = process.platform === 'win32'
-  ? ['-NoLogo']
-  : [];
-```
+See the [migration guide](https://www.electronjs.org/blog/migrate-to-webcontentsview).
 
-## Development workflow
+## References
 
-```bash
-# Development (hot reload)
-npm run electron:dev
+- [references/packaging.md](references/packaging.md): electron-builder configuration, fuses, macOS notarization, and Windows signing.
+- [references/terminal-and-media.md](references/terminal-and-media.md): node-pty terminals, microphone recording, screen capture, and PeerJS calls.
 
-# Production build
-npm run electron:build
+## Upgrade notes
 
-# Run built app locally
-npx electron dist/
-
-# Package for distribution
-npm run package
-```
+| Version | Change |
+|---|---|
+| 42 | The npm package no longer downloads the binary in `postinstall`. The first run downloads it, or CI can run `npx install-electron --no`. |
+| 44 | `clipboard` is no longer available in the renderer; call it from the main process or the preload bridge. macOS 12, 32-bit Windows, and 32-bit ARM Linux are no longer supported. |
+| 45 | Sandboxed preload scripts no longer have the `events`, `timers`, and `url` modules or the `Buffer` and `setImmediate` globals. |
+| 47 (planned) | `BrowserView` is removed. |

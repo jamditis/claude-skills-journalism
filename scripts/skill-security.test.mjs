@@ -7,10 +7,11 @@ const pageMonitoringUrl = new URL(
   "../research-toolkit/skills/page-monitoring/SKILL.md",
   import.meta.url,
 );
-const webScrapingUrl = new URL(
-  "../dev-toolkit/skills/web-scraping/SKILL.md",
-  import.meta.url,
-);
+const webScrapingUrls = [
+  "SKILL.md",
+  "references/social-platforms.md",
+  "references/notebooks.md",
+].map((file) => new URL(`../dev-toolkit/skills/web-scraping/${file}`, import.meta.url));
 
 function pythonBlocks(markdown) {
   return [...markdown.matchAll(/```python\s*\n([\s\S]*?)```/g)].map((match) => match[1]);
@@ -100,7 +101,7 @@ test("page-monitoring examples retrieve and redact secrets safely", async () => 
 });
 
 test("web-scraping defines explicit content, URL, and session trust boundaries", async () => {
-  const skill = await readFile(webScrapingUrl, "utf8");
+  const skill = (await Promise.all(webScrapingUrls.map((url) => readFile(url, "utf8")))).join("\n");
 
   assert.doesNotMatch(skill, /TrafilaturaCscraper/);
   assert.match(skill, /class TrafilaturaScraper/);
