@@ -6,12 +6,12 @@ arguments.
 
 ## Linux: systemd user services
 
-Use one unit for the persistent session and one for the producer. Pin both
-working and state directories.
+Use one unit for the persistent session (`newsroom-agent-session.service`) and
+one for the producer (`newsroom-producer.service`). Put both in
+`~/.config/systemd/user/`. Pin both working and state directories.
 
     [Unit]
     Description=Newsroom agent session
-    After=network-online.target
 
     [Service]
     Type=simple
@@ -43,9 +43,18 @@ working and state directories.
     [Install]
     WantedBy=default.target
 
-Enable the user service and configure user-service persistence according to the
-operating system's documented linger policy. Then perform a real reboot and
-verify the producer, session, state directory, and resource limits.
+A user unit cannot order itself after `network-online.target`: that target
+belongs to the system manager and does not exist for `systemctl --user`. Make the
+launcher retry its first network call instead.
+
+Enable both units, then keep the user manager running at boot and after logout:
+
+    systemctl --user daemon-reload
+    systemctl --user enable --now newsroom-agent-session.service newsroom-producer.service
+    loginctl enable-linger "$USER"
+
+Then perform a real reboot and verify the producer, session, state directory, and
+resource limits.
 
 ## macOS: launchd
 
@@ -92,12 +101,13 @@ the action. Do not rely on the scheduler's default directory.
 
     $action = New-ScheduledTaskAction -Execute "<session-launcher.exe>" -Argument "--state-dir <state-dir>" -WorkingDirectory "<working-dir>"
     $trigger = New-ScheduledTaskTrigger -AtLogOn
-    $settings = New-ScheduledTaskSettingsSet -RestartCount 5 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
+    $settings = New-ScheduledTaskSettingsSet -RestartCount 5 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     Register-ScheduledTask -TaskName "Newsroom agent session" -Action $action -Trigger $trigger -Settings $settings
 
-Task Scheduler can reject or terminate long tasks according to task settings.
-Review execution limits, battery rules, login requirements, and restart
-behavior. The lease remains the source of single-flight truth.
+Task Scheduler stops a task after three days by default. That ends a persistent
+session with no error in the agent, so the example sets the limit to zero, which
+means no limit. `-AtLogOn` starts the session only after a person signs in; an
+unattended machine needs a task that runs whether or not the user is signed in. The lease remains the source of single-flight truth.
 
 ## Reboot proof
 

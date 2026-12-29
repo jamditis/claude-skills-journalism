@@ -1,11 +1,13 @@
 ---
 name: multi-agent-coordinator
-description: Use to coordinate several long-running workers with durable prompts, event-driven watches, review gates, owner updates, and safe cleanup.
+description: Use to operate one coordinator session over long-running workers. Covers restoring state after a restart, watches, merge gates, owner updates, handoff and cleanup. To design a multi-machine fleet, use agent-fleet-coordinator.
 ---
 
 # Multi-agent coordinator
 
-Maintain one durable control record while workers perform bounded tasks.
+Maintain one durable control record while workers perform bounded tasks. This skill
+is the session mechanics; `agent-fleet-coordinator` is the wider method for many
+machines and repositories.
 
 ## When to use
 
@@ -190,6 +192,7 @@ At wind-down:
 
 ## Related skills
 
+- agent-fleet-coordinator
 - director
 - dispatching-parallel-agents
 - unattended-agent-runs

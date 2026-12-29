@@ -1,6 +1,6 @@
 ---
 name: agent-fleet-coordinator
-description: Use to run one coordinator over many AI coding workers on several machines, with outside finish lines, written task files, cross-model review, event-driven waits, failure classes, and drag fixes.
+description: Use to set up or run a fleet of AI coding workers across several machines or repositories. Covers finish lines, dispatch, cross-model review and failure classes. For one coordinator session's restore, watches and handoff, use multi-agent-coordinator.
 ---
 
 # Agent fleet coordinator
@@ -137,8 +137,10 @@ other work. Nothing waits on one item.
 
 Before two workers start in one repository, list the files each task will
 touch. Workers that share a file form one stack. Each one branches from the
-pull request below it, so each layer tests on the one below. Merge the stack
-from the top. Separate pull requests on shared files force rebases, and a
+pull request below it, so each layer tests on the one below. With GitHub stacked
+pull requests, merging the top one lands every layer below it. Without that
+feature, merge from the bottom and point the next pull request at the base
+branch each time. Separate pull requests on shared files force rebases, and a
 rebase throws away the review.
 
 ### Check for existing work first
