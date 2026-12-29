@@ -655,9 +655,8 @@ export function auditCommittedProjectMemorySkill(root = ROOT) {
   const body = readFileSync(resolve(root, SKILL_PATH), 'utf8');
   const lower = body.toLowerCase();
   const claudeOutput = lower.includes('if only `claude.md` exists, update it')
-    && lower.includes('in claude code, also create a')
-    && lower.includes('`claude.md` that imports it with `@agents.md`')
-    && lower.includes('if `agents.md` exists, update it. if no `claude.md` exists');
+    && lower.includes('reads `agents.md` when there is no `claude.md`')
+    && lower.includes('`claude.md` that imports it with `@agents.md`');
   const codexOutput = lower.includes('if `agents.md` exists, update it')
     && lower.includes('if neither exists, create `agents.md`');
   const preservesExistingFiles = lower.includes('preserve every existing line')

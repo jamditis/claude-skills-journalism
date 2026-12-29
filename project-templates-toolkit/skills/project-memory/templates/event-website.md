@@ -9,7 +9,6 @@
 **Event date(s):** [Specific dates]
 **Event type:** [Conference, workshop, campaign, etc.]
 **Audience:** [Who attends]
-**Status:** [Planning, registration open, post-event, archived]
 
 ## Tech stack
 
@@ -84,7 +83,7 @@
 ## Post-event updates
 
 After the event:
-- [ ] Update status to "Past Event"
+- [ ] Mark the event as past on the site
 - [ ] Add recording links
 - [ ] Publish slide decks
 - [ ] Archive registration links
@@ -97,4 +96,4 @@ After the event:
 
 ---
 
-*Update dates and status as the event progresses.*
+*Update the dates when they change.*
