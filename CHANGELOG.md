@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### December 2026 package updates
 
+- **dev-toolkit 2.3.0:** brings all 15 skills up to date with current versions and
+  settings, samples that run, narrower descriptions, and long reference text in
+  `references/`.
 - **journalism-core 1.8.0:** updates public records law, recording consent,
   platform access, newsletter sender rules, AP style, and C2PA facts for December
   2026. Long FOIA and social media reference text moves to `references/`.
@@ -19,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **pdf-playground 1.4.0:** fixes clipped flyer and report content, the page-padding
   control, and the brand-file location. Removes a hook and a skill file that never
   loaded.
+- **project-templates-toolkit 1.2.0:** corrects how Claude Code and Codex load
+  instruction files, and adds the after action review, source decision, and action
+  item sections to the retrospective templates.
 - **research-toolkit 1.2.0:** updates all six skills for December 2026: current
   funder, publisher, API, and archive rules, working code samples, and reference
   files.
@@ -29,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Mermaid to 11.17.2 and replaces the sharing steps.
 - **web-design-picker 1.0.2:** fixes false browser QA failures and blank previews, and
   narrows when the skill loads.
+- **Hooks:** the checklist hooks now run. `checklist-hook.py` and
+  `pre-commit-review.py` give Claude the right checklist, and every hook has setup
+  steps.
 - **Skills site:** the homepage lists the skills added since October, links the
   autonomy guide, and marks only recent plugins as new. Small labels have more
   contrast. The sitemap includes every public page with its last change date.

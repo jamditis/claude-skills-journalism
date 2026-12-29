@@ -68,7 +68,7 @@ Then run `/reload-plugins`, or restart Claude Code. See the [PDF Playground READ
 | [pdf-design](./pdf-design/) | PDF report and proposal design system with brand variables, budget tables, and reusable content blocks (stats strips, three-column, four-tile pillars, partner grids) | n/a, skill-only | Dec 29, 2026 |
 | [pdf-playground](./pdf-playground/) | Create branded proposals, reports, one-pagers, newsletters, slides, and event materials with an interactive control panel for live design editing (colors, fonts, spacing, sections) and a guided wizard for proposals | `/pdf-playground:proposal`, `/pdf-playground:report`, `/pdf-playground:onepager`, `/pdf-playground:newsletter`, `/pdf-playground:slides`, `/pdf-playground:event`, `/pdf-playground:preview` | Dec 29, 2026 |
 | [project-templates-toolkit](./project-templates-toolkit/) | Four skills for setting up, tracking, and closing out journalism projects: a project instruction writer (institutional knowledge), a LESSONS.md retrospective writer (failures and decisions), a template-selector decision tree across 6 project types, and an evidence-based weighted progress tracker | n/a, skills only | Dec 29, 2026 |
-| [research-toolkit](./research-toolkit/) | Six skills for research, source preservation, and academic workflows: academic writing, legal access to paywalled material through Unpaywall and library databases, web archiving (Wayback Machine, Perma.cc, ArchiveBox), web page change monitoring, AI-enriched digital archive construction, and a curated free-API catalog with sunset currency notes (IEX Cloud, CrowdTangle, ProPublica Congress, X, Reddit) | n/a, skills only | Nov 4, 2026 |
+| [research-toolkit](./research-toolkit/) | Six skills for research, source preservation, and academic workflows: academic writing, legal access to paywalled material through Unpaywall and library databases, web archiving (Wayback Machine, Perma.cc, ArchiveBox), web page change monitoring, AI-enriched digital archive construction, and a curated free-API catalog with sunset currency notes (IEX Cloud, CrowdTangle, ProPublica Congress, X, Reddit) | n/a, skills only | Dec 29, 2026 |
 | [security-toolkit](./security-toolkit/) | Five defensive security skills covering OWASP Top 10 fundamentals, supply-chain hardening, and secret scanning: pre-deployment audit checklists (auth, input validation, secrets management), secure authentication patterns (password hashing, session management, JWT, OAuth, passkeys), API hardening (rate limiting, CORS, request throttling, defense-in-depth for Express, FastAPI, and serverless), and npm, pnpm and bun supply-chain hardening with install-time cooldown plus a sandboxed pre-install scan for the bypass case (defends against Mini Shai-Hulud-class worms) | `/security-toolkit:hotpatch` | Dec 29, 2026 |
 | [superjawn](./superjawn/) | Research-augmented fork of obra/superpowers. Default-on research phase fires before brainstorming, systematic-debugging, and writing-skills. Includes 13 skills with no soft dependencies on the upstream `superpowers` plugin | invoked indirectly via skills (e.g. `superjawn:brainstorming`, `superjawn:systematic-debugging`, `superjawn:writing-plans`) | Nov 4, 2026 |
 | [video-toolkit](./video-toolkit/) | Five video skills. Four compose into a social-video accountability pipeline: downloading public video from Twitter/X, TikTok, YouTube, Instagram, and Facebook; transcribing it with a provenance sidecar and a CPU path any evaluator can re-run; extracting and vision-analyzing frames; and aggregating the result into an interactive dashboard. The fifth records and edits screen-recorded software tutorials | n/a, skills only | Dec 29, 2026 |
@@ -214,12 +214,12 @@ These six skills ship together as the [research-toolkit](./research-toolkit/) pl
 
 | Skill | Description | Updated |
 |-------|-------------|--------|
-| [academic-writing](./research-toolkit/skills/academic-writing/) | Research design, literature reviews, IMRaD structure, peer review responses, grant proposals | Oct 23, 2026 |
-| [content-access](./research-toolkit/skills/content-access/) | Unpaywall, OpenAlex, CORE, Semantic Scholar APIs, library databases, ethical access patterns | Aug 21, 2026 |
-| [digital-archive](./research-toolkit/skills/digital-archive/) | Building archives with AI enrichment, entity extraction, knowledge graphs | Oct 23, 2026 |
-| [free-apis-catalog](./research-toolkit/skills/free-apis-catalog/) | Curated free-API catalog organized by journalism use-case, with currency notes for major API sunsets (IEX Cloud, CrowdTangle, ProPublica Congress, X, Reddit) and an evaluation rubric | Aug 21, 2026 |
-| [page-monitoring](./research-toolkit/skills/page-monitoring/) | Change detection, RSS generation, webhook alerts, automatic archiving on changes | Aug 21, 2026 |
-| [web-archiving](./research-toolkit/skills/web-archiving/) | Wayback Machine, Perma.cc, ArchiveBox, legal evidence preservation, multi-archive redundancy | Aug 21, 2026 |
+| [academic-writing](./research-toolkit/skills/academic-writing/) | Research design, literature reviews, IMRaD structure, peer review responses, grant proposals | Dec 29, 2026 |
+| [content-access](./research-toolkit/skills/content-access/) | Unpaywall, OpenAlex, CORE, Semantic Scholar APIs, library databases, ethical access patterns | Dec 29, 2026 |
+| [digital-archive](./research-toolkit/skills/digital-archive/) | Building archives with AI enrichment, entity extraction, knowledge graphs | Dec 29, 2026 |
+| [free-apis-catalog](./research-toolkit/skills/free-apis-catalog/) | Curated free-API catalog organized by journalism use-case, with currency notes for major API sunsets (IEX Cloud, CrowdTangle, ProPublica Congress, X, Reddit) and an evaluation rubric | Dec 29, 2026 |
+| [page-monitoring](./research-toolkit/skills/page-monitoring/) | Change detection, RSS generation, webhook alerts, automatic archiving on changes | Dec 29, 2026 |
+| [web-archiving](./research-toolkit/skills/web-archiving/) | Wayback Machine, Perma.cc, ArchiveBox, legal evidence preservation, multi-archive redundancy | Dec 29, 2026 |
 
 ### Design and production
 
@@ -279,13 +279,13 @@ These fifteen skills ship together as the [dev-toolkit](./dev-toolkit/) plugin. 
 | [context-engineering-fundamentals](./dev-toolkit/skills/context-engineering-fundamentals/) | Attention budget, lost-in-middle recall, context degradation patterns, and mitigations for long sessions | Aug 21, 2026 |
 | [director](./dev-toolkit/skills/director/) | Explicit top-tier direction through workers configured in the applicable project instruction file | Oct 23, 2026 |
 | [electron-dev](./dev-toolkit/skills/electron-dev/) | Electron security model (contextIsolation, sandbox), IPC patterns, packaging | Aug 21, 2026 |
-| [mobile-debugging](./dev-toolkit/skills/mobile-debugging/) | Eruda, vConsole, Chrome DevTools on Android, Safari Web Inspector for iOS, console capture | Oct 4, 2026 |
-| [one-way-door](./dev-toolkit/skills/one-way-door/) | Flag irreversible architectural decisions (data models, infra, auth, APIs) before committing | Dec 1, 2026 |
+| [mobile-debugging](./dev-toolkit/skills/mobile-debugging/) | Reach the console, network, or DOM of a page on a phone or tablet, with or without a Mac or cable, and capture mobile console errors | Oct 4, 2026 |
+| [one-way-door](./dev-toolkit/skills/one-way-door/) | Pause for a decision before creating something that is costly to reverse: a database schema, API contract, auth model, infrastructure, or CI pipeline | Dec 1, 2026 |
 | [ponytail-dev](./dev-toolkit/skills/ponytail-dev/) | Implement or review software with minimal code and proportional checks | Dec 8, 2026 |
 | [python-pipeline](./dev-toolkit/skills/python-pipeline/) | Data pipelines (pandas, polars, DuckDB, asyncio) with modular architecture | Oct 23, 2026 |
 | [surface-completeness](./dev-toolkit/skills/surface-completeness/) | Verify UI coverage, accessibility, browser support, performance evidence, and current documentation | Oct 28, 2026 |
 | [tv-debloat](./dev-toolkit/skills/tv-debloat/) | Reversible Google TV cleanup, Projectivy, reduced motion, restart checks, and rollback | Nov 25, 2026 |
-| [vibe-coding](./dev-toolkit/skills/vibe-coding/) | AI-assisted development workflow (Claude Code, Cursor, Aider, Continue) | Oct 23, 2026 |
+| [vibe-coding](./dev-toolkit/skills/vibe-coding/) | Plan, checkpoint, and test a build in which an AI coding agent writes most of the code | Oct 23, 2026 |
 | [web-scraping](./dev-toolkit/skills/web-scraping/) | Ethical scraping patterns (Playwright, robots.txt, anti-bot defense, terms-of-service) | Oct 23, 2026 |
 | [web-ui-best-practices](./dev-toolkit/skills/web-ui-best-practices/) | Container queries, `:has()`, view transitions, scroll-driven animations, signs of taste in web UI | Aug 21, 2026 |
 | [zero-build-frontend](./dev-toolkit/skills/zero-build-frontend/) | ESM import maps, htmx, Alpine.js, no-build deployment | Aug 21, 2026 |

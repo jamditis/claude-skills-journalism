@@ -126,13 +126,13 @@ test('published package versions stay aligned with the marketplace', () => {
   assert.equal(marketplace.version, '2.10.0', 'marketplace version');
   const expected = new Map([
     ['autocontext', '1.1.2'],
-    ['dev-toolkit', '2.2.0'],
+    ['dev-toolkit', '2.3.0'],
     ['journalism-core', '1.8.0'],
     ['newsroom-agent-ops', '1.1.0'],
     ['okf-wiki', '0.9.0'],
     ['pdf-design', '1.1.5'],
     ['pdf-playground', '1.4.0'],
-    ['project-templates-toolkit', '1.1.1'],
+    ['project-templates-toolkit', '1.2.0'],
     ['research-toolkit', '1.2.0'],
     ['security-toolkit', '1.4.0'],
     ['superjawn', '2.1.0'],

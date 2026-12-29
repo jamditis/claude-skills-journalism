@@ -150,7 +150,7 @@ def supports_datetime_timestamp(bundle_version):
 LINK_RE = re.compile(r"\[[^\]]*\]\(((?:[^()]|\([^()]*\))*)\)")
 # A reference definition: `[label]: dest "title"`. Footnotes (`[^1]: ...`) are prose.
 REF_DEF_RE = re.compile(
-    r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*\n?[ \t]*(<[^>\n]*>|\S+)"
+    r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*\n?[ \t]*(<[^>\n]*>|[^\s`]+)"
     r"(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$", re.MULTILINE)
 # Two or more characters, so a Windows drive letter is not read as a scheme. No dots,
 # so `file.md:12` is checked as a path.
@@ -401,7 +401,7 @@ def real_case_path(
     return current
 
 
-def strip_code(text: str) -> str:
+def strip_code(text: str, inline: str = "") -> str:
     """Blank out fenced code blocks and inline code spans so a link shown as an
     example (e.g. a ```md fence containing [x](sample.md)) is not mistaken for a
     real bundle link. The secret scan still runs on the raw text, a secret in a
@@ -422,7 +422,7 @@ def strip_code(text: str) -> str:
                 fence = (stripped[0], len(m.group(1)))
                 out.append("")
             else:
-                out.append(re.sub(r"(`+)(.+?)\1", "", line))  # drop inline code spans
+                out.append(re.sub(r"(`+)(.+?)\1", inline, line))
         else:
             ch, length = fence
             m = re.match(r"(`{3,}|~{3,})\s*$", stripped)
@@ -1166,14 +1166,17 @@ def main() -> int:
     for f in md_files:
         if f.suffix != ".md":
             continue  # non-conforming file already reported; don't pile on link errors
-        text = strip_code(f.read_text(encoding="utf-8-sig"))
+        raw_text = f.read_text(encoding="utf-8-sig")
+        text = strip_code(raw_text)
+        # Keep a mark where a code span was, so `[Note]: run `make`` stays prose.
+        ref_text = strip_code(raw_text, inline="`")
         for m in WIKILINK_RE.finditer(text):
             slug = m.group(1).strip()
             errors.append(
                 f"{f.relative_to(bundle)}: '[[{slug}]]' is not an OKF link, use a "
                 f"relative markdown link like [text]({slug}.md). The [[slug]] form is "
                 f"the auto-memory convention, not OKF.")
-        for raw in LINK_RE.findall(text) + REF_DEF_RE.findall(text):
+        for raw in LINK_RE.findall(text) + REF_DEF_RE.findall(ref_text):
             target, fragment = link_destination(raw)
             if not target:
                 continue
@@ -1206,7 +1209,7 @@ def main() -> int:
                         continue
             try:
                 dest = resolve_link(target, f)
-            except (OSError, RuntimeError):
+            except (OSError, RuntimeError, ValueError):  # ValueError: a NUL byte
                 errors.append(f"{f.relative_to(bundle)}: dangling link -> {target}")
                 continue
             inside = dest == bundle or bundle in dest.parents

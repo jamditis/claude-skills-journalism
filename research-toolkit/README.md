@@ -7,11 +7,11 @@ Six skills for research, source preservation, and academic workflows. Built for 
 | Skill | Purpose |
 |---|---|
 | **academic-writing** | Research methodology, scholarly communication, literature reviews, grant proposals, citation management, and peer-review preparation |
-| **content-access** | Legal access to paywalled and geo-blocked content via Unpaywall, library databases, open-access alternatives, and ethical access strategies |
-| **digital-archive** | AI-enriched digital archive construction with entity extraction, knowledge graphs, and multi-source ingestion (patterns from the Jay Rosen Digital Archive project) |
-| **free-apis-catalog** | Curated free-API catalog organized by journalism use-case, with a canonical-breadth pointer to public-apis/public-apis, currency notes for major API sunsets (IEX Cloud, CrowdTangle, ProPublica Congress, X, Reddit), and an evaluation rubric for picking APIs |
-| **page-monitoring** | Web page change detection, availability tracking, and content-update alerts via Visualping, ChangeTower, Distill.io, and self-hosted monitoring |
-| **web-archiving** | Page archiving and retrieval from Wayback Machine, Archive.today, ArchiveBox, and evidence preservation tools, including legal-evidence chain-of-custody patterns |
+| **content-access** | Legal ways to read paywalled or region-blocked material: open copies, library access, author requests, and fair use |
+| **digital-archive** | Building a searchable archive from a collection of articles or transcripts, with AI tags, an entity graph, and exports (patterns from the Jay Rosen Digital Archive project) |
+| **free-apis-catalog** | Curated free APIs by subject, with limits and license terms, a list of closed and changed services, and questions for choosing one |
+| **page-monitoring** | Page change detection, uptime checks, alerts, and RSS feeds for sites without one, with hosted or self-hosted tools |
+| **web-archiving** | Finding and saving copies of web pages with the Wayback Machine, Perma.cc, and ArchiveBox, plus evidence records |
 
 ## Installation
 
@@ -33,9 +33,10 @@ A few skills here interact with siblings in the `journalism-core` bundle. Refere
 
 ## Maintenance
 
-Skills are maintained for currency on a rolling basis. Notable currency notes:
+All six skills were checked against primary sources on December 29, 2026. These parts age fastest:
 
-- **content-access**, paywall services and academic-access tools change frequently; verify URLs and pricing before relying on a referenced source
-- **free-apis-catalog**, major journalism-relevant APIs sunset on a regular basis (IEX Cloud, CrowdTangle, ProPublica Congress, X free tier). The catalog tracks the most recent shifts and points at public-apis/public-apis as the canonical breadth source
-- **page-monitoring**, third-party monitoring services have shifted free-tier limits in 2024-2026
-- **web-archiving**, archive.today underwent operational changes in late 2025 (FBI subpoena to registrar, Wikipedia citation policy shift); see notes in the skill itself
+- **academic-writing:** NIH and NSF rules, open access policies, and AI policies
+- **content-access:** API limits and library services
+- **free-apis-catalog:** limits, license terms, and closed services. Reddit public access ends in March 2027
+- **page-monitoring:** free plans of the hosted services
+- **web-archiving:** Save Page Now limits, ArchiveBox commands, and the status of archive.today
