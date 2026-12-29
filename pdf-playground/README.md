@@ -15,8 +15,7 @@ npx --yes skills@latest add jamditis/claude-skills-journalism --skill document-d
 
 Invoke it with `$document-design`. This route includes the skill's relative
 templates, brand examples, control assets, and CSS reference. The eight
-`/pdf-playground:*` commands and the SessionStart hook remain Claude Code-only;
-they are not part of the Codex support claim. For project branding in Codex,
+`/pdf-playground:*` commands remain Claude Code-only; they are not part of the Codex support claim. For project branding in Codex,
 run this from the project root, then customize the copied file:
 
 ```bash
