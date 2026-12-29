@@ -63,7 +63,7 @@ test -n "$WHISPER_BIN"
 "$WHISPER_BIN" --help
 MODEL_FILE="ggml-base.en-q5_1.bin"
 test -f "$MODEL_FILE"
-ffmpeg -version                          # only if inputs are video, not wav
+ffmpeg -version                          # not needed for 16 kHz mono WAV input
 ```
 
 Before activating the skill, the user or a trusted internal build pipeline must
@@ -96,7 +96,7 @@ string alone is not an integrity check:
 
 ```bash
 ARTIFACT_MANIFEST="whisper-artifacts.json"
-python - "$ARTIFACT_MANIFEST" "$WHISPER_BIN" "$MODEL_FILE" <<'PY'
+python3 - "$ARTIFACT_MANIFEST" "$WHISPER_BIN" "$MODEL_FILE" <<'PY'
 import hashlib, json, pathlib, re, sys
 
 manifest_path, engine_path, model_path = map(pathlib.Path, sys.argv[1:])
@@ -202,6 +202,7 @@ the same machine:
   -m "$MODEL_FILE" \
   -f "{audio}.wav" \
   --no-gpu \
+  --flash-attn \
   --language en \
   --beam-size 5 \
   --temperature 0 \
@@ -220,7 +221,7 @@ stages look. whisper.cpp writes
 path, so drop it and the transcripts land in the audio staging directory while
 `/video-toolkit:video-dashboard` reports zero transcripts found.
 
-Three more are load-bearing and easy to drop by accident:
+Four more are load-bearing and easy to drop by accident:
 
 - **`--no-fallback`.** By default whisper.cpp re-decodes a hard segment at rising
   temperatures when it trips the no-speech, entropy, or log-probability checks. A
@@ -230,6 +231,9 @@ Three more are load-bearing and easy to drop by accident:
 - **`--no-gpu`.** whisper.cpp initializes `use_gpu = true` and runs on CPU only
   when told not to. Without it, the transcript of record can be produced with GPU
   kernels on a GPU-capable box while the sidecar still says `whisper.cpp`.
+- **`--flash-attn`.** Current builds turn flash attention on by default; older
+  builds left it off. It is a different attention kernel, so name it in the
+  command and in the sidecar. Builds without the flag cannot repeat this run.
 - **`--threads`.** Thread count changes the reduction order, which can move the
   output. Fix it and record it.
 
@@ -243,7 +247,7 @@ input that changes the decoded text:
 ```json
 {
   "engine": "whisper.cpp",
-  "engine_build": "1.7.6 (b0a5b0c)",
+  "engine_build": "1.9.6",
   "engine_revision": "<FULL_WHISPER_CPP_COMMIT_SHA>",
   "engine_binary_sha256": "2c91...7ba0",
   "model": "base.en",
@@ -262,6 +266,7 @@ input that changes the decoded text:
     "temperature": 0,
     "no_fallback": true,
     "no_gpu": true,
+    "flash_attn": true,
     "language": "en",
     "translate": false,
     "entropy_thold": 2.4,
@@ -326,7 +331,7 @@ result = model.transcribe(str(video_path), language="en", word_timestamps=True)
 ```
 
 Pick the model by free VRAM (`nvidia-smi --query-gpu=memory.free --format=csv,noheader`):
-`turbo` at 6 GB or more, `medium` at 3 GB, `base` at 1 GB. For bulk English
+`turbo` at 6 GB or more, `medium` at 5 GB, `small` at 2 GB, `base` at 1 GB. For bulk English
 speech `turbo` is the right default; `large-v3` takes 3-5x longer for marginal
 gains on clear audio, so reserve it for noisy, accented, or multilingual
 material. Run platform by platform to avoid timeouts, and keep the skip logic so
@@ -350,8 +355,9 @@ reproducible, the provider can change the model under a stable name.
   decoder input hashable.
 - **Resume-safe by default.** Skip already-transcribed files so a timeout costs
   one file, not the batch.
-- **Check NumPy first** on the GPU path. The numba dependency breaks on
-  NumPy >= 2.4 and the error does not name it.
+- **Check NumPy first** on the GPU path. Each numba release caps the NumPy
+  version it accepts (numba 0.68 needs NumPy below 2.6), and a mismatch can fail
+  at import without naming NumPy.
 
 ## Credits
 

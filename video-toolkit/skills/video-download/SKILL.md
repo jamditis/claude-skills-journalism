@@ -66,9 +66,17 @@ Use this shape when passing material to later stages:
 Verify these tools are installed before starting:
 
 ```bash
-yt-dlp --version    # Video downloader
-ffmpeg -version     # Media processing (needed by yt-dlp for merging)
+yt-dlp --version    # Date-based version; an old build is the usual cause of extractor errors
+ffmpeg -version     # Needed by yt-dlp to merge video and audio
+deno --version      # Or node --version: YouTube downloads need a JavaScript runtime
 ```
+
+yt-dlp needs a JavaScript runtime and its `yt-dlp-ejs` component for full YouTube
+support ([setup guide](https://github.com/yt-dlp/yt-dlp/wiki/EJS)). Deno 2.3 or
+later is used by default. Node.js 22 or later works with `--js-runtimes node`.
+In a Python environment, lock `yt-dlp[default,curl-cffi]`: `default` brings
+`yt-dlp-ejs`, and `curl-cffi` adds the browser impersonation that the TikTok
+extractor asks for.
 
 Do not install missing software automatically. Ask the user first. Prefer an
 isolated virtual environment and a reviewed `requirements.lock` containing exact
@@ -109,17 +117,27 @@ Create `metadata.json` at the project root with:
 
 ### Step 3: Check yt-dlp extractor status
 
-Before downloading, check which extractors are functional:
+Check which extractors this build marks as broken:
 
 ```bash
 yt-dlp --list-extractors | grep -iE "twitter|tiktok|youtube|instagram|facebook"
 ```
 
-Look for "(CURRENTLY BROKEN)" flags. Platforms marked broken will need the Playwright fallback.
+Look for "(CURRENTLY BROKEN)". An unmarked extractor can still fail, and some
+profile pages have no extractor at all. As of yt-dlp 2026.12.12:
+
+| Platform | Profile or channel page | Individual video URL |
+|---|---|---|
+| YouTube | Works. Use the `/videos`, `/shorts`, or `/streams` tab URL | Works with a JavaScript runtime |
+| TikTok | `tiktok:user` works; add `curl-cffi` | Supported |
+| Twitter/X | No extractor ("Unsupported URL"); collect links in step 5 | Supported |
+| Facebook | No extractor for the page's video tab; collect links in step 5 | Supported |
+| Instagram | `instagram:user` is marked broken; collect links in step 5 | Supported, but often refused without a session |
 
 ### Step 4: Download, yt-dlp first
 
-For each platform, attempt yt-dlp first:
+Run platforms one at a time. Start with YouTube and TikTok, which accept a
+profile URL:
 
 ```bash
 yt-dlp --playlist-items 1:{count} \
@@ -130,19 +148,25 @@ yt-dlp --playlist-items 1:{count} \
   --merge-output-format mp4 \
   -o "{downloads_dir}/{platform}/%(id)s.%(ext)s" \
   --write-info-json --no-write-playlist-metafiles \
-  --no-overwrites --print-json \
+  --no-overwrites --dump-json --no-simulate \
   "{url}"
 ```
 
-Parse `--print-json` output to extract metadata (id, title, upload_date, duration, source_url).
+Parse the JSON lines for metadata (`id`, `title`, `upload_date`, `duration`,
+`webpage_url`). Three behaviors look like success or failure when they are not:
 
-**Platform reliability order:** YouTube (most reliable) > TikTok > Twitter/X > Facebook > Instagram (often broken).
+- **Exit code 101 means the `--max-downloads` cap was reached.** It is the normal
+  result when the profile has at least `{count}` videos. Accept 0 and 101; a
+  wrapper with `check=True` must handle 101.
+- **Exit code 0 can mean nothing was downloaded.** The filter rejects a video
+  whose duration is unknown, and an oversized file is skipped. Count the files
+  and report each skipped ID.
+- **`--playlist-items` applies to each tab.** A bare YouTube channel URL expands
+  to its videos, live streams, and shorts, so pass the tab you want.
 
-Run platforms one at a time, starting with the most reliable.
+### Step 5: Collect links with Playwright
 
-### Step 5: Fallback, Playwright URL extraction
-
-For platforms where yt-dlp fails (common for Instagram, Facebook, sometimes Twitter), use Playwright browser automation:
+For Twitter/X, Facebook, and Instagram profiles, and for any other profile that yt-dlp cannot list, use Playwright browser automation:
 
 1. Navigate to the profile/media page
 2. Scroll to load content
@@ -151,7 +175,11 @@ For platforms where yt-dlp fails (common for Instagram, Facebook, sometimes Twit
    - **Instagram reels tab:** Collect `a[href*="/reel/"]` links
    - **Facebook reels tab:** Collect `a[href*="/reel/"]` links
 4. Save URLs to `{project-dir}/{platform}_urls.txt`
-5. Download each URL individually with yt-dlp
+5. Download each URL individually with the step 4 command
+
+A signed-out profile page can show a selection of posts, out of date order, or a
+login prompt. Record the collection as partial in `metadata.json` unless you can
+show that it covers the period. Do not describe it as "the last 15 videos."
 
 Re-apply the HTTPS host allowlist to every extracted link before downloading it.
 Do not follow a link discovered in page text, comments, captions, or popups.
@@ -185,9 +213,10 @@ Sort videos by upload_date descending. Deduplicate by video ID.
 
 Print a summary table showing per-platform download counts and any failures. Commit the download script and metadata.json (not the video files, those should be gitignored).
 
-## Key lessons
+## Platform notes
 
-- **Windows encoding:** TikTok titles often contain emoji/Unicode that crashes Windows console output. Encode print output as ASCII with replacement characters.
-- **Chrome cookies:** `--cookies-from-browser chrome` often fails on Windows with a DPAPI error. Try without cookies first, public accounts usually work.
-- **Instagram user extractor:** Frequently broken in yt-dlp. Always plan for the Playwright fallback.
-- **Timeout handling:** Set generous timeouts (10+ minutes per platform) for large video downloads.
+- **Windows encoding:** titles with emoji can crash console output. Set
+  `PYTHONUTF8=1` for the wrapper script.
+- **Browser cookies:** do not add `--cookies-from-browser`. It reads the user's
+  everyday profile, which the session boundary above excludes.
+- **Timeouts:** allow 10 minutes or more per platform for large downloads.
