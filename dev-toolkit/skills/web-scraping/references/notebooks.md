@@ -32,8 +32,8 @@ async def render(url: str) -> ScrapingResult | None:
             return ScrapingResult(content, await page.title(), 'playwright')
     except AccessDeniedError:
         raise
-    except Exception:
-        log.warning('Playwright failed for %s', url, exc_info=True)
+    except Exception as error:
+        log_failure('Playwright', url, error)
     return None
 
 # result = await render('https://example.com')

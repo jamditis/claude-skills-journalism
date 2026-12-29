@@ -80,7 +80,7 @@ Try the lightest method first. An access refusal ends the cascade; only a page w
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 import trafilatura
@@ -98,6 +98,16 @@ HEADERS = {
     'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)',
     'Accept': 'text/html,application/xhtml+xml',
 }
+
+
+def log_failure(method: str, url: str, error: Exception) -> None:
+    """Log no credentials, query string, or traceback: a URL can hold a secret."""
+    try:
+        parts = urlsplit(url)
+        place = f'{parts.scheme}://{parts.hostname}{parts.path}'
+    except ValueError:
+        place = 'an invalid URL'
+    log.warning('%s failed for %s: %s', method, place, type(error).__name__)
 
 
 class AccessDeniedError(RuntimeError):
@@ -153,8 +163,8 @@ class TrafilaturaScraper(Scraper):
                 return ScrapingResult(content, page_title(html), 'trafilatura')
         except AccessDeniedError:
             raise
-        except Exception:
-            log.warning('Trafilatura failed for %s', url, exc_info=True)
+        except Exception as error:
+            log_failure('Trafilatura', url, error)
         return None
 
 
@@ -173,8 +183,8 @@ class RequestsScraper(Scraper):
                 return ScrapingResult(content, page_title(html), 'requests')
         except AccessDeniedError:
             raise
-        except Exception:
-            log.warning('Requests failed for %s', url, exc_info=True)
+        except Exception as error:
+            log_failure('Requests', url, error)
         return None
 
 
@@ -207,8 +217,8 @@ class PlaywrightScraper(Scraper):
                 return ScrapingResult(content, page.title(), 'playwright')
         except AccessDeniedError:
             raise
-        except Exception:
-            log.warning('Playwright failed for %s', url, exc_info=True)
+        except Exception as error:
+            log_failure('Playwright', url, error)
         return None
 
 
