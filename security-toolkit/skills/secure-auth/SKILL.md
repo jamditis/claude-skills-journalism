@@ -1181,7 +1181,8 @@ app.post('/auth/reset-password', async (req, res) => {
   const userId = result.rows[0].id;
 
   // End all existing sessions (helper in the session recipe). With the JWT
-  // recipe, call revokeAllRefreshTokens(userId) instead.
+  // recipe, also call revokeAllRefreshTokens(userId). Keep this call as well,
+  // because it raises the session_version that a refresh must compare.
   await revokeAllSessions(userId);
 
   res.json({ success: true });
