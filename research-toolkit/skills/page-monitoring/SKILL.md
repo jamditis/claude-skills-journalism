@@ -87,7 +87,7 @@ class PageMonitor:
     def __init__(self, storage_dir: Path):
         self.storage_dir = storage_dir
         self.storage_dir.mkdir(parents=True, exist_ok=True)
-        self.state_file = storage_dir / 'monitor_state.json'
+        self.state_file = storage_dir / 'pages.json'
         self.pages = (json.loads(self.state_file.read_text(encoding='utf-8'))
                       if self.state_file.exists() else {})
 
@@ -125,8 +125,14 @@ class PageMonitor:
         return name
 
     def add_page(self, url: str, name: str, selector: Optional[str] = None):
-        """Start to monitor a page. An existing page keeps its history."""
-        if url in self.pages:
+        """Start to monitor a page, or change its name or selector.
+
+        A new selector starts from a new baseline. Old versions stay on disk.
+        """
+        page = self.pages.get(url)
+        if page and page['selector'] == selector:
+            page['name'] = name
+            self._save_state()
             return
         text = self._get_text(url, selector)
         self.pages[url] = {
@@ -134,7 +140,7 @@ class PageMonitor:
             'selector': selector,
             'last_file': self._store_version(url, text),
             'last_check': datetime.now(timezone.utc).isoformat(),
-            'change_count': 0,
+            'change_count': page['change_count'] if page else 0,
         }
         self._save_state()
 
@@ -166,6 +172,8 @@ class PageMonitor:
                 'file': page['last_file']}
 
     def check_all(self) -> list[dict]:
+        if not self.pages:
+            raise RuntimeError('No pages to monitor. Add one with add_page.')
         return [self.check_page(url) for url in self.pages]
 
 if __name__ == '__main__':
@@ -173,6 +181,21 @@ if __name__ == '__main__':
     monitor.add_page('https://example.com/', 'Example page', selector='h1')
     for result in monitor.check_all():
         print(result['name'], result['status'])
+```
+
+To move from the older version of this script, add its pages again. Each page gets a new baseline, and the old files stay in place:
+
+```python
+import json
+from pathlib import Path
+
+from monitor import PageMonitor
+
+folder = Path('./page_monitor_data')
+monitor = PageMonitor(folder)
+old = json.loads((folder / 'monitor_state.json').read_text())
+for url, page in old['pages'].items():
+    monitor.add_page(url, page['name'], page['selector'])
 ```
 
 The script reads HTML only. A page that builds its text with JavaScript needs a browser-based tool, such as changedetection.io with a browser attached.

@@ -8,22 +8,40 @@ Read the API key from a secret store. The key goes in the `Authorization` header
 
 ```python
 import os
+import time
 from typing import Optional
 
 import requests
 
-def save_to_perma(url: str, folder_id: Optional[int] = None) -> str:
-    """Create a Perma.cc link. Each link counts against your monthly quota."""
+PERMA_API = 'https://api.perma.cc/v1'
+
+def save_to_perma(url: str, folder_id: Optional[int] = None, wait: int = 180) -> str:
+    """Create a Perma.cc link and wait until the capture is complete.
+
+    Each link counts against your monthly quota.
+    """
+    headers = {'Authorization': f"ApiKey {os.environ['PERMA_API_KEY']}"}
     data = {'url': url}
     if folder_id is not None:
         data['folder'] = folder_id
-    response = requests.post(
-        'https://api.perma.cc/v1/archives/', json=data, timeout=60,
-        headers={'Authorization': f"ApiKey {os.environ['PERMA_API_KEY']}"},
-    )
+    response = requests.post(f'{PERMA_API}/archives/', json=data,
+                             headers=headers, timeout=60)
     response.raise_for_status()
-    # The link exists now, but the capture runs in the background. Open it to check.
-    return f"https://perma.cc/{response.json()['guid']}"
+    guid = response.json()['guid']
+
+    # The link exists now, but the capture runs in the background and can fail.
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        time.sleep(5)
+        response = requests.get(f'{PERMA_API}/capture_jobs/{guid}/',
+                                headers=headers, timeout=30)
+        response.raise_for_status()
+        status = response.json()['status']
+        if status == 'completed':
+            return f'https://perma.cc/{guid}'
+        if status not in ('pending', 'in_progress'):
+            raise RuntimeError(f'Capture of {guid} ended with status {status}')
+    raise TimeoutError(f'Capture of {guid} is still running. Check it again later.')
 ```
 
 ## Save to several services
@@ -72,7 +90,7 @@ class MultiArchiver:
             return list(pool.map(lambda name: self._save(name, url), self.services))
 ```
 
-Look at the failures as well as the successes. A result with no `archived_url` means that the page is not saved there.
+Look at the failures as well as the successes. A result with no `archived_url` means that no finished copy is confirmed there.
 
 ## Evidence record
 

@@ -53,10 +53,10 @@ class UptimeRobotClient:
                              params={'from': start, 'to': end})
 
     def pause_monitor(self, monitor_id: int) -> dict:
-        return self._request('POST', f'monitors/{int(monitor_id)}/pause')
+        return self._request('POST', f'monitors/{int(monitor_id)}/pause', json={})
 
     def start_monitor(self, monitor_id: int) -> dict:
-        return self._request('POST', f'monitors/{int(monitor_id)}/start')
+        return self._request('POST', f'monitors/{int(monitor_id)}/start', json={})
 
 if __name__ == '__main__':
     client = UptimeRobotClient(require_secret('UPTIMEROBOT_API_KEY'))
