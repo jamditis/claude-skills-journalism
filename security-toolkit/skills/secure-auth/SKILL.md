@@ -388,10 +388,28 @@ app.post('/auth/logout', (req, res) => {
   });
 });
 
+// End every session of one user, for example after a password reset.
+// Needs a column: ALTER TABLE users ADD COLUMN sessions_valid_after BIGINT;
+async function revokeAllSessions(userId) {
+  await db.query('UPDATE users SET sessions_valid_after = $1 WHERE id = $2',
+    [Date.now(), userId]);
+}
+
 // Auth middleware
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   if (!req.session.userId) {
     return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  // Refuse a session that started before the last revokeAllSessions call,
+  // and any session whose user no longer exists
+  const { rows } = await db.query(
+    'SELECT sessions_valid_after FROM users WHERE id = $1', [req.session.userId]);
+  const validAfter = Number(rows[0]?.sessions_valid_after ?? 0);
+  if (rows.length === 0 || !(req.session.createdAt > validAfter)) {
+    return req.session.destroy(() => {
+      res.status(401).json({ error: 'Session expired' });
+    });
   }
 
   // Optional: Check session age
@@ -488,6 +506,16 @@ function generateRefreshToken(userId, familyId = null) {
 function revokeFamily(familyId) {
   for (const [id, entry] of refreshTokens) {
     if (entry.familyId === familyId) {
+      entry.revoked = true;
+    }
+  }
+}
+
+// Revoke every refresh token of one user, for example after a password reset.
+// Access tokens already issued stay valid until they expire.
+function revokeAllRefreshTokens(userId) {
+  for (const entry of refreshTokens.values()) {
+    if (entry.userId === userId) {
       entry.revoked = true;
     }
   }
@@ -1144,9 +1172,8 @@ app.post('/auth/reset-password', async (req, res) => {
 
   const userId = result.rows[0].id;
 
-  // Invalidate all existing sessions and refresh-token families for this user.
-  // connect-redis keys sessions by session ID, so keep a user-to-session index
-  // or store a sessions-valid-after timestamp that requireAuth checks.
+  // End all existing sessions (helper in the session recipe). With the JWT
+  // recipe, call revokeAllRefreshTokens(userId) instead.
   await revokeAllSessions(userId);
 
   res.json({ success: true });
@@ -1255,6 +1282,7 @@ app.get('/auth/google/callback', async (req, res) => {
         return res.status(500).send('Session error');
       }
       req.session.userId = user.rows[0].id;
+      req.session.createdAt = Date.now();
       res.redirect('/dashboard');
     });
 
