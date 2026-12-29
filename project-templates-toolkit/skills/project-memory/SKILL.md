@@ -16,15 +16,16 @@ Resolve the target before writing:
 1. If `AGENTS.md` exists, update it.
 2. If only `CLAUDE.md` exists, update it.
 3. If both exist and one imports the other, edit the imported canonical file.
-   If neither imports the other, ask which one is canonical, then make the
-   other import it.
+   If neither imports the other, offer to merge both into `AGENTS.md` and to
+   leave `@AGENTS.md` plus any Claude-only lines in `CLAUDE.md`. Codex does not
+   expand `@` imports, so never make `AGENTS.md` point to `CLAUDE.md`.
 4. If neither exists, create `AGENTS.md`.
 
-Claude Code 2.1.277 and later reads `AGENTS.md` when there is no `CLAUDE.md`,
+Claude Code 2.1.281 and later reads `AGENTS.md` when there is no `CLAUDE.md`,
 `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working directory or above it.
-Create a one-line `CLAUDE.md` that imports it with `@AGENTS.md` when someone on
-the project uses an older version, keeps a `CLAUDE.local.md`, or has a
-`CLAUDE.md` in a parent directory. Source:
+Add a one-line `CLAUDE.md` that imports it with `@AGENTS.md` when someone on the
+project uses an older version, keeps a `CLAUDE.local.md`, or has a `CLAUDE.md`
+in a parent directory. If you do not know, add it. Source:
 https://code.claude.com/docs/en/memory#agents-md
 
 Do not create competing copies of the same guidance. Keep nested instruction
