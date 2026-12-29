@@ -2914,3 +2914,35 @@ def test_looping_symlink_link_reports_dangling(tmp_path, spelling):
     assert rc == 1, out
     assert f"dangling link -> {spelling}" in out
     assert "Traceback" not in out
+
+
+@pytest.mark.parametrize("body", [
+    "[f](missing.pdf)", "[f](missing-page)", "![f](missing.png)", "[f][r]\n\n[r]: missing.md",
+])
+def test_every_internal_link_form_must_resolve(tmp_path, body):
+    scaffold(tmp_path / "kb", "--no-validate")
+    b = tmp_path / "kb" / "bundle"
+    write_concept(b, GOOD + "\n" + body + "\n")
+    rc, out = validate(b)
+    assert rc == 1 and "dangling" in out
+
+
+@pytest.mark.parametrize("body", [
+    "[f](data.csv)", "[f](../concepts/)", "[f][r]\n\n[r]: data.csv \"Data\"",
+    "[^1]: a footnote", "[Note]: this is prose, not a link", "[f](ftp://example.com/x)", "[f](#part)",
+])
+def test_resolved_external_and_prose_forms_pass(tmp_path, body):
+    scaffold(tmp_path / "kb", "--no-validate")
+    b = tmp_path / "kb" / "bundle"
+    (b / "concepts/data.csv").write_text("a\n", encoding="utf-8")
+    write_concept(b, GOOD + "\n" + body + "\n")
+    rc, out = validate(b)
+    assert rc == 0, out
+
+
+def test_multiline_description_fails(tmp_path):
+    scaffold(tmp_path / "kb", "--no-validate")
+    b = tmp_path / "kb" / "bundle"
+    write_concept(b, GOOD.replace("description: a good concept", "description: |\n  one\n  two"))
+    rc, out = validate(b)
+    assert rc == 1 and "must be one line" in out
