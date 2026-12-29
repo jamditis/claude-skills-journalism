@@ -1,6 +1,6 @@
 ---
 name: newsletter-publishing
-description: Email newsletter workflows. Use when creating newsletters, building subscriber lists, designing templates, or tracking engagement.
+description: "Plan, build, and send an email newsletter: strategy, HTML template, list hygiene, Gmail/Yahoo/Outlook sender rules, consent law, platform choice, and metrics. Use when starting, moving, or fixing a newsletter."
 ---
 
 # Newsletter publishing
@@ -167,167 +167,34 @@ Practical workflows for building and managing email newsletters for journalism a
 </html>
 ```
 
-### Python newsletter sender
-
-```python
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import List, Dict, Optional
-from enum import Enum
-import hashlib
-
-class SubscriberStatus(Enum):
-    ACTIVE = "active"
-    UNSUBSCRIBED = "unsubscribed"
-    BOUNCED = "bounced"
-    COMPLAINED = "complained"
-
-@dataclass
-class Subscriber:
-    email: str
-    name: Optional[str] = None
-    subscribed_at: datetime = field(default_factory=datetime.now)
-    status: SubscriberStatus = SubscriberStatus.ACTIVE
-    tags: List[str] = field(default_factory=list)
-    custom_fields: Dict = field(default_factory=dict)
-
-    @property
-    def hash_id(self) -> str:
-        """Generate unique ID for unsubscribe links."""
-        return hashlib.md5(self.email.encode()).hexdigest()[:12]
-
-@dataclass
-class NewsletterIssue:
-    subject: str
-    preview_text: str
-    html_content: str
-    plain_text: str
-    scheduled_at: Optional[datetime] = None
-    sent_at: Optional[datetime] = None
-    issue_number: int = 0
-
-    # Metrics
-    sent_count: int = 0
-    delivered_count: int = 0
-    opened_count: int = 0
-    clicked_count: int = 0
-    bounced_count: int = 0
-    unsubscribed_count: int = 0
-
-    @property
-    def open_rate(self) -> float:
-        if self.delivered_count == 0:
-            return 0.0
-        return (self.opened_count / self.delivered_count) * 100
-
-    @property
-    def click_rate(self) -> float:
-        if self.delivered_count == 0:
-            return 0.0
-        return (self.clicked_count / self.delivered_count) * 100
-
-class NewsletterManager:
-    """Core newsletter operations."""
-
-    def __init__(self, name: str):
-        self.name = name
-        self.subscribers: List[Subscriber] = []
-        self.issues: List[NewsletterIssue] = []
-
-    def add_subscriber(self, email: str, name: str = None,
-                       tags: List[str] = None) -> Subscriber:
-        """Add new subscriber with double opt-in pending."""
-        sub = Subscriber(
-            email=email.lower().strip(),
-            name=name,
-            tags=tags or []
-        )
-        self.subscribers.append(sub)
-        return sub
-
-    def segment_subscribers(self, tags: List[str] = None,
-                           min_engagement: float = None) -> List[Subscriber]:
-        """Get subscribers matching criteria."""
-        active = [s for s in self.subscribers
-                  if s.status == SubscriberStatus.ACTIVE]
-
-        if tags:
-            active = [s for s in active
-                     if any(t in s.tags for t in tags)]
-
-        return active
-
-    def calculate_engagement_score(self, subscriber: Subscriber) -> float:
-        """Score subscriber engagement 0-100."""
-        # Implementation would track opens/clicks per subscriber
-        return 50.0  # Placeholder
-```
-
 ## Subscriber management
 
-### List hygiene workflow
+Use a sending platform. Do not write your own subscriber system: consent records, unsubscribe requests, bounces, and complaints carry legal duties.
 
-```python
-from datetime import datetime, timedelta
+If you must connect your own signup form or database:
 
-def clean_subscriber_list(manager: NewsletterManager,
-                         inactive_threshold_days: int = 180) -> dict:
-    """Identify and handle inactive subscribers."""
-    cutoff = datetime.now() - timedelta(days=inactive_threshold_days)
+- Keep a new address as **pending** until the person confirms by email. Store the time, source page, and wording that they agreed to.
+- Never make an unsubscribed or complained address active again from an import. Keep a suppression list and check every import against it.
+- Use a random token in unsubscribe links. A hash of the email address is not secret, so anyone who knows the address could unsubscribe that person.
 
-    results = {
-        'total': len(manager.subscribers),
-        'active': 0,
-        'inactive': [],
-        'bounced': [],
-        'unsubscribed': []
-    }
+### List hygiene
 
-    for sub in manager.subscribers:
-        if sub.status == SubscriberStatus.BOUNCED:
-            results['bounced'].append(sub.email)
-        elif sub.status == SubscriberStatus.UNSUBSCRIBED:
-            results['unsubscribed'].append(sub.email)
-        elif sub.status == SubscriberStatus.ACTIVE:
-            # Check last engagement
-            engagement = manager.calculate_engagement_score(sub)
-            if engagement < 10:  # Very low engagement
-                results['inactive'].append(sub.email)
-            else:
-                results['active'] += 1
+| Signal | Action |
+|--------|--------|
+| Hard bounce | Remove at once |
+| Spam complaint | Suppress at once and never mail again |
+| No click, reply, or site visit in 6 months | Send one or two messages that ask if they want to stay |
+| No answer to those messages | Remove |
 
-    return results
+Send re-engagement messages in small batches and watch the complaint rate. People who forgot that they subscribed are more likely to report spam.
 
-def run_reengagement_campaign(inactive_subscribers: List[str]) -> None:
-    """Send win-back campaign to inactive subscribers."""
-    # Send "We miss you" campaign
-    # If no engagement after 2 attempts, mark for removal
-    pass
-```
+Do not remove a reader because of opens alone. See "Metrics" for the reason.
 
-### Subscriber segmentation
+### Segments
 
-```markdown
-## Recommended segments
-
-### By engagement
-- **VIPs**: Open rate > 80%, always click
-- **Engaged**: Open rate 40-80%
-- **Casual**: Open rate 10-40%
-- **At-risk**: Haven't opened in 90 days
-- **Inactive**: Haven't opened in 180 days
-
-### By interest (tag-based)
-- Topic preferences from signup
-- Content they've clicked
-- Surveys/polls they've answered
-
-### By source
-- Organic (website signup)
-- Referral (forwarded by friend)
-- Social media
-- Paywall/registration wall
-```
+- **By interest:** topics chosen at signup, links clicked, survey answers
+- **By source:** website form, referral, social media, event, registration wall
+- **By activity:** clicked or replied in the last 90 days, 180 days, or not at all
 
 ## Subject line optimization
 
@@ -355,104 +222,53 @@ def run_reengagement_campaign(inactive_subscribers: List[str]) -> None:
 - Misleading preview text
 ```
 
-### A/B testing framework
+### Subject line tests
 
-```python
-import random
-from typing import List, Tuple
-
-def ab_test_subject_lines(subscribers: List[Subscriber],
-                         subject_a: str,
-                         subject_b: str,
-                         test_percentage: float = 0.2) -> dict:
-    """
-    Test two subject lines on subset before full send.
-    """
-    test_size = int(len(subscribers) * test_percentage)
-    test_group = random.sample(subscribers, test_size)
-
-    # Split test group
-    half = len(test_group) // 2
-    group_a = test_group[:half]
-    group_b = test_group[half:]
-
-    remaining = [s for s in subscribers if s not in test_group]
-
-    return {
-        'group_a': {
-            'subject': subject_a,
-            'subscribers': group_a,
-            'size': len(group_a)
-        },
-        'group_b': {
-            'subject': subject_b,
-            'subscribers': group_b,
-            'size': len(group_b)
-        },
-        'remaining': {
-            'subscribers': remaining,
-            'size': len(remaining),
-            'note': 'Send winner to this group after test period'
-        },
-        'test_duration_hours': 4
-    }
-```
+Split a random sample in half, send both versions at the same time, and send the better one to the rest. Decide on clicks, not opens. With a small list, one test proves little: a few hundred people in each half can produce a 5-point difference by chance. Repeat the same idea across several issues before you trust it.
 
 ## Deliverability best practices
 
 ### Email authentication setup
 
-```markdown
-## DNS records for deliverability
+Copy the exact SPF and DKIM values from your sending platform. A domain can have only one SPF record.
 
-### SPF record
-```
-v=spf1 include:_spf.{{esp_sending_domain}} ~all
-```
-
-### DKIM
-- Generate keys through your ESP
-- Add TXT record with public key
-- Verify signature is applied to outgoing mail
-
-### DMARC
-```
-v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com
+```text
+SPF    example.com           TXT  v=spf1 include:<your platform's domain> ~all
+DKIM   <selector>._domainkey TXT  <public key from your platform>
+DMARC  _dmarc.example.com    TXT  v=DMARC1; p=none; rua=mailto:dmarc-reports@example.com
 ```
 
-### Checklist before sending
-- [ ] SPF, DKIM, DMARC configured
-- [ ] Sending domain warmed up
-- [ ] List is clean (no hard bounces)
-- [ ] Unsubscribe link works
-- [ ] Physical address in footer (CAN-SPAM)
-- [ ] Test email received in inbox (not spam)
-```
+Before the first send:
 
-### Gmail, Yahoo, and Outlook bulk-sender requirements
+- [ ] SPF, DKIM, and DMARC pass on a test message (view the original message headers)
+- [ ] Volume grows over days or weeks on a new domain
+- [ ] Hard bounces are off the list
+- [ ] The unsubscribe link and header both work
+- [ ] A physical postal address is in the footer (CAN-SPAM)
+- [ ] The test lands in the inbox at Gmail, Yahoo, and Outlook
 
-Bulk senders must meet authentication and unsubscribe requirements introduced by Gmail and Yahoo in February 2024. Microsoft Outlook adopted a parallel set in May 2025. Since November 2025, Gmail rejects non-compliant mail with permanent 5xx errors rather than soft-deferring it, non-compliant newsletters now bounce hard.
+### Gmail, Yahoo, and Outlook sender rules
 
-**Who is covered.** A "bulk sender" is one mailing more than 5,000 messages per day to Gmail addresses. The 5,000 threshold is counted at the **primary domain level across all subdomains**, not per sending subdomain. A newsroom sending 2,500/day from `transactional.example.com` and 2,500/day from `news.example.com` is over the threshold.
+Checked December 29, 2026. Meet the strictest rule in each row and you meet all three.
 
-**Required:**
+| | Gmail | Yahoo | Outlook.com |
+|---|---|---|---|
+| Who | About 5,000 or more messages in 24 hours to personal Gmail accounts, counted across all subdomains. The status is permanent | "Bulk senders," no published number | More than 5,000 a day |
+| SPF and DKIM | Both | Both | Both must pass |
+| DMARC | At least `p=none`, aligned with SPF or DKIM | At least `p=none`, aligned | At least `p=none`, aligned |
+| One-click unsubscribe | Required for marketing mail, honored within 2 days | Required (mailto also accepted), honored within 2 days | Working unsubscribe link recommended |
+| Spam complaints | Below 0.1%; never 0.3% | Below 0.3% | No published number |
+| Result of failure | Temporary and permanent rejections since November 2025, or the spam folder | Rejection or spam folder | `550 5.7.515` rejection or junk folder |
 
-- **SPF and DKIM authentication on the sending domain.** Both must pass. SPF alone is no longer sufficient. DKIM keys must be at least 1024 bits.
-- **DMARC policy at minimum `p=none`.** Production senders should move to `p=quarantine` or `p=reject` once aligned.
-- **Domain alignment.** **One** of SPF or DKIM must align with the organizational domain in the visible `From:` header, not both. Relaxed alignment is acceptable.
-- **One-click unsubscribe (RFC 8058).** The mail must include a `List-Unsubscribe` header with an HTTPS URL and a `List-Unsubscribe-Post: List-Unsubscribe=One-Click` header. The HTTPS endpoint must process the unsubscribe within two days without requiring login. A visible unsubscribe link must also appear in the message body.
-- **Spam complaint rate below 0.3 percent**, measured in Google Postmaster Tools. Google's recommended target ceiling is 0.1 percent; sustained rates above 0.3 percent trigger rejection.
-- **Valid PTR record (reverse DNS) on the sending IP.** Forward and reverse DNS must match.
-- **TLS for inbound connections** (Google requirement since December 2023).
+Also necessary for Gmail: a DKIM key of at least 1024 bits (use 2048), valid forward and reverse DNS for the sending IP, and TLS.
 
-**Operational implications:**
+One-click unsubscribe (RFC 8058) needs two headers, `List-Unsubscribe` with an HTTPS address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. The address must work without a login. Put a visible link in the body too.
 
-Most reputable ESPs handle authentication, headers, and TLS once the sending domain is verified. The two parts that remain the operator's responsibility are complaint rate and unsubscribe behavior, re-engagement campaigns and prompt list hygiene matter here. Re-engaging dormant subscribers is risky precisely because they complain at 5–10× the rate of active ones; one bad re-engagement campaign can push complaint rate over 0.3 percent and trigger rejections across the entire sending domain.
+A sending platform sets most of this after you verify your domain. You still own two things: the DMARC record, and a list that people asked to join. Check [Google Postmaster Tools](https://postmaster.google.com) for your real complaint rate.
 
-References:
-- Google, *Email sender guidelines*, `support.google.com/mail/answer/81126`
-- Google, *Email sender guidelines FAQ*, `support.google.com/a/answer/14229414`
-- Yahoo, *Sender Best Practices*, `senders.yahooinc.com/best-practices/`
+The DMARC standard is now [RFC 9989](https://www.rfc-editor.org/info/rfc9989) (May 2026). Start with `p=none`, read the reports until all your real senders pass, then move to `quarantine` or `reject`.
+
+Sources: [Google guidelines](https://support.google.com/mail/answer/81126) and [FAQ](https://support.google.com/mail/answer/14229414), [Yahoo best practices](https://senders.yahooinc.com/best-practices/), [Microsoft announcement](https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730).
 
 ### Spam score checklist
 
@@ -474,60 +290,32 @@ References:
 - [ ] Links are not broken
 ```
 
-## Analytics and optimization
+## Metrics
 
-### Key metrics dashboard
+| Metric | Use it for | Caution |
+|--------|-----------|---------|
+| Click rate (clicks / delivered) | Which stories readers want | Security scanners add false clicks. Filter clicks that arrive within seconds of delivery |
+| Replies, forwards, and site visits | Loyalty | |
+| Unsubscribes and complaints per issue | Content or frequency problems | Look at the trend, not one issue |
+| Net list growth | Reach | Count confirmed subscribers only |
+| Open rate | A rough trend within your own list | Apple Mail Privacy Protection loads images whether or not the person reads. Do not use opens to compare lists or remove readers |
 
-```python
-from dataclasses import dataclass
-
-@dataclass
-class NewsletterAnalytics:
-    """Track newsletter performance over time."""
-
-    issue: NewsletterIssue
-
-    def summary(self) -> dict:
-        return {
-            'issue_number': self.issue.issue_number,
-            'sent': self.issue.sent_count,
-            'delivered': self.issue.delivered_count,
-            'delivery_rate': self._pct(self.issue.delivered_count,
-                                       self.issue.sent_count),
-            'opens': self.issue.opened_count,
-            'open_rate': self.issue.open_rate,
-            'clicks': self.issue.clicked_count,
-            'click_rate': self.issue.click_rate,
-            'click_to_open': self._pct(self.issue.clicked_count,
-                                       self.issue.opened_count),
-            'unsubscribes': self.issue.unsubscribed_count,
-            'unsubscribe_rate': self._pct(self.issue.unsubscribed_count,
-                                          self.issue.delivered_count),
-        }
-
-    def _pct(self, numerator: int, denominator: int) -> float:
-        if denominator == 0:
-            return 0.0
-        return round((numerator / denominator) * 100, 2)
-
-# Benchmarks (journalism newsletters)
-BENCHMARKS = {
-    'open_rate': {'good': 40, 'excellent': 55},
-    'click_rate': {'good': 4, 'excellent': 8},
-    'unsubscribe_rate': {'acceptable': 0.5, 'concerning': 1.0},
-}
-```
+For scale, [Omeda's report on media newsletters](https://www.omeda.com/blog/newsletter-benchmarks-media/) for the first half of 2026 gives medians of 31.6% opens, 1.16% clicks, and 0.09% unsubscribes. A small list of people who know you will usually do better. Compare each issue with your own last 10 issues first.
 
 ## Platform comparison
 
-| Platform | Best for | Pricing model | Key feature |
-|----------|----------|---------------|-------------|
-| Substack | Writer-first, paid subs | Revenue share | Built-in payments |
-| Buttondown | Developers, minimal | Per subscriber | Markdown native |
-| Ghost | Publishers, memberships | Flat fee | Full CMS included |
-| beehiiv | Growth-focused | Freemium | Referral tools |
-| Kit (formerly ConvertKit) | Creators | Per subscriber | Automation |
-| Mailchimp | Small orgs | Tiered | Easy templates |
+Prices checked December 29, 2026. Confirm them before you choose.
+
+| Platform | Best for | Cost | Notes |
+|----------|----------|------|-------|
+| [Substack](https://substack.com/going-paid) | Writer-first, paid subscriptions | Free; keeps 10% of paid subscriptions, plus card fees | Built-in payments and network |
+| [Buttondown](https://buttondown.com/pricing) | Small lists, developers | Free to 100 subscribers | Markdown, API |
+| [Ghost(Pro)](https://ghost.org/pricing/) | Publications with memberships | From $18 a month billed yearly; rises with members; 0% cut | Full website; open source, so you can host it yourself |
+| [beehiiv](https://www.beehiiv.com/pricing) | Growth | Free to 2,500 subscribers; 0% cut | Referral and ad tools |
+| [Kit](https://kit.com/pricing) (was ConvertKit) | Creators, automation | Free to 10,000 subscribers with limits | |
+| [Mailchimp](https://mailchimp.com/pricing/) | Small organizations | Free to 250 contacts and 500 sends a month | |
+
+Before you move platforms, export subscribers, consent dates, the suppression list, and paid subscription records. Verify the domain on the new platform and start with your most active readers.
 
 ## Legal compliance
 
@@ -538,14 +326,14 @@ BENCHMARKS = {
 - [ ] Non-deceptive subject line
 - [ ] Physical postal address included
 - [ ] Working unsubscribe mechanism
-- [ ] Unsubscribe honored within 10 days
+- [ ] Unsubscribe honored within 10 business days (Gmail and Yahoo expect 2 days)
 - [ ] No purchased lists
 ```
 
 ### GDPR requirements (EU subscribers)
 
 ```markdown
-- [ ] Explicit consent obtained (not pre-checked)
+- [ ] A legal basis for each address: consent (never a pre-checked box), or the narrow "soft opt-in" for existing customers where national law allows it
 - [ ] Clear privacy policy linked
 - [ ] Easy unsubscribe process
 - [ ] Data export available on request
@@ -561,16 +349,3 @@ BENCHMARKS = {
 - **newsroom-style**, AP Style enforcement on newsletter copy
 - **fact-check-workflow**, Verify claims before they hit subscribers' inboxes
 - **ai-writing-detox**, Strip AI patterns from drafts
-
----
-
-## Skill metadata
-
-| Field | Value |
-|-------|-------|
-| version | 1.0.0 |
-| created | 2025-12-26 |
-| updated | 2026-05-08 |
-| author | Joe Amditis |
-| domain | publishing, marketing |
-| complexity | intermediate |

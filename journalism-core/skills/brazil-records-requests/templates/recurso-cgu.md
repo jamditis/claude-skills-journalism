@@ -72,8 +72,8 @@ formato.
 ## Como achar o precedente / Finding the precedent
 
 Antes de escrever, pesquise decisões anteriores da CGU sobre o mesmo
-fundamento de negativa, na Busca de Pedidos e Respostas e nas bases de
-recursos da própria CGU. Um precedente citado corretamente vale mais que três
+fundamento de negativa em buscaprecedentes.cgu.gov.br e na Busca de Pedidos e
+Respostas (buscalai.cgu.gov.br). Um precedente citado corretamente vale mais que três
 parágrafos de argumentação nova.
 
 *Search CGU's published decisions for the same denial ground before writing.

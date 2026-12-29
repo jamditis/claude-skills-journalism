@@ -115,7 +115,8 @@ DST_IDS = {
     "trainedAlgorithmicMedia", "algorithmicMedia", "screenCapture",
     "virtualRecording", "composite", "compositeCapture", "compositeSynthetic",
 }
-# IPTC-IIM byte caps for constant fields; exiftool truncates silently without -m.
+# IPTC-IIM byte caps for constant fields. main() runs exiftool with -m, which writes an
+# over-long value in full, so build_args() cuts each IIM value to its cap with fit_iim().
 # One entry per byte-capped key build_args() writes, so the warning set matches the
 # write set. (country_code is the 3-byte ISO 3166 alpha-3 code.)
 BYTE_LIMITS = {
@@ -180,6 +181,11 @@ def resolve_dst(value):
     return None
 
 
+def fit_iim(value, limit):
+    """Cut a value to an IPTC-IIM byte cap without splitting a UTF-8 character."""
+    return str(value).encode("utf-8")[:limit].decode("utf-8", "ignore")
+
+
 def build_args(constants, per_image, dst_uri=None):
     """Return the list of exiftool tag arguments for one image.
 
@@ -197,13 +203,14 @@ def build_args(constants, per_image, dst_uri=None):
         if value is None or value == "":
             continue
         for tag in CONST_TAGS[key]:
-            const_args[tag] = f"{tag}{value}"
+            capped = tag.startswith("-IPTC:") and key in BYTE_LIMITS
+            const_args[tag] = f"{tag}{fit_iim(value, BYTE_LIMITS[key]) if capped else value}"
     args += list(const_args.values())
 
     caption = per_image.get("caption")
     if caption:
         for tag in CAPTION_TAGS:
-            args.append(f"{tag}{caption}")
+            args.append(f"{tag}{fit_iim(caption, CAPTION_LIMIT) if tag.startswith('-IPTC:') else caption}")
 
     alt = per_image.get("alt")
     if alt:
@@ -223,7 +230,7 @@ def build_args(constants, per_image, dst_uri=None):
         # clear then add, so re-running is idempotent rather than appending duplicates
         args += ["-IPTC:Keywords=", "-XMP-dc:Subject="]
         for kw in keywords:
-            args += [f"-IPTC:Keywords+={kw}", f"-XMP-dc:Subject+={kw}"]
+            args += [f"-IPTC:Keywords+={fit_iim(kw, KEYWORD_LIMIT)}", f"-XMP-dc:Subject+={kw}"]
 
     if constants.get("license_url"):
         args.append("-XMP-xmpRights:Marked=True")

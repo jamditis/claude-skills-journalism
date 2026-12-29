@@ -1,6 +1,6 @@
 ---
 name: story-pitch
-description: Crafts story pitches for different outlets. Use when pitching editors, writing query letters, or shaping feature or op-ed angles.
+description: "Write story pitches: daily news, features, investigations, op-eds, and freelance query letters. Use when pitching an editor or turning a topic into an angle."
 ---
 
 # Story pitch guide
@@ -36,6 +36,8 @@ Before pitching, answer:
 If you can't answer all four, you're not ready to pitch.
 
 ## Pitch templates by type
+
+The people and events in the examples are invented. Do not reuse their facts.
 
 ### Daily news pitch
 
@@ -94,13 +96,13 @@ Example:
 ## The last ferry captain
 
 **The story in one sentence:**
-After 47 years, the last original captain of the Staten Island Ferry is retiring, and taking decades of institutional knowledge with him.
+After 40 years on the harbor, the longest-serving captain of the Staten Island Ferry is retiring, and taking decades of institutional knowledge with him.
 
 **The hook:**
-8 million New Yorkers depend on this ferry. Most have never met the people who run it. Captain Mike Carbone has seen mayors come and go, survived 9/11 from the water, and trained every current captain. His retirement is the end of an era.
+The ferry carries about 45,000 people on a weekday. Most have never met the people who run it. Captain Mike Carbone has seen mayors come and go, survived 9/11 from the water, and trained every current captain. His retirement is the end of an era.
 
 **What's new:**
-No one has profiled the ferry crews since the 2003 accident. Carbone has agreed to a ride-along on his final week. He's kept a journal since 1977.
+Carbone has agreed to a ride-along on his final week. He has kept a journal since his first shift, and no reporter has seen it.
 
 **The shape:**
 Narrative profile. Open with his final departure. Flash back through career highlights. Include voices from crew, family, passengers he's befriended across decades.
@@ -343,7 +345,7 @@ Can you explain this story in one sentence to someone at dinner?
 |-------|-------|
 | Homelessness | The family that's been on the housing waitlist for 3 years |
 | Climate change | The town that's already moving because of rising seas |
-| Healthcare costs | The insulin price that tripled while the patent was extended |
+| Healthcare costs | The patients who drive 90 miles since the county's only maternity ward closed |
 | Education | The teacher who's spent $10k of her own money on supplies |
 
 **Topic** is what you're covering. **Angle** is how you're covering it.

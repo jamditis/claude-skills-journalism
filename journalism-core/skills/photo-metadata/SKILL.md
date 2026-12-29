@@ -1,6 +1,6 @@
 ---
 name: photo-metadata
-description: Embeds photo IPTC/EXIF/XMP metadata, caption, credit, alt text, license, AI-source label, GPS stripping, and C2PA credentials.
+description: "Embed and read photo metadata (IPTC, EXIF, XMP): caption, credit, alt text, license, AI-source label, GPS removal, and C2PA Content Credentials. Use when preparing images for a wire, archive, or publication."
 ---
 
 # Photo metadata
@@ -112,11 +112,11 @@ exiftool -XMP-iptcExt:DigitalSourceType="$BASE/trainedAlgorithmicMedia" ai.jpg
 exiftool -XMP-iptcExt:DigitalSourceType="$BASE/compositeWithTrainedAlgorithmicMedia" edited.jpg
 ```
 
-Meta and Google read this field to auto-label AI content, and the EU AI Act's machine-readable-disclosure duty (Article 50, enforcement from August 2026) is pushing it from nice-to-have toward required. IPTC 2025.1 adds companion fields, `AISystemUsed`, `AISystemVersionUsed`, `AIPromptInformation`, `AIPromptWriterName` (exiftool ≥ 13.40). Full vocabulary and the retired terms to avoid: `reference.md`.
+Meta and Google read this field to auto-label AI content. Article 50 of the EU AI Act has applied since August 2, 2026. It requires providers of AI generators to mark output in a machine-readable way; generators already on the market had until December 2, 2026. IPTC 2025.1 adds companion fields, `AISystemUsed`, `AISystemVersionUsed`, `AIPromptInformation`, `AIPromptWriterName` (exiftool ≥ 13.40). Full vocabulary and the retired terms to avoid: `reference.md`.
 
 ## Content Credentials (C2PA): provenance exiftool can read but not sign
 
-A **Content Credential** is a cryptographically signed C2PA manifest bound to the pixels, who made the image, in what tool, and whether AI was involved, increasingly shipped by cameras (Leica M11-P, Nikon Z6III, Sony Alpha) and agencies (AFP, AP, BBC pilots). It is a different layer from IPTC/XMP and answers a different question: not "what does the file claim" but "who signed this, and has it changed since."
+A **Content Credential** is a cryptographically signed C2PA manifest bound to the pixels, who made the image, in what tool, and whether AI was involved, increasingly shipped by cameras (some Leica, Sony, and Canon models, Google Pixel 10) and agencies (AFP, AP, BBC pilots). It is a different layer from IPTC/XMP and answers a different question: not "what does the file claim" but "who signed this, and has it changed since."
 
 `exiftool` **reads** it and **cannot write or verify** it:
 
@@ -164,7 +164,7 @@ For a shoot, drive `exiftool` from a manifest instead of one command per file. `
 |---------|-----|
 | Wrote a caption, no alt text | Always write `AltTextAccessibility` too, they are different fields |
 | Copied the caption into the alt text (or `ExtDescrAccessibility`) | IPTC keeps these distinct; write a real screen-reader sentence, keep `ExtDescr` for complex images only |
-| `By-line`/`Credit`/`City` silently truncated | Those IIM fields cap at 32 chars; put the full credit in `XMP-photoshop:Credit` |
+| `By-line`/`Credit`/`City` cut short or out of spec | Those IIM fields cap at 32 bytes. exiftool cuts them with a warning, or writes the full value without one if you pass `-m`. Put the full credit in `XMP-photoshop:Credit` |
 | Caption states things not in the frame | Describe only what is visible; move unseeable context out |
 | AI-generated image left unlabeled | Set `DigitalSourceType` to `trainedAlgorithmicMedia` (or the right composite value) |
 | `DigitalSourceType` set to a bare word | The value must be the full `http://cv.iptc.org/...` URI; exiftool won't validate it |

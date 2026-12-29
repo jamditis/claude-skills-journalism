@@ -39,7 +39,6 @@ Good writing is invisible. If readers notice the writing style, it's distracting
 | leveraging | Corporate jargon | using |
 | ecosystem | Overused metaphor | system, environment |
 | rich | (as modifier) | (delete or be specific) |
-| over (for quantity) | AP rule | more than |
 
 ## Banned phrases
 
@@ -199,7 +198,7 @@ Good writing is invisible. If readers notice the writing style, it's distracting
 > The city council meeting was a comprehensive and transformative discussion that fundamentally addressed key issues affecting residents in a meaningful way.
 
 **Human writing:**
-> The city council voted 5-2 Tuesday to raise property taxes by 3 percent.
+> The city council voted 5-2 Tuesday to raise property taxes by 3%.
 
 ### Example 3: Feature intro
 

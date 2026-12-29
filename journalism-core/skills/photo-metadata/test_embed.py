@@ -205,6 +205,26 @@ class EmbedCLITests(unittest.TestCase):
                     "'sub_location'", "'country'", "'country_code'"):
             self.assertIn(key, warn)
 
+    def test_overlong_fields_are_cut_in_iptc_and_whole_in_xmp(self):
+        # exiftool -m writes an over-long IIM value in full, so the script must cut it.
+        # The accented byte pair sits across the 32-byte cap and must not be split.
+        credit, caption, keyword = "x" * 31 + "é and more", "c" * 2100, "k" * 80
+        m = self.write_manifest({
+            "constants": {"credit": credit},
+            "images": {"a.jpg": {"caption": caption, "keywords": [keyword]}},
+        })
+        r = run_embed("--dir", str(self.src), "--manifest", str(m))
+        self.assertEqual(r.returncode, 0, f"stdout={r.stdout} stderr={r.stderr}")
+        out = subprocess.run(["exiftool", "-j", "-G1", "-IPTC:all", "-XMP-dc:all",
+                              "--", str(self.src / "tagged" / "a.jpg")],
+                             capture_output=True, text=True)
+        data = json.loads(out.stdout)[0]
+        self.assertEqual(data["IPTC:Credit"], "x" * 31)
+        self.assertEqual(data["IPTC:Caption-Abstract"], "c" * 2000)
+        self.assertEqual(data["IPTC:Keywords"], "k" * 64)
+        self.assertEqual(data["XMP-dc:Description"], caption)
+        self.assertEqual(data["XMP-dc:Subject"], keyword)
+
     def test_dash_prefixed_filename_is_handled(self):
         # With "--dir . --in-place" the path handed to exiftool is "-dash.jpg", which
         # exiftool would parse as an option unless the command ends options with "--".
