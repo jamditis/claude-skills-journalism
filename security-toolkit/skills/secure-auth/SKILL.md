@@ -305,7 +305,7 @@ app.post('/auth/register', async (req, res) => {
 
   // Create user
   const result = await db.query(
-    'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id',
+    'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, session_version',
     [email.toLowerCase(), hashedPassword]
   );
 
@@ -315,6 +315,7 @@ app.post('/auth/register', async (req, res) => {
       return res.status(500).json({ error: 'Session error' });
     }
     req.session.userId = result.rows[0].id;
+    req.session.version = result.rows[0].session_version;
     req.session.createdAt = Date.now();
     res.json({ success: true });
   });
@@ -337,7 +338,7 @@ app.post('/auth/login', async (req, res) => {
 
   // Find user
   const result = await db.query(
-    'SELECT id, password_hash FROM users WHERE email = $1',
+    'SELECT id, password_hash, session_version FROM users WHERE email = $1',
     [email.toLowerCase()]
   );
 
@@ -368,6 +369,7 @@ app.post('/auth/login', async (req, res) => {
     }
 
     req.session.userId = user.id;
+    req.session.version = user.session_version;
     req.session.createdAt = Date.now();
 
     // Clear rate limit on successful login
@@ -389,10 +391,13 @@ app.post('/auth/logout', (req, res) => {
 });
 
 // End every session of one user, for example after a password reset.
-// Needs a column: ALTER TABLE users ADD COLUMN sessions_valid_after BIGINT;
+// Needs a column:
+//   ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1;
+// Each login copies the version it read together with the credential. A login
+// that is still running during a reset holds the old version and is refused.
 async function revokeAllSessions(userId) {
-  await db.query('UPDATE users SET sessions_valid_after = $1 WHERE id = $2',
-    [Date.now(), userId]);
+  await db.query(
+    'UPDATE users SET session_version = session_version + 1 WHERE id = $1', [userId]);
 }
 
 // Auth middleware
@@ -401,12 +406,11 @@ async function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Authentication required' });
   }
 
-  // Refuse a session that started before the last revokeAllSessions call,
-  // and any session whose user no longer exists
+  // Refuse a session from before the last revokeAllSessions call, and any
+  // session whose user no longer exists
   const { rows } = await db.query(
-    'SELECT sessions_valid_after FROM users WHERE id = $1', [req.session.userId]);
-  const validAfter = Number(rows[0]?.sessions_valid_after ?? 0);
-  if (rows.length === 0 || !(req.session.createdAt > validAfter)) {
+    'SELECT session_version FROM users WHERE id = $1', [req.session.userId]);
+  if (rows.length === 0 || rows[0].session_version !== req.session.version) {
     return req.session.destroy(() => {
       res.status(401).json({ error: 'Session expired' });
     });
@@ -512,7 +516,9 @@ function revokeFamily(familyId) {
 }
 
 // Revoke every refresh token of one user, for example after a password reset.
-// Access tokens already issued stay valid until they expire.
+// Access tokens already issued stay valid until they expire. A login that is
+// still running can add one more token. In a real token table, store the user's
+// session_version with each token and compare it on refresh.
 function revokeAllRefreshTokens(userId) {
   for (const entry of refreshTokens.values()) {
     if (entry.userId === userId) {
@@ -959,7 +965,8 @@ app.post('/auth/passkey/login/verify', async (req, res) => {
 
   const credentialId = response.id;
   const stored = await db.query(
-    `SELECT user_id, public_key, counter, transports FROM passkeys WHERE credential_id = $1`,
+    `SELECT p.user_id, p.public_key, p.counter, p.transports, u.session_version
+     FROM passkeys p JOIN users u ON u.id = p.user_id WHERE p.credential_id = $1`,
     [credentialId]
   );
   if (stored.rows.length === 0) {
@@ -1003,6 +1010,7 @@ app.post('/auth/passkey/login/verify', async (req, res) => {
       return res.status(500).json({ error: 'Session error' });
     }
     req.session.userId = stored.rows[0].user_id;
+    req.session.version = stored.rows[0].session_version;
     req.session.createdAt = Date.now();
     res.json({ verified: true });
   });
@@ -1266,12 +1274,13 @@ app.get('/auth/google/callback', async (req, res) => {
 
     // Find or create user. Key on `sub`. Do not link to an existing password
     // account by email alone, and check payload.email_verified before you use it.
-    let user = await db.query('SELECT id FROM users WHERE google_id = $1', [googleId]);
+    let user = await db.query(
+      'SELECT id, session_version FROM users WHERE google_id = $1', [googleId]);
 
     if (user.rows.length === 0) {
       user = await db.query(
         `INSERT INTO users (google_id, email, name, avatar_url)
-         VALUES ($1, $2, $3, $4) RETURNING id`,
+         VALUES ($1, $2, $3, $4) RETURNING id, session_version`,
         [googleId, email, name, picture]
       );
     }
@@ -1282,6 +1291,7 @@ app.get('/auth/google/callback', async (req, res) => {
         return res.status(500).send('Session error');
       }
       req.session.userId = user.rows[0].id;
+      req.session.version = user.rows[0].session_version;
       req.session.createdAt = Date.now();
       res.redirect('/dashboard');
     });
