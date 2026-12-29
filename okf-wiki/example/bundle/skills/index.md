@@ -1,6 +1,6 @@
 # skills
 
-Every skill the marketplace ships, one concept per file, grouped by [plugin](../plugins/index.md). 77 skills across 13 plugins.
+Every skill the marketplace ships, one concept per file, grouped by [plugin](../plugins/index.md).
 
 ## [journalism-core](../plugins/journalism-core.md)
 - [ai-writing-detox](ai-writing-detox.md)
@@ -51,6 +51,7 @@ Every skill the marketplace ships, one concept per file, grouped by [plugin](../
 - [ponytail-dev](ponytail-dev.md)
 - [python-pipeline](python-pipeline.md)
 - [surface-completeness](surface-completeness.md)
+- [tv-debloat](tv-debloat.md)
 - [vibe-coding](vibe-coding.md)
 - [web-scraping](web-scraping.md)
 - [web-ui-best-practices](web-ui-best-practices.md)
@@ -97,6 +98,7 @@ Every skill the marketplace ships, one concept per file, grouped by [plugin](../
 - [okf-wiki](okf-wiki.md)
 
 ## [video-toolkit](../plugins/video-toolkit.md)
+- [create-capture-tutorial](create-capture-tutorial.md)
 - [video-dashboard](video-dashboard.md)
 - [video-download](video-download.md)
 - [video-frames](video-frames.md)

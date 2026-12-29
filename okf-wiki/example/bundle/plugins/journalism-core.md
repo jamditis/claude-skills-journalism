@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "journalism-core plugin"
-description: "Sixteen core journalism skills for reporting, verification, and publishing."
+description: "Core journalism skills for reporting, verification, and publishing."
 source: ["journalism-core/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]
 verified: 2026-08-21
 timestamp: 2026-08-21
@@ -9,7 +9,7 @@ tags: [plugin, journalism]
 ---
 # journalism-core plugin
 
-Sixteen skills: AP-style writing, AI-slop detox, source verification (deepfake/
+Skills for AP-style writing, AI-slop detox, source verification (deepfake/
 C2PA), US and Brazilian records requests, fact-checking, interview prep,
 transcription and meeting actions, story pitches, editorial workflow, crisis
 communications, newsletter publishing, data journalism, social-media OSINT, and

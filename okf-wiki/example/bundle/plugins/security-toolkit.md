@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "security-toolkit plugin"
-description: "Five defensive security skills plus a sandboxed install-scan command."
+description: "Defensive security skills plus a sandboxed install-scan command."
 source: ["security-toolkit/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]
 verified: 2026-10-03
 timestamp: 2026-10-03
@@ -9,7 +9,7 @@ tags: [plugin, security]
 ---
 # security-toolkit plugin
 
-Five skills (pre-deployment OWASP checklist, secure authentication, API
+Skills (pre-deployment OWASP checklist, secure authentication, API
 hardening, npm/bun supply-chain hardening, private-repo secret scanning) and the `/security-toolkit:hotpatch`
 command for a sandboxed pre-install scan plus cooldown bypass.
 

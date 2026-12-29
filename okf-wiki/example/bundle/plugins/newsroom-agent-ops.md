@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "newsroom-agent-ops plugin"
-description: "Ten skills for safe recurring newsroom agent work."
+description: "Skills for safe recurring newsroom agent work."
 source: ["newsroom-agent-ops/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]
 verified: 2026-10-23
 timestamp: 2026-10-23
@@ -9,7 +9,7 @@ tags: [plugin, newsroom, operations]
 ---
 # newsroom-agent-ops plugin
 
-Ten skills for unattended runs, scheduled briefings, intake, delivery,
+Skills for unattended runs, scheduled briefings, intake, delivery,
 coordination, fleet coordination, reconciliation, chat triage, deadline
 tracking, and issue progression. The skills keep authority bounded and verify external actions.
 

@@ -1,17 +1,17 @@
 ---
 type: Reference
 title: "video-toolkit plugin"
-description: "Five video skills: a social-video reporting pipeline and a screen-recorded tutorial workflow."
+description: "Video skills: a social-video reporting pipeline and a screen-recorded tutorial workflow."
 source: ["video-toolkit/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]
-verified: 2026-08-15
-timestamp: 2026-08-15
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: [plugin, video, reporting]
 ---
 # video-toolkit plugin
 
-Four skills form a reporting pipeline for authorized public video collection,
-transcription, frame analysis, and interactive dashboard creation. A fifth
-records and edits screen-recorded software tutorials. Install with
+A reporting pipeline for authorized public video collection, transcription, frame
+analysis, and interactive dashboard creation, and a workflow that records and edits
+screen-recorded software tutorials. Install with
 `/plugin install video-toolkit@claude-skills-journalism`.
 
 ## Skills
