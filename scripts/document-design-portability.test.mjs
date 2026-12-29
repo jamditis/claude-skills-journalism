@@ -91,5 +91,5 @@ test('public Codex wording keeps Claude-only surfaces out of scope', () => {
     /cp \.agents\/skills\/document-design\/brands\/default\.yaml pdf-playground\.local\.md/u,
   );
   assert.match(readme, /eight\s+`\/pdf-playground:\*` commands/u);
-  assert.match(readme, /SessionStart hook remain Claude Code-only/u);
+  assert.match(readme, /commands remain Claude Code-only/u);
 });
