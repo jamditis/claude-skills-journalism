@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Three-way merge driver for lessons.json.
 
-Usage: merge-driver.py <ancestor> <ours> <theirs>
-Outputs merged JSON to stdout. Exit 0 on success.
+Git runs it as `merge-driver.py %O %A %B` (ancestor, ours, theirs). The merged
+result replaces the "ours" file, which is where Git reads it. On any error the
+exit status is not 0 and "ours" is unchanged, so Git reports a conflict.
 """
 import json
 import sys
@@ -57,8 +58,8 @@ def merge_lesson(ancestor, ours, theirs):
         anc_val = (ancestor or {}).get(field)
         if ours_val != theirs_val:
             if ours_val != anc_val and theirs_val != anc_val:
-                # Both sides changed differently, conflict
-                result["needs_review"] = True
+                # Both sides changed it: keep ours, and keep theirs for /autocontext:review
+                result.setdefault("conflict", {})[field] = theirs_val
             elif theirs_val != anc_val:
                 # Only theirs changed, take theirs
                 result[field] = theirs_val
@@ -67,20 +68,22 @@ def merge_lesson(ancestor, ours, theirs):
     ours_sup = ours.get("supersedes")
     theirs_sup = theirs.get("supersedes")
     if ours_sup and theirs_sup and ours_sup != theirs_sup:
-        result["needs_review"] = True
+        result.setdefault("conflict", {})["supersedes"] = theirs_sup
     elif theirs_sup and not ours_sup:
         result["supersedes"] = theirs_sup
 
     return result
 
 
+def load(path):
+    """Lessons by id. The ancestor is an empty file when both sides added lessons.json."""
+    with open(path, encoding="utf-8") as f:
+        content = f.read()
+    return {l["id"]: l for l in json.loads(content)} if content.strip() else {}
+
+
 def merge(ancestor_path, ours_path, theirs_path):
-    with open(ancestor_path) as f:
-        ancestor = {l["id"]: l for l in json.load(f)}
-    with open(ours_path) as f:
-        ours = {l["id"]: l for l in json.load(f)}
-    with open(theirs_path) as f:
-        theirs = {l["id"]: l for l in json.load(f)}
+    ancestor, ours, theirs = load(ancestor_path), load(ours_path), load(theirs_path)
 
     all_ids = set(ancestor) | set(ours) | set(theirs)
     merged = []
@@ -96,10 +99,11 @@ def merge(ancestor_path, ours_path, theirs_path):
                 merged.append(merge_lesson(
                     ancestor.get(lid), ours[lid], theirs[lid]
                 ))
-        elif in_ours:
-            merged.append(ours[lid])
-        elif in_theirs:
-            merged.append(theirs[lid])
+        elif in_ours or in_theirs:
+            # Missing on one side: purged there, unless the other side changed it since
+            kept = ours[lid] if in_ours else theirs[lid]
+            if kept != ancestor.get(lid):
+                merged.append(kept)
 
     return merged
 
@@ -109,4 +113,5 @@ if __name__ == "__main__":
         print(f"Usage: {sys.argv[0]} <ancestor> <ours> <theirs>", file=sys.stderr)
         sys.exit(1)
     result = merge(sys.argv[1], sys.argv[2], sys.argv[3])
-    print(json.dumps(result, indent=2))
+    with open(sys.argv[2], "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
