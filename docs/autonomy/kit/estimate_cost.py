@@ -25,23 +25,25 @@ from dataclasses import dataclass
 
 # ===========================================================================
 # PRICE ASSUMPTIONS  --  edit these to match your own plans and usage.
-# Checked roughly 2026-06. Treat as a starting point to verify, not a quote.
+# Checked 2026-12. Treat as a starting point to verify, not a quote.
 # The HTML calculator (cost-estimator.html) carries the same numbers.
 # ===========================================================================
 
 # Flat monthly subscription fees, in USD. A subscription run costs nothing extra
 # until you hit the plan's limits, so these are fixed regardless of cadence.
 SUBSCRIPTION_PLANS_USD = {
-    "worker": 100.0,  # the coding agent on a flat plan (e.g. a Claude plan)
-    "reviewer": 20.0,  # the reviewer via a ChatGPT login (Codex)
+    "worker": 100.0,  # the coding agent on a flat plan (e.g. Claude Max 5x)
+    "reviewer": 20.0,  # the reviewer via a ChatGPT login (Codex, Plus plan)
 }
 
 # Metered token price, USD per 1,000,000 tokens, blended across input + output.
-# Output is pricier than input and prompt caching makes input far cheaper, so
-# these are deliberately rough mid-points. Lower them if you rely on caching.
+# Each value is the midpoint of the input and output prices. Most agent tokens are
+# cached input, which costs far less, so lower these if you rely on caching.
+#   https://platform.claude.com/docs/en/about-claude/pricing
+#   https://developers.openai.com/api/docs/pricing
 METERED_BLENDED_USD_PER_MTOK = {
-    "worker": 12.0,  # an Opus-class coding model
-    "reviewer": 5.0,  # a cheaper review-class model
+    "worker": 12.0,  # Claude Opus 5.6: $4 in, $20 out
+    "reviewer": 6.0,  # GPT-6.2 Sol: $2 in, $10 out
 }
 
 # Tokens the WORKER bills per active minute, as a (low, high) band per effort
