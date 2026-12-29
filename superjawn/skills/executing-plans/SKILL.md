@@ -1,16 +1,13 @@
 ---
 name: executing-plans
-description: Use when you have a written implementation plan to execute in a separate session with review checkpoints
+description: Use when you have a written implementation plan to execute yourself, in this session or a new one
 ---
 <!--
-Adapted from obra/superpowers executing-plans skill (v5.0.7), MIT-licensed,
-copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
-v0.1.0 added a per-task drift check (default-on research). v0.2.0
-replaced that with a one-time freshness check at execution start,
-default-skip with explicit triggers (cross-session plan, external API,
-main/master branch), fixing the "execution journal undefined" and
-"master-branch guardrail not in drift check" bugs surfaced by smoke
-testing. See CREDITS.md.
+Adapted from obra/superpowers executing-plans skill (v5.0.7, updated from v7.1.0),
+MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
+Freshness category: a one-time check when execution starts, skipped by
+default, with explicit triggers.
+See CREDITS.md.
 -->
 
 # Executing Plans
@@ -37,11 +34,11 @@ Use this shape when passing retrieved material onward:
 
 ## Overview
 
-Load plan, review critically, execute all tasks, report when complete.
+Load the plan, review it critically, execute every task yourself, and get one review of the whole branch at the end.
 
 **Announce at start:** "I'm using the superjawn:executing-plans skill to implement this plan."
 
-**Note:** Tell your human partner that superjawn works much better with access to subagents. The quality of its work will be significantly higher if run on a platform with subagent support (such as Claude Code or Codex). If subagents are available, use superjawn:subagent-driven-development instead of this skill.
+**The alternative:** superjawn:subagent-driven-development gives each task a fresh agent and its own review. It finds defects earlier and costs more. Use it when your human partner chose it, or when the plan is long and its tasks are independent. This skill fits a small plan, tasks that depend tightly on each other, or a client without subagents.
 
 ## Freshness check (when artifact is stale)
 
@@ -49,7 +46,7 @@ The plan was written at a point in time. **Default-skip.** Run only when one of 
 
 - **Cross-session execution.** The plan was drafted in a prior session, different cwd, different transcript, or different day. If you wrote the plan yourself in this session, the freshness check is not needed.
 - **External API/service touched.** Any task in the plan calls an external API, service, or file outside the repo (e.g., live HTTP, third-party SDK call, OS-managed config). Internal state can be assumed stable; external contracts cannot.
-- **Working on main/master.** Current branch is `main` or `master`. Heightened drift risk because integration work assumes the branch is in sync, and other people landing commits can invalidate the plan's assumptions silently.
+- **Starting from main/master.** Current branch is `main` or `master`. Other people landing commits can invalidate the plan's assumptions silently.
 
 If none of the triggers fire, write one line into the execution journal and proceed:
 
@@ -73,7 +70,7 @@ Findings land in a per-plan execution journal at:
 .superpowers/exec-journal-<plan-slug>.md
 ```
 
-Where `<plan-slug>` is the kebab-case basename of the plan file with the `.md` extension stripped (e.g., the plan file `2026-05-05-superjawn-batch-1.md` produces the slug `2026-05-05-superjawn-batch-1`, and the journal lands at `.superpowers/exec-journal-2026-05-05-superjawn-batch-1.md`). The journal is created on first run if it doesn't exist; entries are appended in chronological order. The directory `.superpowers/` is git-ignored by upstream convention.
+Where `<plan-slug>` is the kebab-case basename of the plan file with the `.md` extension stripped (e.g., the plan file `2026-05-05-superjawn-batch-1.md` produces the slug `2026-05-05-superjawn-batch-1`, and the journal lands at `.superpowers/exec-journal-2026-05-05-superjawn-batch-1.md`). The journal is created on first run if it doesn't exist; entries are appended in chronological order. Keep the directory out of git: `mkdir -p .superpowers && printf '*\n' > .superpowers/.gitignore`.
 
 One line per check:
 
@@ -83,14 +80,14 @@ One line per check:
 
 If FAIL on any check, **stop and escalate to your human partner before implementing**, the plan may need revision.
 
-### Master-branch guardrail
+### Main-branch guardrail
 
-If the trigger fired because you're on `main` or `master`, the freshness check ALSO requires explicit user consent before any implementation begins. Per the upstream rule "never start implementation on main/master without explicit user consent," ask first, then proceed. Document the consent in the journal as part of the freshness check entry.
+Do not commit to `main` or `master`. If you are on one of them, create a branch for the plan before the first edit (superjawn:using-git-worktrees, or `git switch -c <plan-slug>`), and name it in your final message. This does not need permission, so continue. Commit to main only when your human partner explicitly said to work on main. "Execute the plan" is not that consent. Record the consent in the journal.
 
 ## The Process
 
 ### Step 1: Load and Review Plan
-1. Read plan file
+1. Read the plan file, and the spec that it names
 2. Review critically - identify any questions or concerns about the plan
 3. Run the freshness check (see "Freshness check (when artifact is stale)" above), single decision, write the result line to the execution journal
 4. If concerns or freshness FAIL: Raise them with your human partner before starting
@@ -102,14 +99,21 @@ For each task:
 1. Mark as in_progress
 2. Follow each step exactly (plan has bite-sized steps)
 3. Run verifications as specified
-4. Mark as completed
+4. Write one line to the journal: the task, its commits, the check you ran, and its exit status
+5. Mark as completed
+
+If the journal already has completed tasks for this plan, compare them with `git log` and continue at the first task that is not complete.
+
+When a detail in the plan is unclear but the spec settles it, decide it, write `Ruling: <decision>, <why>` to the journal, and continue. A change to what the plan delivers is not a detail; ask.
 
 ### Step 3: Complete Development
 
 After all tasks complete and verified:
+- Run every check that the plan names after its last task, and the project's full test suite
+- Request one review of the whole branch with superjawn:requesting-code-review, and fix its findings
+- List the journal's rulings and any deferred findings in your final message. The journal is not committed.
 - Announce: "I'm using the superjawn:finishing-a-development-branch skill to complete this work."
 - **REQUIRED SUB-SKILL:** Use superjawn:finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
 
 ## When to Stop and Ask for Help
 
@@ -132,15 +136,15 @@ After all tasks complete and verified:
 ## Remember
 - Review plan critically first
 - Follow plan steps exactly
-- Run the freshness check at Step 1, default-skip, but fires for cross-session plans, external APIs, or main/master branch work
+- Run the freshness check at Step 1, default-skip, but fires for cross-session plans, external APIs, or a start from main/master
 - Don't skip verifications
 - Reference skills when plan says to
 - Stop when blocked, don't guess
-- Never start implementation on main/master branch without explicit user consent (the freshness check enforces this when triggered)
+- Create a branch before the first edit when you are on main/master
 
 ## Integration
 
 **Required workflow skills:**
-- **superjawn:using-git-worktrees** - REQUIRED: Set up isolated workspace before starting
+- **superjawn:using-git-worktrees** - REQUIRED: Set up or verify the isolated workspace before starting
 - **superjawn:writing-plans** - Creates the plan this skill executes
 - **superjawn:finishing-a-development-branch** - Complete development after all tasks

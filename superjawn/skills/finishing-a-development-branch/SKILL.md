@@ -1,14 +1,12 @@
 ---
 name: finishing-a-development-branch
-description: Presents options for merge, PR, or cleanup. Use when work is complete, tests pass, and you must decide how to integrate.
+description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
 ---
 <!--
-Adapted from obra/superpowers finishing-a-development-branch skill (v5.0.7),
-MIT-licensed, copyright 2025 Jesse Vincent. Modifications copyright 2026 Joe Amditis.
-Pure consumer port, no research phase per the v0.2.0 architecture, since
-branch finishing is a downstream wrap-up of work whose strategic decisions
-were already made upstream. SKILL.md byte-identical to upstream after the
-attribution block strip.
+Adapted from obra/superpowers finishing-a-development-branch skill (v5.0.7,
+updated from v7.1.0), MIT-licensed, copyright 2025 Jesse Vincent. Modifications
+copyright 2026 Joe Amditis.
+Consumer category: no research phase. The pull request rules in Option 2 are local.
 See CREDITS.md.
 -->
 
@@ -16,48 +14,43 @@ See CREDITS.md.
 
 ## Overview
 
-Guide completion of development work by presenting clear options and handling chosen workflow.
-
-**Core principle:** Verify tests → Present options → Execute choice → Clean up.
+**Core principle:** Verify tests → Check the workspace → Present options → Execute the choice → Clean up.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
-## The Process
+## Files that were never committed
 
-### Step 1: Verify Tests
+A file that was never committed exists only in this worktree. Git history cannot bring it back. "Clean up", "remove the worktree" and "delete the branch" do not cover these files. Do not remove them with `rm`, `git clean`, `git stash`, `git restore`, or `git worktree remove --force` until your human partner decides about these specific files. If they do not answer, keep the files and the worktree, finish the rest, and end with the file list and the question.
 
-**Before presenting options, verify tests pass:**
+## Step 1: Verify tests
 
-```bash
-# Run project's test suite
-npm test / cargo test / pytest / go test ./...
-```
+Run the project's full test suite on the tree you are about to integrate. If tests fail, show the failures and stop. The options come after a green suite.
 
-**If tests fail:**
-```
-Tests failing (<N> failures). Must fix before completing:
-
-[Show failures]
-
-Cannot proceed with merge/PR until tests pass.
-```
-
-Stop. Don't proceed to Step 2.
-
-**If tests pass:** Continue to Step 2.
-
-### Step 2: Determine Base Branch
+## Step 2: Check the workspace
 
 ```bash
-# Try common base branches
-git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
+GIT_DIR=$(cd "$(git rev-parse --git-dir)" && pwd -P)
+GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+printf 'git dir:  %s\ncommon:   %s\nworktree: %s\nbranch:   %s\n' \
+  "$GIT_DIR" "$GIT_COMMON" "$(git rev-parse --show-toplevel)" "$(git branch --show-current)"
+git worktree list --porcelain | head -1   # the main checkout
+git status --porcelain -uall
+find .superpowers -type f ! -name .gitignore 2>/dev/null
 ```
 
-Or ask: "This branch split from main - is that correct?"
+Write these values down. Step 5 runs from another directory.
 
-### Step 3: Present Options
+- **The two directories differ:** You are in a linked worktree.
+- **The branch line is empty:** This is a detached HEAD, which the client manages. Offer only options 2 and 3, and do not remove the workspace.
+- **`git status` or `find` prints files:** They exist only here. `git worktree remove` refuses to run for the `git status` files, but it deletes ignored files, such as the logs in `.superpowers/`, without a warning. You may delete the journal or workspace of the plan you just finished, after its rulings and deferred findings are in the pull request or your final message. Everything else needs a decision.
 
-Present exactly these 4 options:
+## Step 3: Determine the base branch
+
+The base is the branch this work forked from. The plan, the conversation, or the pull request usually names it. If nothing does, ask: "This branch split from <best guess> - is that correct?" A merge into the wrong base is expensive to undo.
+
+## Step 4: Present options
+
+Present exactly these options, without extra explanation, and wait for the answer:
 
 ```
 Implementation complete. What would you like to do?
@@ -65,161 +58,118 @@ Implementation complete. What would you like to do?
 1. Merge back to <base-branch> locally
 2. Push and create a Pull Request
 3. Keep the branch as-is (I'll handle it later)
-4. Discard this work
 
 Which option?
 ```
 
-**Don't add explanation** - keep options concise.
+Do not offer to discard the work. That happens only when your human partner asks for it.
 
-### Step 4: Execute Choice
+## Step 5: Execute the choice
 
-#### Option 1: Merge Locally
+### Option 1: Merge locally
+
+Run this from the main checkout, because a branch cannot be checked out in two worktrees:
 
 ```bash
-# Switch to base branch
+cd <main-checkout>
+git status --short            # stop if this checkout has other work in it
 git checkout <base-branch>
-
-# Pull latest
-git pull
-
-# Merge feature branch
+git pull --ff-only
 git merge <feature-branch>
-
-# Verify tests on merged result
 <test command>
-
-# If tests pass
-git branch -d <feature-branch>
 ```
 
-Then: Cleanup worktree (Step 5)
+If tests fail on the merged result, stop and investigate. Keep the branch and the worktree. Nothing has been pushed.
 
-#### Option 2: Push and Create PR
+If they pass, clean up the worktree (Step 6), and then run `git branch -d <feature-branch>`.
+
+### Option 2: Push and create a pull request
 
 Before you push:
 
 - Keep the PR to one concern. Split unrelated changes into separate PRs, or stack them.
-- Get the independent cross-provider review on the exact head (see **requesting-code-review**).
+- Get the independent cross-provider review on the exact head (see superjawn:requesting-code-review).
 - Run the checks locally first. Push once when the branch is ready, so hosted CI runs once.
 
 ```bash
-# Push branch
 git push -u origin <feature-branch>
-
-# Create PR
-gh pr create --title "<title>" --body "$(cat <<'EOF'
-## Summary
-<2-3 bullets of what changed>
-
-## Test Plan
-- [ ] <verification steps>
-
-Refs #<issue>
-EOF
-)"
+# From a detached HEAD: git push origin HEAD:refs/heads/<new-branch>
+gh pr create --base <base-branch> --title "<title>" --body-file <file>
 ```
+
+Follow the repository's PR template. If it has none, write a summary (2-3 bullets of what changed), how it was verified, and `Refs #<issue>`. Copy the deferred findings and rulings from the plan's execution under "Deferred items", because that list outlives the session.
 
 Use `Refs #n` when the repository deploys after merge, and close the issue only after a live check. Use a closing keyword only when merge itself makes the change live. For a stacked PR, state its parent PR, base branch, and position in the stack.
 
 Merging is a separate decision. Do not merge a PR without the owner's explicit approval for that PR.
 
-Then: Cleanup worktree (Step 5)
+Keep the worktree. Review feedback gets fixed there.
 
-#### Option 3: Keep As-Is
+### Option 3: Keep as-is
 
 Report: "Keeping branch <name>. Worktree preserved at <path>."
 
-**Don't cleanup worktree.**
+### Discard, only on request
 
-#### Option 4: Discard
+Confirm first:
 
-**Confirm first:**
 ```
 This will permanently delete:
 - Branch <name>
 - All commits: <commit-list>
 - Worktree at <path>
+- Files that were never committed: <file-list>
 
 Type 'discard' to confirm.
 ```
 
-Wait for exact confirmation.
+Wait for that exact word. Then clean up the worktree (Step 6) and run `git branch -D <feature-branch>`.
 
-If confirmed:
-```bash
-git checkout <base-branch>
-git branch -D <feature-branch>
-```
+## Step 6: Clean up the worktree
 
-Then: Cleanup worktree (Step 5)
+Do this only after a local merge, a confirmed discard, or a merged PR.
 
-### Step 5: Cleanup Worktree
+- **Normal checkout:** There is no worktree to remove.
+- **A native tool made the worktree:** Use that tool's exit or remove action (in Claude Code: `ExitWorktree`).
+- **The worktree is under `.worktrees/`, `worktrees/`, or the directory your instructions name:** Run Step 2's two file checks again. When they print nothing that needs a decision, run this from the main checkout:
 
-**For Options 1, 2, 4:**
-
-Check if in worktree:
-```bash
-git worktree list | grep $(git branch --show-current)
-```
-
-If yes:
 ```bash
 git worktree remove <worktree-path>
 ```
 
-**For Option 3:** Keep worktree.
+- **Any other worktree:** Leave it. Another tool or person made it.
 
-## Quick Reference
+If files still need a decision, show the list and ask:
 
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | ✓ | - | - | ✓ |
-| 2. Create PR | - | ✓ | ✓ | - |
-| 3. Keep as-is | - | - | ✓ | - |
-| 4. Discard | - | - | - | ✓ (force) |
+```
+These files in <path> were never committed and exist nowhere else:
 
-## Common Mistakes
+<file list>
 
-**Skipping test verification**
-- **Problem:** Merge broken code, create failing PR
-- **Fix:** Always verify tests before offering options
+a. Commit them to <branch>, then I remove the worktree
+b. Move them to <main-checkout>, then I remove the worktree
+c. Delete them permanently
+d. Leave the worktree as it is
+```
 
-**Open-ended questions**
-- **Problem:** "What should I do next?" → ambiguous
-- **Fix:** Present exactly 4 structured options
+After a confirmed discard, the list in that confirmation already covers the files it named.
 
-**Automatic worktree cleanup**
-- **Problem:** Remove worktree when might need it (Option 2, 3)
-- **Fix:** Only cleanup for Options 1 and 4
+## Quick reference
 
-**No confirmation for discard**
-- **Problem:** Accidentally delete work
-- **Fix:** Require typed "discard" confirmation
+| Option | Merge | Push | Worktree | Branch |
+|--------|-------|------|----------|--------|
+| 1. Merge locally | Yes | No | Remove | Delete |
+| 2. Create PR | No | Yes | Keep | Keep |
+| 3. Keep as-is | No | No | Keep | Keep |
+| Discard (on request) | No | No | Remove | Force delete |
 
-## Red Flags
+## Red flags
 
 **Never:**
-- Proceed with failing tests
-- Merge without verifying tests on result
-- Delete work without confirmation
-- Force-push without explicit request
+- Merge without verifying tests on the result
+- Force-push without an explicit request. A rejected push means the remote moved, so investigate.
+- Use `--force` because a worktree removal was refused. The refusal means that files exist only there.
 - Treat "merged" as "live" when a deploy step remains
-
-**Always:**
-- Verify tests before offering options
-- Present exactly 4 options
-- Get typed confirmation for Option 4
-- Clean up worktree for Options 1 & 4 only
-
-## Integration
-
-**Called by:**
-- **subagent-driven-development** (Step 7) - After all tasks complete
-- **executing-plans** (Step 5) - After all batches complete
-
-**Pairs with:**
-- **using-git-worktrees** - Cleans up worktree created by that skill
 
 ## Reference files
 

@@ -14,11 +14,15 @@ Shared skills describe capabilities instead of vendor tool names. Use the platfo
 | Load a skill | `activate_skill` |
 | `WebSearch` | `google_web_search` |
 | `WebFetch` | `web_fetch` |
-| Dispatch a subagent | No equivalent; do the steps in sequence |
+| Dispatch a subagent | The `generalist` subagent (`codebase_investigator` for reading a codebase) |
 
-## No subagent support
+## Subagents
 
-When no worker capability is available, skills that delegate work (`subagent-driven-development`, `dispatching-parallel-agents`) fall back to single-session execution through `executing-plans`.
+Gemini CLI offers each subagent to the model as a tool, and the user can call one with `@generalist`. Fill a skill's prompt template and send it to `generalist`. See [Subagents](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md).
+
+## Antigravity CLI
+
+Free accounts and Google AI Pro and Ultra plans moved from Gemini CLI to Antigravity CLI (`agy`) on June 18, 2026. Its tool names differ from this table, so use its own tool list there. See the [transition post](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/).
 
 ## Additional Gemini CLI tools
 
@@ -27,7 +31,6 @@ These capabilities are client-specific and are not shared skill requirements:
 | Tool | Purpose |
 |------|---------|
 | `list_directory` | List files and subdirectories |
-| `save_memory` | Persist facts to `GEMINI.md` across sessions |
 | `ask_user` | Request structured input from the user |
 | `tracker_create_task` | Rich task management (create, update, list, visualize) |
 | `enter_plan_mode` / `exit_plan_mode` | Switch to read-only research mode before making changes |
