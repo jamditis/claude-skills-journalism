@@ -80,7 +80,7 @@ def main() -> int:
 
     try:
         with sync_playwright() as playwright:
-            launch_args: dict[str, Any] = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+            launch_args: dict[str, Any] = {"headless": True}
             if executable:
                 launch_args["executable_path"] = executable
             browser = playwright.chromium.launch(**launch_args)
@@ -150,12 +150,15 @@ def main() -> int:
                             try:
                                 asset_catalog.click()
                                 page.wait_for_url(f"{base}/design-assets.html", timeout=5_000)
+                                # Leaving while images load would record them as failed requests.
+                                page.wait_for_load_state("networkidle")
                             except PlaywrightTimeoutError:
                                 errors.append("Asset catalog control did not open at mobile size")
                             page.goto(f"{base}/index.html#{key}", wait_until="networkidle")
                             try:
                                 page.locator("[data-open-selected]").click()
                                 page.wait_for_url(f"{base}/{direction['file']}", timeout=5_000)
+                                page.wait_for_load_state("networkidle")
                             except PlaywrightTimeoutError:
                                 errors.append("Open concept control did not open at mobile size")
                             finally:
@@ -185,6 +188,11 @@ def main() -> int:
                 page.wait_for_timeout(args.wait_ms)
                 if page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"):
                     errors.append(f"Asset catalog overflows horizontally at {width}px")
+                # Load the lazy previews, or the screenshot and the broken-image check miss them.
+                page.evaluate("""() => Promise.all([...document.images].map(img => {
+                  img.loading = 'eager';
+                  return img.decode().catch(() => {});
+                }))""")
                 broken_media = page.evaluate("""() => [...document.querySelectorAll('img')].filter(img => img.complete && img.naturalWidth === 0).map(img => img.src)""")
                 if broken_media:
                     errors.extend(f"Broken image in asset catalog: {url}" for url in broken_media)

@@ -1,6 +1,6 @@
 ---
 name: web-design-picker
-description: Use when creating distinct website directions, a client review picker, asset catalog, previews, and Cloudflare-ready handoffs.
+description: Builds two to five different website design directions and a review site to compare them. Use only when someone asks for several website concepts or a design picker, not for one page or general web work.
 license: MIT
 ---
 
@@ -14,6 +14,12 @@ Use Python 3.10 or newer. Build, validation, and packaging use the standard
 library. Scaffolding and favicon exports require Pillow and resvg-cli.
 Screenshots require Playwright and Chromium. Video exports require ffmpeg.
 Generated sites are framework-free static files.
+
+The commands below use paths inside this skill's directory. Run them from the
+user's project with the full path: in Claude Code, `python3
+"${CLAUDE_SKILL_DIR}/scripts/web_design_picker.py"`; in other clients, the
+absolute path from the skill catalog. Never create the project inside the
+installed skill.
 
 When invoked for an actual website project, perform the work. Do not stop at a strategy document unless the user asks only for strategy.
 
@@ -122,7 +128,7 @@ When video is supplied, inspect representative frames and preserve the content t
 Run:
 
 ```bash
-python scripts/optimize_video.py INPUT.mp4 OUTPUT_DIR --name demo --width 1280 --fps 24 --poster-times 1.5 --gif
+python3 scripts/optimize_video.py INPUT.mp4 OUTPUT_DIR --name demo --width 1280 --fps 24 --poster-times 1.5 --gif
 ```
 
 Read [the media and favicon reference](references/media-and-favicons.md) for defaults and exceptions.
@@ -132,13 +138,13 @@ Read [the media and favicon reference](references/media-and-favicons.md) for def
 Initialize or adapt a project:
 
 ```bash
-python scripts/web_design_picker.py init PROJECT_DIR --name "Client website directions" --slug client-site
+python3 scripts/web_design_picker.py init PROJECT_DIR --name "Client website directions" --slug client-site
 ```
 
 Replace the starter concepts and assets, update `config/project.json`, `config/directions.json`, and `config/assets.json`, then run:
 
 ```bash
-python scripts/web_design_picker.py build PROJECT_DIR
+python3 scripts/web_design_picker.py build PROJECT_DIR
 ```
 
 The generated picker must provide:
@@ -167,8 +173,8 @@ The asset catalog must provide:
 Run:
 
 ```bash
-python scripts/web_design_picker.py validate PROJECT_DIR --strict
-python scripts/web_design_picker.py preview PROJECT_DIR --test-downloads
+python3 scripts/web_design_picker.py validate PROJECT_DIR --strict
+python3 scripts/web_design_picker.py preview PROJECT_DIR --test-downloads
 ```
 
 Treat missing files, missing root `index.html`, broken local references, missing favicons, unlabeled controls, unsafe archive paths, nested archives, and oversized deployment assets as release blockers. Treat heuristic slop findings as design-review prompts, not automatic proof of a defect.
@@ -178,7 +184,7 @@ Treat missing files, missing root `index.html`, broken local references, missing
 Run:
 
 ```bash
-python scripts/web_design_picker.py package PROJECT_DIR
+python3 scripts/web_design_picker.py package PROJECT_DIR
 ```
 
 Produce:
