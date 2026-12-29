@@ -1,68 +1,14 @@
 ---
-description: Deploy a generated visual-explainer HTML page and return a live Vercel URL
+description: Publish a generated visual-explainer page and return a public URL
+argument-hint: <file-path>
 ---
-# Share Visual Explainer Page
+# Share a visual explainer page
 
-Share a visual explainer HTML file instantly via Vercel. Returns a live URL with no authentication required when a Pi-compatible `vercel-deploy` skill is installed.
+Publish this HTML file with the Vercel CLI: $ARGUMENTS
 
-## Usage
+1. The page becomes public to anyone with the link. Tell the user that, name the file, and get a clear yes before you publish. Do not publish unpublished, embargoed, or private material.
+2. Run `scripts/share.sh <file>` from the installed visual-explainer skill directory. It uploads the page and the `vendor/` files that it loads, and nothing else.
+3. Give the user the public URL and the expiry time that the CLI prints.
+4. Give the user the claim URL separately. Whoever opens it can take ownership of the deployment, so it must not be shared with the page link.
 
-```
-/share-page <file-path>
-```
-
-**Arguments:**
-- `file-path` - Path to the HTML file to share (required)
-
-**Examples:**
-```
-/share-page ~/.agent/diagrams/my-diagram.html
-/share-page /tmp/visual-explainer-output.html
-```
-
-## How It Works
-
-1. Finds the `visual-explainer` skill directory for the current harness
-2. Copies your HTML file to a temp directory as `index.html`
-3. Deploys via the Pi-compatible `vercel-deploy` skill
-4. Returns a live URL immediately
-
-## Requirements
-
-- **vercel-deploy skill** - Required for deployment. In Pi, install with: `pi install npm:vercel-deploy`
-
-No Vercel account, Cloudflare account, or API keys needed. The deployment is "claimable", you can transfer it to your Vercel account later if you want.
-
-## Script Location
-
-Resolve the script from the installed skill directory, then run it with the HTML file path:
-
-```bash
-bash ~/.pi/agent/skills/visual-explainer/scripts/share.sh <file>
-```
-
-If the skill is installed somewhere else, use that install path instead. Common locations include `~/.codex/skills/visual-explainer/scripts/share.sh`, `~/.config/opencode/skill/visual-explainer/scripts/share.sh`, or `./plugins/visual-explainer/scripts/share.sh` from a repository checkout.
-
-The script currently looks for the Pi-compatible `vercel-deploy` script in the standard Pi skill locations. Other harnesses can generate and open HTML normally, but sharing requires that dependency to be available in a compatible location.
-
-## Output
-
-```
-Sharing my-diagram.html...
-
-✓ Shared successfully!
-
-Live URL:  https://skill-deploy-abc123.vercel.app
-Claim URL: https://vercel.com/claim-deployment?code=...
-```
-
-The script also outputs JSON for programmatic use:
-```json
-{"previewUrl":"https://...","claimUrl":"https://...","deploymentId":"...","projectId":"..."}
-```
-
-## Notes
-
-- Deployments are **public**, anyone with the URL can view
-- Preview deployments have a configurable retention period (default: 30 days)
-- Each share creates a new deployment with a unique URL
+The script needs the Vercel CLI (`npm install -g vercel`) and no account. It ignores any existing Vercel login, because a logged-in deployment does not expire. It uses `vercel deploy --temporary`, which does not work in CI. An unclaimed deployment expires. Options and limits: https://vercel.com/docs/deployments/deploy-without-logging-in

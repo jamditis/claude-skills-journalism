@@ -5,7 +5,7 @@ Load the visual-explainer skill, then generate a comprehensive visual diff revie
 
 Follow the visual-explainer skill workflow. Read the reference template, CSS patterns, and mermaid theming references before generating. Use a GitHub-diff-inspired aesthetic with red/green before/after panels, but vary fonts and palette from previous diagrams.
 
-**Scope detection**, determine what to diff based on `$1`:
+**Scope detection**, determine what to diff based on the first argument:
 - Branch name (e.g. `main`, `develop`): working tree vs that branch
 - Commit hash: that specific commit's diff (`git show <hash>`)
 - `HEAD`: uncommitted changes only (`git diff` and `git diff --staged`)
@@ -65,4 +65,4 @@ Include responsive section navigation. Use diff-style visual language throughout
 
 Ultrathink.
 
-$@
+Arguments: $ARGUMENTS

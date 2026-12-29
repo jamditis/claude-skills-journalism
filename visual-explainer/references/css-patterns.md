@@ -701,7 +701,7 @@ function initDiagram(shell) {
 document.querySelectorAll('.diagram-shell').forEach(initDiagram);
 ```
 
-This pattern removes all hardcoded IDs and supports unlimited diagrams per page. For the full implementation (including smart fit, pinch zoom, and shared drag state), use `templates/mermaid-flowchart.html` as the canonical source.
+This pattern removes hardcoded IDs and supports several diagrams on one page. It is an outline: write the fit, control, and drag handlers that the comments name. For one diagram, copy `templates/mermaid-flowchart.html`, which is complete and tested. `templates/slide-deck.html` has the version for slides.
 
 ## Grid Layouts
 

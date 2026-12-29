@@ -5,9 +5,9 @@ Load the visual-explainer skill, then generate a comprehensive visual project re
 
 Follow the visual-explainer skill workflow. Read the reference template, CSS patterns, and mermaid theming references before generating. Use a warm editorial or paper/ink aesthetic with muted blues and greens, but vary fonts and palette from previous diagrams.
 
-**Time window**, determine the recency window from `$1`:
+**Time window**, determine the recency window from the first argument:
 - Shorthand like `2w`, `30d`, `3m`: parse to git's `--since` format (`2w` → `"2 weeks ago"`, `30d` → `"30 days ago"`, `3m` → `"3 months ago"`)
-- If `$1` doesn't match a time pattern, treat it as free-form context and use the default window
+- If it doesn't match a time pattern, treat it as free-form context and use the default window
 - No argument: default to `2w` (2 weeks)
 
 **Data gathering phase**, run these first to understand the project:
@@ -58,4 +58,4 @@ Include responsive section navigation. Use a warm, approachable visual language:
 
 Ultrathink.
 
-$@
+Arguments: $ARGUMENTS
