@@ -116,30 +116,38 @@ When you compare volume with a normal period, leave the spike itself out of the 
 
 ### Screen posts for near-identical text
 
-This screen finds clusters of similar text from different accounts in a short window. It returns posts to read, not a verdict. Every timestamp must include a time zone.
+This screen finds clusters of similar text from different accounts in a short window. It returns posts to read, not a verdict. Every timestamp must include a time zone. The function prints the number of short posts that it skips. An empty result does not cover those posts.
 
 ```python
 import re
+import sys
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
+
+# Thai, Lao, Burmese, Khmer, Japanese, and Chinese do not put spaces between words
+UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]")
 
 
 def normalize(text: str) -> str:
     """Drop links, mentions, case, and punctuation so small edits still match."""
-    text = re.sub(r"https?://\S+|@\w+", " ", text.lower())
+    text = re.sub(r"https?://[!-~]+|@[a-z0-9_.-]+", " ", text.lower())
     return " ".join(re.sub(r"[^\w\s#]", " ", text).split())
 
 
 def similar_text_clusters(posts, window=timedelta(minutes=30), similarity=0.9,
-                          min_authors=3, min_words=6):
+                          min_authors=3, min_words=6, min_unspaced=15):
     """posts: dicts with 'author', 'text', 'time' (timezone-aware), and 'url'."""
-    rows = []
+    rows, skipped = [], 0
     for post in posts:
         if post["time"].tzinfo is None:
             raise ValueError(f"No time zone on {post['url']}")
         text = normalize(post["text"])
-        if len(text.split()) >= min_words:  # short posts match by chance
+        if len(text.split()) >= min_words or len(UNSPACED.findall(text)) >= min_unspaced:
             rows.append((post["time"], text, post))
+        else:
+            skipped += 1  # short posts match by chance
+    if skipped:
+        print(f"{skipped} posts were too short to compare", file=sys.stderr)
     rows.sort(key=lambda row: row[0])
 
     clusters, used = [], set()
