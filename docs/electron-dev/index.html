@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Electron desktop application development with React, TypeScript, and Vite. Use when building desktop apps, implementing IPC communication, managing windows/tray, handling PTY terminals, integrating WebRTC/audio, or packaging with electron-builder. Covers patterns from AudioBash, Yap, and Pisscord projects.">
+    <meta name="description" content="Build, secure, and package Electron desktop apps, including those with React, TypeScript, and Vite. Use for IPC, preload scripts, windows, trays, node-pty, electron-builder, signing, and notarization.">
     <title>Electron dev - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/electron-dev.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Electron dev - Agent skills for journalism">
-    <meta property="og:description" content="Electron desktop application development with React, TypeScript, and Vite. Use when building desktop apps, implementing IPC communication, managing windows/tray, handling PTY terminals, integrating WebRTC/audio, or packaging with electron-builder. Covers patterns from AudioBash, Yap, and Pisscord projects.">
+    <meta property="og:description" content="Build, secure, and package Electron desktop apps, including those with React, TypeScript, and Vite. Use for IPC, preload scripts, windows, trays, node-pty, electron-builder, signing, and notarization.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/electron-dev/">
     <meta property="og:image" content="https://skills.amditis.tech/electron-dev/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Electron dev - Agent skills for journalism">
-    <meta name="twitter:description" content="Electron desktop application development with React, TypeScript, and Vite. Use when building desktop apps, implementing IPC communication, managing windows/tray, handling PTY terminals, integrating WebRTC/audio, or packaging with electron-builder. Covers patterns from AudioBash, Yap, and Pisscord projects.">
+    <meta name="twitter:description" content="Build, secure, and package Electron desktop apps, including those with React, TypeScript, and Vite. Use for IPC, preload scripts, windows, trays, node-pty, electron-builder, signing, and notarization.">
     <meta name="twitter:image" content="https://skills.amditis.tech/electron-dev/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -197,19 +197,19 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Handling PTY terminals with node-pty
+                    Running shell sessions with node-pty
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Integrating WebRTC and audio recording
+                    Recording the microphone or the screen
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Packaging apps with electron-builder
+                    Packaging, signing, and notarizing with electron-builder
                 </li>
             </ul>
         </section>
@@ -219,12 +219,12 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <h2 class="font-display text-2xl font-semibold mb-6">What's included</h2>
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
-                    <h3 class="font-semibold mb-2">Project structure</h3>
-                    <p class="text-sm text-clay/70">Standard layout with electron/, src/, and assets/ directories. CommonJS for main process, ESM for renderer.</p>
+                    <h3 class="font-semibold mb-2">Security baseline</h3>
+                    <p class="text-sm text-clay/70">Sandbox, context isolation, permission and navigation limits, a content security policy, and release fuses.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">IPC patterns</h3>
-                    <p class="text-sm text-clay/70">Secure context bridge setup with ipcMain.handle() for async requests and event-based communication.</p>
+                    <p class="text-sm text-clay/70">A narrow context bridge, with a sender check and argument validation in the main process.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">System integration</h3>
@@ -232,7 +232,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Build configuration</h3>
-                    <p class="text-sm text-clay/70">Complete electron-builder.yml for Windows, Mac, and Linux with code signing and auto-update.</p>
+                    <p class="text-sm text-clay/70">electron-builder.yml for Windows, macOS, and Linux, with signing, notarization, and updates.</p>
                 </div>
             </div>
         </section>
@@ -243,9 +243,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="bg-ink rounded-xl p-5 font-mono text-sm overflow-x-auto" tabindex="0" role="region" aria-label="Scrollable content">
                 <pre tabindex="0" class="text-white/90"><code>app/
 ├── electron/
-│   ├── main.cjs              # Main process (CommonJS)
-│   ├── preload.cjs           # Context bridge for IPC
-│   └── server.cjs            # Optional: WebSocket server
+│   ├── main.cjs              # Main process
+│   └── preload.cjs           # Context bridge for IPC
 ├── src/
 │   ├── components/           # React components
 │   ├── services/             # Business logic
@@ -267,7 +266,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-1 rounded">Avoid</span>
                         <div>
                             <h3 class="font-semibold">Stale closures in callbacks</h3>
-                            <p class="text-sm text-clay/70 mt-1">Use refs for async callback access. State variables capture initial values in event handlers.</p>
+                            <p class="text-sm text-clay/70 mt-1">Use refs for async callback access. A listener registered once keeps the state values from that render.</p>
                         </div>
                     </div>
                 </div>
@@ -276,7 +275,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-1 rounded">Avoid</span>
                         <div>
                             <h3 class="font-semibold">Exposing ipcRenderer directly</h3>
-                            <p class="text-sm text-clay/70 mt-1">Always use contextBridge.exposeInMainWorld() and validate all IPC arguments in main process.</p>
+                            <p class="text-sm text-clay/70 mt-1">Expose one function for each task through contextBridge. Check the sender and the arguments in the main process.</p>
                         </div>
                     </div>
                 </div>

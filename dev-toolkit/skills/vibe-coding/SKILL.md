@@ -1,122 +1,87 @@
 ---
 name: vibe-coding
-description: AI-assisted coding with Claude Code, Cursor, Copilot, Codex, Aider, or Windsurf. Use to build or debug generated code.
+description: Plan, checkpoint, and test a build in which an AI coding agent writes most of the code. Use when the user asks how to run such a project, wants to recover from repeated failed AI fixes, or needs instruction files that several coding tools share. Not for ordinary coding requests.
 ---
 
-# Vibe coding methodology
+# Vibe coding
 
-Practical strategies for building software effectively with AI coding assistants.
+A way to build software with an AI coding agent and still know what the code does, whether it works, and how to go back.
 
-> **Tool landscape moves fast.** This skill was last swept 2026-05-08. The methodology (planning, version control, testing, bug-fixing) is stable; the specific tool names, instruction-file conventions, and pricing details drift quarterly. Treat the named tools as representative, not exhaustive.
+## Plan before the first edit
 
-## Planning process
+1. Ask the agent to write a plan in a Markdown file: the outcome, the parts, and the check that proves each part.
+2. Edit the plan. Delete what is not needed. Move later ideas to a separate section so that the agent does not build them now.
+3. Build one part at a time. Mark a part complete only after its check passes, then commit it.
 
-Start by working with the AI to write a detailed implementation plan in a markdown file.
+The plan file also lets a new session continue the work without the old conversation.
 
-**Scope management**: Review and refine the plan, delete unnecessary items, mark complex features as "won't do," and keep a separate section for ideas to implement later. This prevents scope creep and maintains focus.
+## Use git as the undo button
 
-**Incremental implementation**: Work section by section rather than building everything at once. Have the AI mark sections complete after successful implementation, and commit each working section to git before moving to the next.
+The undo in an AI tool may not cover files that a shell command changed. Git covers every committed file.
 
-**Track progress visibly**: Use todo lists, markdown checklists, or inline status markers so both you and the AI can see what's done and what remains. This prevents re-implementing completed work and keeps sessions focused.
+- Start each attempt on its own branch: `git switch -c feature/name`.
+- Commit each working step in small pieces.
+- Read `git diff` before each commit. Look for edits that you did not ask for.
+- To park a bad attempt, run `git stash -u`, which includes new files. `git switch -` returns to the previous branch.
+- `git restore .`, `git reset --hard`, and `git clean -fd` destroy uncommitted work. Check `git status` first. Preview a clean with `git clean -nd`.
 
-## Version control strategies
+After several failed attempts, the branch usually holds pieces of each one. When you know the solution, start a branch from main and implement only that.
 
-Git is your safety net, don't rely solely on the AI tool's revert functionality.
+## Test what the user does
 
-**Branch per attempt**: Begin each new feature on a fresh feature branch (`git switch -c feature/xyz`) and commit small chunks as the AI makes progress. The branch boundary is your "if this goes off the rails, throw it away" boundary, you discard the branch, not your working tree.
+- Write or agree on the test before the change. It tells the agent what must work and what must not move.
+- Prefer a few tests that follow a real user path through the app. Add unit tests for calculations, parsing, and permission rules.
+- Run the full relevant suite before starting the next part, because an agent can change unrelated logic.
+- Do not let the agent delete, skip, or loosen a test to get a pass. Ask why the test fails.
+- Open the app and use the changed feature. A passing suite does not show a broken layout.
 
-**When the AI goes down a bad path**: Prefer reversible commands. `git restore .` discards uncommitted changes; `git stash` parks them; `git switch -` jumps back to your previous branch. Reach for `git reset --hard HEAD` only when you've confirmed there's nothing in the working tree worth keeping, destructive commands skip the reflog niceties and can swallow uncommitted experiments. (If the agent has been creating new files, a separate `git clean -fd` is also part of "really, throw it all away", same caveats.)
+## Fix bugs without guessing
 
-**Clean re-implementation**: When you finally find a working solution after several attempts, branch from main, implement it fresh, and discard the throwaway branch. Multiple failed AI attempts leave layers of dead code that compound future confusion, a clean re-implementation of a known-good solution is faster and more maintainable than untangling the spaghetti.
+1. Give the agent the full error, the steps that cause it, and the expected result.
+2. Ask for the possible causes and the evidence for each before any edit.
+3. If the cause is not visible, add a log line or a failing test that separates the candidates.
+4. If a fix fails, remove it before trying the next one.
+5. After two or three failures, start a new session with a short brief: the symptom, what was tried, and what each attempt showed. A different model may also help.
 
-## Testing framework
+## Check before you ship
 
-Prioritize end-to-end integration tests over unit tests. Focus on simulating user behavior, testing features by simulating someone clicking through the site or app.
+The person who ships the code is responsible for it. Before release:
 
-**Regression prevention**: LLMs often make unnecessary changes to unrelated logic. Tests catch these regressions before they compound.
+- Ask the agent to explain each part that handles money, sign-in, permissions, or personal data, then check the explanation against the code.
+- Confirm that every new dependency exists, is the package you meant, and is maintained. Agents sometimes invent package names, and attackers register them.
+- Keep secrets out of prompts, code, and client bundles.
+- Test access rules as a signed-out user and as the wrong user.
+- For a decision that is hard to reverse, get a review from a second model or a person who knows the area.
 
-**Tests as guardrails**: Consider starting with test cases to provide clear boundaries for what the AI should and shouldn't change. Ensure tests pass before moving to the next feature.
+## Share one instruction file
 
-## Effective bug fixing
+Put project rules in [`AGENTS.md`](https://agents.md/), which most coding agents read. Add a tool-specific file only for a rule that the shared file cannot express. These conventions were checked in December 2026:
 
-**Error messages**: Simply copy-pasting error messages is often enough context for the AI to identify and fix issues.
-
-**Analyze before coding**: Ask the AI to consider multiple possible causes before jumping to implementation. This prevents chasing the wrong problem.
-
-**Reset after failures**: Start with a clean slate after each unsuccessful fix attempt rather than layering fixes on top of broken code.
-
-**Strategic logging**: Add logging statements to better understand what's happening when bugs are opaque.
-
-**Switch models**: Try different AI models when one gets stuck on a problem.
-
-## AI tool landscape (as of 2026-05)
-
-The current tools cluster into four shapes. Pick by where you work, not by hype.
-
-| Shape | Examples | When |
+| Tool | Reads `AGENTS.md` | Its own files |
 |---|---|---|
-| CLI agents | Claude Code, Aider, Codex CLI, Gemini CLI, GitHub Copilot CLI, opencode, Goose | Repo-wide changes, multi-file refactors, automation, headless / cron use |
-| Standalone IDEs | Cursor, Windsurf, Zed, Kiro | Day-to-day editing with chat + autocomplete tightly integrated |
-| IDE extensions | GitHub Copilot, Continue, Cline, Roo Code, Amazon Q | Stay in your existing editor (VS Code, JetBrains, Neovim) |
-| Cloud agents | Devin, OpenHands, Jules, GitHub Copilot Coding Agent | Async / background work via PR, no local terminal needed |
+| [Claude Code](https://code.claude.com/docs/en/memory) | Yes, from 2.1.277, when no `CLAUDE.md` or `CLAUDE.local.md` applies | `CLAUDE.md`, `.claude/rules/*.md` |
+| [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | Yes | `AGENTS.override.md` |
+| Cursor | Yes | `.cursor/rules/*.mdc` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | Yes | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` |
+| Cline | Yes | `.clinerules/`, `.cline/rules/` |
+| Devin Desktop (formerly Windsurf) | Yes | `.devin/rules/*.md` |
+| Kiro | Yes | `.kiro/steering/*.md` |
+| Antigravity | Yes | `GEMINI.md`, `.agents/rules/*.md` |
+| [Aider](https://aider.chat/docs/usage/conventions.html) | Only if listed under `read:` in `.aider.conf.yml` | any file listed there |
 
-A common stack many developers converge on: **Cursor or Copilot for daily editing + Claude Code (or Codex CLI) for repo-wide / agentic tasks**. They're complementary, fast inline edits in the IDE, longer agentic loops at the terminal.
+If the project already has a `CLAUDE.md`, put `@AGENTS.md` on its first line so that Claude Code loads both. A sentence that says "read AGENTS.md" does not import the file.
 
-## AI tool optimization
+Some older setups need to move: the Roo Code extension shut down in May 2026, Continue is no longer developed, and Amazon Q Developer's IDE plugins lose support on April 30, 2027.
 
-**Instruction files**: Write project-specific context for your AI assistants. Conventions have splintered, but several tools converge on `AGENTS.md` as a shared format. Current naming as of 2026-05:
+## Give the agent better material
 
-| Tool | File(s) | Notes |
-|---|---|---|
-| Claude Code | `CLAUDE.md` (per-directory, nested) | Loaded automatically; see [docs.anthropic.com/en/docs/claude-code/memory](https://docs.anthropic.com/en/docs/claude-code/memory) |
-| Cursor | `.cursor/rules/*.mdc` (modern), Markdown + YAML frontmatter (`description`, `globs`, `alwaysApply`) | Legacy `.cursorrules` single-file still works but Cursor recommends migrating |
-| Windsurf | `.windsurfrules` or `.windsurf/rules/*.md` | Same dual pattern as Cursor |
-| GitHub Copilot | `.github/copilot-instructions.md` | Single repo-level file, ~4k char practical cap |
-| Cline | `.clinerules` | Single file |
-| Aider | `.aider.conf.yml` (config) + chat history files | Git-native; reads `CONVENTIONS.md` if you point it there |
-| Continue | `.continue/config.json` | JSON config; per-repo |
-| Codex CLI / Gemini CLI / Aider / Continue | `AGENTS.md` (vendor-neutral fallback) | Becoming the cross-tool common denominator |
-
-When working across multiple tools, keep the canonical guidance in `AGENTS.md` and reference it from tool-specific files (`CLAUDE.md`: "Also read AGENTS.md."). That avoids drift between siblings.
-
-**Local documentation**: Download API documentation to your project folder. AI tools work more accurately against local docs than against recalled training data, especially for libraries that release breaking changes faster than training cutoffs (e.g. Sentry SDK, Google GenAI SDK, Selenium).
-
-**Run multiple tools**: There's no penalty for running Cursor for inline edits while a Claude Code or Codex CLI session works in another terminal on a separate task. Different shapes for different work.
-
-**Compare outputs**: For high-stakes decisions, generate solutions with models from two different providers and compare them against the same requirements. Different model families make different mistakes.
-
-## Complex feature development
-
-**Standalone prototypes**: Build complex features in a clean codebase first, then integrate once working. This isolates problems and makes debugging easier.
-
-**Reference implementations**: Point the AI to working examples to follow. Existing code patterns provide concrete guidance.
-
-**Clear boundaries**: Maintain consistent external APIs while allowing internal changes. Service-based architectures with clear boundaries work better than monorepos for AI-assisted development.
-
-## Tech stack considerations
-
-**Established frameworks**: Ruby on Rails and similar mature frameworks work well due to 20+ years of consistent conventions in training data.
-
-**Training data matters**: Newer languages like Rust or Elixir may have less training data, leading to more errors or outdated patterns.
-
-**Modularity**: Small, modular files are easier for both humans and AIs to work with. Avoid files with thousands of lines, they exceed context windows and create confusion.
-
-## Beyond coding
-
-AI assistants help with more than writing code:
-
-- **DevOps**: Configuring servers, DNS, and hosting
-- **Design**: Generating favicons and other design elements
-- **Documentation**: Drafting docs and marketing materials
-- **Education**: Explaining implementations line by line
-- **Visual input**: Share screenshots for UI bugs or design inspiration. Most modern assistants (Claude Code via paste, Cursor, Copilot Chat) accept image input directly.
-- **Voice input**: Whisper-based transcription tools (Whispr Flow, Superwhisper, MacWhisper, Aqua) reach 130-180 wpm with current OpenAI / Whisper.cpp models. Useful for long-form prompting and rubber-ducking.
-
-## Continuous improvement
-
-**Regular refactoring**: Once tests are in place, refactor frequently. Ask the AI to identify refactoring candidates.
-
-**Stay current**: Try every new model release. Different models excel at different tasks, experiment to find which works best for your use case.
+- Point to a working example in the same repository and say which part to follow.
+- Link or save the current documentation for the library version in use. A model can remember an older API.
+- Prefer a stack that you can debug yourself and that has good documentation.
+- Split a file that is hard to review. Keep public interfaces stable while the inside changes.
+- Paste a screenshot when the fault is visual.
+- For an uncertain feature, build a small prototype outside the project first, then implement the lesson cleanly.
+- Run two agents at the same time only in separate branches or `git worktree` directories.
 
 ## Reference files
 

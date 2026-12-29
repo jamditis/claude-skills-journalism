@@ -409,7 +409,7 @@ test('audited security examples execute dependencies only from local paths', () 
   assert.doesNotMatch(mobileDocs, /cdn\.jsdelivr\.net\/npm\/eruda/);
   assert.match(mobileDocs, /\/debug\/eruda-3\.4\.3\.js/);
   assert.doesNotMatch(zeroBuildDocs, /esm\.sh\/(?:react|htm)|unpkg\.com\/leaflet/);
-  assert.match(zeroBuildDocs, /\/vendor\/react-runtime-19\.2\.8\.mjs/);
+  assert.match(zeroBuildDocs, /\/vendor\/react-runtime-19\.3\.1\.mjs/);
 });
 
 test('local dependency instructions are complete and CSP-compatible', () => {
@@ -428,11 +428,11 @@ test('local dependency instructions are complete and CSP-compatible', () => {
     2,
   );
 
-  assert.match(zeroBuild, /@alpinejs\/csp@3\.15\.12/);
-  assert.match(zeroBuild, /alpine-csp-3\.15\.12\.min\.js/);
+  assert.match(zeroBuild, /@alpinejs\/csp@3\.17\.6/);
+  assert.match(zeroBuild, /alpine-csp-3\.17\.6\.min\.js/);
   assert.doesNotMatch(zeroBuild, /node_modules\/alpinejs\/dist\/cdn\.min\.js/);
-  assert.match(zeroBuild, /papaparse@5\.5\.4/);
-  assert.match(zeroBuild, /papaparse-5\.5\.4\.min\.js/);
+  assert.match(zeroBuild, /papaparse@5\.7\.2/);
+  assert.match(zeroBuild, /papaparse-5\.7\.2\.min\.js/);
 });
 
 test('checksum-manifest classifier catches the bug class without flagging narrower globs', () => {

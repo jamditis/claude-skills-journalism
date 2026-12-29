@@ -507,9 +507,6 @@ video {
 .collapse {
   visibility: collapse;
 }
-.static {
-  position: static;
-}
 .fixed {
   position: fixed;
 }
@@ -570,6 +567,9 @@ video {
 }
 .mt-5 {
   margin-top: 1.25rem;
+}
+.block {
+  display: block;
 }
 .flex {
   display: flex;

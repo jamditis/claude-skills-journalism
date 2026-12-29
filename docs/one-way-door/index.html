@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One-way door check - Agent skills for journalism</title>
-    <meta name="description" content="A Claude Code skill and hook that flags irreversible architectural decisions before you commit to them.">
+    <meta name="description" content="Pause for the user&#x27;s decision before creating something that is costly to reverse - a database schema, public API contract, auth model, event schema, infrastructure, or CI pipeline. Use before writing the first version of such a file, not for edits, styling, tests, or docs.">
 
     <!-- OG tags --><link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/one-way-door.css" data-tailwind-build="3.4.19">
@@ -76,7 +76,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="One-way door check - Agent skills for journalism">
-    <meta property="og:description" content="A Claude Code skill and hook that flags irreversible architectural decisions before you commit to them.">
+    <meta property="og:description" content="Pause for the user&#x27;s decision before creating something that is costly to reverse - a database schema, public API contract, auth model, event schema, infrastructure, or CI pipeline. Use before writing the first version of such a file, not for edits, styling, tests, or docs.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/one-way-door/">
     <meta property="og:image" content="https://skills.amditis.tech/one-way-door/og-image.png">
@@ -86,7 +86,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="One-way door check - Agent skills for journalism">
-    <meta name="twitter:description" content="A Claude Code skill and hook that flags irreversible architectural decisions before you commit to them.">
+    <meta name="twitter:description" content="Pause for the user&#x27;s decision before creating something that is costly to reverse - a database schema, public API contract, auth model, event schema, infrastructure, or CI pipeline. Use before writing the first version of such a file, not for edits, styling, tests, or docs.">
     <meta name="twitter:image" content="https://skills.amditis.tech/one-way-door/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -136,7 +136,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-01T17:39:31-05:00" data-updated-slug="one-way-door">Updated <time datetime="2026-12-01T17:39:31-05:00">Dec 1, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
-                Flag irreversible architectural decisions before you commit to them. The most expensive mistakes aren't bugs, they're decisions that can't be undone.
+                Flag architectural decisions that are costly to reverse before you commit to them. The most expensive mistakes are often decisions, not bugs.
             </p>
         </div>
             <p class="relative z-10 max-w-6xl mx-auto px-6 pt-6 text-sm text-white">
@@ -184,7 +184,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
             </div>
             <p class="text-clay/80">
-                This skill teaches Claude to recognize the difference and pause before one-way doors. The companion hook automates enforcement by blocking file creation for known architectural patterns until you've discussed the trade-offs.
+                This skill teaches the agent to recognize the difference and pause before one-way doors. The companion hook enforces this in Claude Code. It blocks file creation for known architectural patterns until you've discussed the trade-offs.
             </p>
         </section>
 
@@ -319,13 +319,13 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 INPUT=$(cat)
 [ -z "$INPUT" ] && exit 0
 
-FILE_PATH=$(echo "$INPUT" | grep -oP '"file_path"\s*:\s*"[^"]*"' \
-  | head -1 | sed 's/.*"file_path"\s*:\s*"//;s/"//')
+FILE_PATH=$(printf '%s' "$INPUT" | tr '\n' ' ' \
+    | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
 [ -z "$FILE_PATH" ] && exit 0
 
 # Session-scoped approval ledger
-SESSION_ID=$(echo "$INPUT" | grep -oP '"session_id"\s*:\s*"[^"]*"' \
-  | head -1 | sed 's/.*"session_id"\s*:\s*"//;s/"//')
+SESSION_ID=$(printf '%s' "$INPUT" | tr '\n' ' ' \
+    | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
 [ -z "$SESSION_ID" ] && SESSION_ID="default"
 STATE_DIR="$HOME/.claude/hooks/state/one-way-door"; mkdir -p "$STATE_DIR"
 APPROVED_FILE="$STATE_DIR/$SESSION_ID.approved"
@@ -394,8 +394,8 @@ exit 0  # Allow two-way doors</code></pre>
 # one-way-door-approve.sh (PostToolUse:AskUserQuestion)
 INPUT=$(cat); [ -z "$INPUT" ] && exit 0
 
-SESSION_ID=$(echo "$INPUT" | grep -oP '"session_id"\s*:\s*"[^"]*"' \
-  | head -1 | sed 's/.*"session_id"\s*:\s*"//;s/"//')
+SESSION_ID=$(printf '%s' "$INPUT" | tr '\n' ' ' \
+    | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
 [ -z "$SESSION_ID" ] && SESSION_ID="default"
 STATE_DIR="$HOME/.claude/hooks/state/one-way-door"; mkdir -p "$STATE_DIR"
 APPROVED_FILE="$STATE_DIR/$SESSION_ID.approved"
@@ -517,7 +517,7 @@ committing.</code></pre>
 }</code></pre>
                     </div>
                     <h4 class="font-semibold mb-2 mt-6">Windows (PowerShell)</h4>
-                    <p class="text-sm text-clay/70 mb-3">On Windows, hooks run through PowerShell and file paths can use backslashes. Behavior-matched ports, <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">one-way-door-check.ps1</code> and <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">one-way-door-approve.ps1</code>, ship in the skill directory and use the same session ledger, safelist, and categories. Copy both into your hooks folder (for example <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">%USERPROFILE%\.claude\hooks\</code>), then wire them with the PowerShell launcher, update the paths to match where you saved them (replace <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">&lt;you&gt;</code>):</p>
+                    <p class="text-sm text-clay/70 mb-3">On Windows, Claude Code runs a hook command in Git Bash, or in PowerShell when Git Bash is not installed. File paths can use backslashes, so use the PowerShell ports. The ports, <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">one-way-door-check.ps1</code> and <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">one-way-door-approve.ps1</code>, ship in the skill directory and use the same session ledger, safelist, and categories. Copy both into your hooks folder (for example <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">%USERPROFILE%\.claude\hooks\</code>), then wire them as shown. Update the paths to match where you saved them (replace <code class="bg-ink/5 px-1.5 py-0.5 rounded text-xs">&lt;you&gt;</code>):</p>
                     <div class="bg-ink rounded-xl p-5 font-mono text-sm overflow-x-auto" tabindex="0" role="region" aria-label="Scrollable content">
                         <pre tabindex="0" class="text-white"><code>{
   "hooks": {
@@ -561,7 +561,7 @@ committing.</code></pre>
             <div class="bg-gradient-to-br from-accent to-accentDark rounded-xl p-8 text-white">
                 <h2 class="font-display text-xl font-bold mb-3">Measure twice, cut once</h2>
                 <p class="text-white/80 mb-6 max-w-lg mx-auto text-sm">
-                    Pause before irreversible decisions. A five-minute conversation about trade-offs saves weeks of migration pain.
+                    Pause before a decision that is costly to reverse. A short conversation about trade-offs can save a long migration.
                 </p>
                 <a href="https://github.com/jamditis/claude-skills-journalism/tree/master/dev-toolkit/skills/one-way-door" target="_blank" class="inline-flex items-center gap-2 bg-white text-accentDark px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-white/95 transition-colors" rel="noopener noreferrer">
                     View on GitHub

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Web accessibility patterns for news sites, journalism tools, and academic platforms. Use when building accessible interfaces, auditing existing sites for WCAG compliance, writing alt text for news images, creating accessible data visualizations, or ensuring content reaches all readers including those using assistive technologies. Essential for newsroom developers and anyone publishing web content.">
+    <meta name="description" content="Audit and build accessible web pages for news, academic, and public-sector sites. Use for WCAG 2.2 checks, alt text, captions, accessible charts and forms, keyboard and screen reader testing, and ADA, Section 504, Section 508, or EU deadlines.">
     <title>Accessibility compliance - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/accessibility-compliance.css" data-tailwind-build="3.4.19">
@@ -99,7 +99,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Accessibility compliance - Agent skills for journalism">
-    <meta property="og:description" content="Web accessibility patterns for news sites, journalism tools, and academic platforms. Use when building accessible interfaces, auditing existing sites for WCAG compliance, writing alt text for news images, creating accessible data visualizations, or ensuring content reaches all readers including those using assistive technologies. Essential for newsroom developers and anyone publishing web content.">
+    <meta property="og:description" content="Audit and build accessible web pages for news, academic, and public-sector sites. Use for WCAG 2.2 checks, alt text, captions, accessible charts and forms, keyboard and screen reader testing, and ADA, Section 504, Section 508, or EU deadlines.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/accessibility-compliance/">
     <meta property="og:image" content="https://skills.amditis.tech/accessibility-compliance/og-image.png">
@@ -109,7 +109,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Accessibility compliance - Agent skills for journalism">
-    <meta name="twitter:description" content="Web accessibility patterns for news sites, journalism tools, and academic platforms. Use when building accessible interfaces, auditing existing sites for WCAG compliance, writing alt text for news images, creating accessible data visualizations, or ensuring content reaches all readers including those using assistive technologies. Essential for newsroom developers and anyone publishing web content.">
+    <meta name="twitter:description" content="Audit and build accessible web pages for news, academic, and public-sector sites. Use for WCAG 2.2 checks, alt text, captions, accessible charts and forms, keyboard and screen reader testing, and ADA, Section 504, Section 508, or EU deadlines.">
     <meta name="twitter:image" content="https://skills.amditis.tech/accessibility-compliance/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -171,7 +171,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <ul class="text-sm text-clay/70 space-y-1">
                         <li>• Images have alt text</li>
                         <li>• Videos have captions</li>
-                        <li>• Audio has transcripts</li>
+                        <li>• Audio-only content has a transcript</li>
                         <li>• Color isn't the only way to convey info</li>
                     </ul>
                 </div>
@@ -184,7 +184,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <li>• All functions work with keyboard</li>
                         <li>• No keyboard traps</li>
                         <li>• Skip links to main content</li>
-                        <li>• Focus visible on all elements</li>
+                        <li>• Focus is visible and not hidden behind sticky headers</li>
                     </ul>
                 </div>
                 <div class="feature-card rounded-2xl p-6">
@@ -196,7 +196,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <li>• Language declared in HTML</li>
                         <li>• Navigation is consistent</li>
                         <li>• Error messages are clear</li>
-                        <li>• Labels describe form fields</li>
+                        <li>• Every form field has a label</li>
                     </ul>
                 </div>
                 <div class="feature-card rounded-2xl p-6">
@@ -205,10 +205,10 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     </div>
                     <h3 class="font-semibold mb-3 text-ink">Robust</h3>
                     <ul class="text-sm text-clay/70 space-y-1">
-                        <li>• Valid HTML</li>
+                        <li>• Controls have a name and a role</li>
                         <li>• ARIA used correctly</li>
                         <li>• Works with screen readers</li>
-                        <li>• Doesn't break with zoom</li>
+                        <li>• Status messages are announced</li>
                     </ul>
                 </div>
             </div>
@@ -295,7 +295,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
                                 </svg>
                             </div>
-                            <span class="text-clay/80">Colors have sufficient contrast</span>
+                            <span class="text-clay/80">Lines, bars, and points have 3:1 contrast with the background</span>
                         </li>
                         <li class="flex items-center gap-3">
                             <div class="w-5 h-5 rounded border-2 border-accent flex items-center justify-center flex-shrink-0">
@@ -339,7 +339,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             </div>
                         </div>
                         <div>
-                            <p class="text-xs text-clay/80 mb-2 font-medium">Categorical palette</p>
+                            <p class="text-xs text-clay/80 mb-2 font-medium">Muted palette</p>
                             <div class="flex gap-2">
                                 <div class="w-10 h-10 rounded-lg shadow-sm" style="background: #332288" title="#332288"></div>
                                 <div class="w-10 h-10 rounded-lg shadow-sm" style="background: #88CCEE" title="#88CCEE"></div>
@@ -357,7 +357,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <!-- Contrast requirements -->
         <section class="bg-ink text-white -mx-6 px-6 py-16 mb-20 md:-mx-[calc((100vw-64rem)/2+1.5rem)] md:px-[calc((100vw-64rem)/2+1.5rem)]">
             <div class="max-w-5xl mx-auto">
-                <h2 class="font-display text-2xl font-semibold mb-6 text-white">Contrast requirements (WCAG 2.1)</h2>
+                <h2 class="font-display text-2xl font-semibold mb-6 text-white">Contrast requirements (WCAG 2.2)</h2>
                 <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Scrollable content">
                     <table class="w-full">
                         <thead>
@@ -374,7 +374,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                                 <td class="px-4 py-4"><span class="bg-accent/30 text-white px-3 py-1 rounded-lg font-mono text-sm">7:1</span></td>
                             </tr>
                             <tr>
-                                <td class="px-4 py-4 text-white/80">Large text (18pt+)</td>
+                                <td class="px-4 py-4 text-white/80">Large text (24px, or 18.66px bold)</td>
                                 <td class="px-4 py-4"><span class="bg-accent/30 text-white px-3 py-1 rounded-lg font-mono text-sm">3:1</span></td>
                                 <td class="px-4 py-4"><span class="bg-accent/30 text-white px-3 py-1 rounded-lg font-mono text-sm">4.5:1</span></td>
                             </tr>
@@ -403,8 +403,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         Caption requirements
                     </h3>
                     <ul class="space-y-2 text-sm text-clay/70">
-                        <li>• 99%+ accuracy</li>
-                        <li>• Synchronized within 1 second</li>
+                        <li>• Match the speech; correct automatic captions</li>
+                        <li>• Synchronized with the speech</li>
                         <li>• Speaker identification for multiple speakers</li>
                         <li>• Sound effects described [applause]</li>
                         <li>• Can be toggled on/off</li>
@@ -421,9 +421,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     </h3>
                     <ul class="space-y-2 text-sm text-clay/70">
                         <li>• Key visual info not in dialogue</li>
-                        <li>• Actions crucial to understanding</li>
-                        <li>• Text on screen not read aloud</li>
-                        <li>• Identifying info for speakers</li>
+                        <li>• Actions that the story depends on</li>
+                        <li>• On-screen text that nobody reads aloud</li>
+                        <li>• Names shown on screen</li>
                     </ul>
                 </div>
             </div>
@@ -464,11 +464,11 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <ul class="space-y-3">
                             <li class="flex items-center gap-3">
                                 <div class="w-5 h-5 rounded border-2 border-mist flex items-center justify-center flex-shrink-0"></div>
-                                <span class="text-clay/80">200% zoom, no horizontal scroll</span>
+                                <span class="text-clay/80">200% zoom, no lost content or function</span>
                             </li>
                             <li class="flex items-center gap-3">
                                 <div class="w-5 h-5 rounded border-2 border-mist flex items-center justify-center flex-shrink-0"></div>
-                                <span class="text-clay/80">400% zoom, content still usable</span>
+                                <span class="text-clay/80">400% zoom at 1280px, no sideways scrolling to read text</span>
                             </li>
                             <li class="flex items-center gap-3">
                                 <div class="w-5 h-5 rounded border-2 border-mist flex items-center justify-center flex-shrink-0"></div>
@@ -501,9 +501,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <h3 class="font-semibold text-ink">United States</h3>
                     </div>
                     <ul class="text-sm text-clay/70 space-y-2">
-                        <li><strong class="text-ink">Section 508:</strong> Federal agencies</li>
-                        <li><strong class="text-ink">ADA:</strong> Increasingly applied to websites</li>
-                        <li><strong class="text-ink">State laws:</strong> Many have additional requirements</li>
+                        <li><strong class="text-ink">Section 508:</strong> Federal agencies and what they buy</li>
+                        <li><strong class="text-ink">ADA:</strong> State and local government sites must meet WCAG 2.1 AA from April 26, 2027 (April 26, 2028 for places under 50,000 people). Courts also apply the ADA to private sites.</li>
+                        <li><strong class="text-ink">State laws:</strong> Some add their own requirements</li>
                     </ul>
                 </div>
                 <div class="feature-card rounded-2xl p-6">
@@ -512,17 +512,17 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <h3 class="font-semibold text-ink">European Union</h3>
                     </div>
                     <ul class="text-sm text-clay/70 space-y-2">
-                        <li><strong class="text-ink">European Accessibility Act:</strong> From 2025</li>
-                        <li><strong class="text-ink">EN 301 549:</strong> Technical standard</li>
+                        <li><strong class="text-ink">European Accessibility Act:</strong> Covers e-commerce, e-books, and other listed services from June 28, 2025</li>
+                        <li><strong class="text-ink">EN 301 549:</strong> The technical standard that EU rules point to</li>
                     </ul>
                 </div>
                 <div class="feature-card rounded-2xl p-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="text-3xl">Web</span>
-                        <h3 class="font-semibold text-ink">Best practice</h3>
+                        <h3 class="font-semibold text-ink">Which version to use</h3>
                     </div>
                     <p class="text-sm text-clay/70">
-                        <strong class="text-ink">WCAG 2.1 AA</strong> is the global standard. Meet this and you'll likely satisfy most legal requirements.
+                        <strong class="text-ink">WCAG 2.2 AA</strong> is the current W3C recommendation and includes everything in 2.1 AA, which most laws name. Check the law that applies to you; this page is not legal advice.
                     </p>
                 </div>
             </div>
@@ -545,13 +545,13 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
-                            Skip link implementation (JS)
+                            Skip link
                         </li>
                         <li class="flex items-center gap-3">
                             <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
-                            Modal keyboard trap prevention
+                            Modal with the native dialog element
                         </li>
                         <li class="flex items-center gap-3">
                             <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -568,13 +568,13 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     </ul>
                 </div>
                 <div class="feature-card rounded-2xl p-6">
-                    <h3 class="font-semibold mb-4 text-ink">Python utilities</h3>
+                    <h3 class="font-semibold mb-4 text-ink">References and tools</h3>
                     <ul class="space-y-3 text-clay/70">
                         <li class="flex items-center gap-3">
                             <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
-                            Alt text prompt generator
+                            Legal requirements and dates
                         </li>
                         <li class="flex items-center gap-3">
                             <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

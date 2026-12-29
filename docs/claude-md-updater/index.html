@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Use this skill when the user asks to update project instructions, save a lesson, or persist durable context. It resolves AGENTS.md or CLAUDE.md, then proposes a scoped diff for approval before writing.">
+    <meta name="description" content="Turn lessons from the current session into an edit of AGENTS.md or CLAUDE.md, shown as a diff for approval first. Use when the user asks to save a lesson, remember something for the project, or update its instruction file.">
     <title>Project instruction updater - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/claude-md-updater.css" data-tailwind-build="3.4.19">
@@ -179,19 +179,19 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    User says "update claude.md" or "add this to context"
+                    The user says "update CLAUDE.md" or "add this to AGENTS.md"
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    User asks "what should we remember?" or to "save this lesson"
+                    The user asks "what should we remember?" or to "save this lesson"
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    User wants to persist something learned in the current session for future runs
+                    Something learned in this session should apply to future sessions
                 </li>
                 <li class="flex items-start gap-3">
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,8 +210,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div class="flex items-start gap-4">
                         <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-1 rounded">Step 1</span>
                         <div>
-                            <h3 class="font-semibold">Scan the conversation</h3>
-                            <p class="text-sm text-clay/70 mt-2">Look for the signals that mark something worth keeping: "fixed", "the issue was", "turns out", "deployed", "configured", "new endpoint", "doesn't work", "workaround".</p>
+                            <h3 class="font-semibold">Review the conversation</h3>
+                            <p class="text-sm text-clay/70 mt-2">Look for a cause that took time to find, a correction from the user, a changed path or service, and a command that finally worked. Confirm each one before you keep it.</p>
                         </div>
                     </div>
                 </div>
@@ -263,7 +263,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Updated information</h3>
-                    <p class="text-sm text-clay/70">Changed ports, IPs, or URLs, new capabilities, and deprecated or removed features.</p>
+                    <p class="text-sm text-clay/70">Changed ports or URLs, new capabilities, and removed features.</p>
                 </div>
             </div>
         </section>
@@ -311,10 +311,10 @@ Apply this diff? Nothing is written until you approve.</code></pre>
                     <svg aria-hidden="true" focusable="false" class="w-5 h-5 text-accent mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
-                    Things the client learns over time through corrections
+                    Personal preferences, and facts that the code already shows
                 </li>
             </ul>
-            <p class="text-clay/80 mt-4">Those belong in the client's memory feature (in Claude Code, auto memory at <code>~/.claude/projects/&lt;project&gt;/memory/</code>) or a gitignored local notes file (in Claude Code, <code>CLAUDE.local.md</code>). This mirrors the <a href="../project-memory/" class="text-accentDark hover:text-accentDark underline underline-offset-2">project-memory</a> skill's guidance.</p>
+            <p class="text-clay/80 mt-4">Those belong in the client's memory feature (in Claude Code, auto memory at <code>~/.claude/projects/&lt;project&gt;/memory/</code>) or in the user's own instruction file. In a project without a <code>CLAUDE.md</code>, do not add a <code>CLAUDE.local.md</code>: it stops Claude Code from reading <code>AGENTS.md</code>. This mirrors the <a href="../project-memory/" class="text-accentDark hover:text-accentDark underline underline-offset-2">project-memory</a> skill's guidance.</p>
         </section>
 
         <!-- Installation -->

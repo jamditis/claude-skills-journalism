@@ -1,86 +1,58 @@
-## Google Sheets as database
+# Google Sheets as a data source
 
-### Fetching published CSV
+A published sheet is **public**. Anyone with the page can read every column of it, including columns that the page does not show. Use a separate sheet that holds only the public fields.
 
-Load the exact, lockfile-verified local build once before the application code:
+Publish it with File > Share > Publish to web, and choose one sheet and CSV. Changes can take a few minutes to appear.
 
 ```html
-<script defer src="/vendor/papaparse-5.5.4.min.js"></script>
+<script defer src="/vendor/papaparse-5.7.2.min.js"></script>
+<script type="module" src="js/app.js"></script>
 ```
 
 ```javascript
-// Google Sheets published as CSV
-const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/SPREADSHEET_ID/pub?gid=0&single=true&output=csv';
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/PUBLISHED_ID/pub?gid=0&single=true&output=csv';
+const REQUIRED_COLUMNS = ['id', 'name', 'county'];
 
-async function loadFromSheets() {
+export async function loadSheet() {
   const response = await fetch(SHEET_URL);
-  const csv = await response.text();
+  if (!response.ok) throw new Error(`Sheet request failed: HTTP ${response.status}`);
 
-  // Parse with a locally vendored, lockfile-verified PapaParse build.
-  const { data, errors } = Papa.parse(csv, {
+  const { data, meta, errors } = Papa.parse(await response.text(), {
     header: true,
     skipEmptyLines: true,
     transformHeader: (h) => h.trim().toLowerCase().replace(/\s+/g, '_')
   });
 
-  if (errors.length > 0) {
-    console.warn('CSV parsing errors:', errors);
-  }
-
+  const missing = REQUIRED_COLUMNS.filter((column) => !meta.fields.includes(column));
+  if (missing.length) throw new Error(`Missing columns: ${missing.join(', ')}`);
+  if (errors.length) console.warn('CSV rows with problems:', errors);
   return data;
 }
 ```
 
-### Real-time state with localStorage
+- The column check catches a renamed header, and also a sign-in page that Google returns instead of CSV.
+- Every value is a string. Convert numbers and dates yourself, and check them.
+- Allow `https://docs.google.com` and `https://*.googleusercontent.com` in the CSP's `connect-src`. Google redirects the request to the second one.
+- Render cell values as text, not HTML. Anyone who can edit the sheet can put markup in it.
+
+For a public page with steady traffic, copy the CSV into the site on a schedule. A Google outage or a bad edit then does not break the page.
+
+## Keep the reader's own changes
+
+Published CSV is read-only. Store local changes separately and merge them when you load the sheet:
 
 ```javascript
-class DataManager {
-  constructor(sheetUrl, cacheKey) {
-    this.sheetUrl = sheetUrl;
-    this.cacheKey = cacheKey;
-    this.data = [];
-    this.localState = this.loadLocalState();
-  }
+const STATE_KEY = 'volunteer-data-state';
+const localState = JSON.parse(localStorage.getItem(STATE_KEY) ?? '{}');
 
-  loadLocalState() {
-    const stored = localStorage.getItem(`${this.cacheKey}-state`);
-    return stored ? JSON.parse(stored) : {};
-  }
-
-  saveLocalState() {
-    localStorage.setItem(`${this.cacheKey}-state`, JSON.stringify(this.localState));
-  }
-
-  async refresh() {
-    const response = await fetch(this.sheetUrl);
-    const csv = await response.text();
-    this.data = Papa.parse(csv, { header: true, skipEmptyLines: true }).data;
-
-    // Merge with local state
-    this.data.forEach(row => {
-      const localData = this.localState[row.id];
-      if (localData) {
-        Object.assign(row, localData);
-      }
-    });
-
-    return this.data;
-  }
-
-  updateLocal(id, updates) {
-    this.localState[id] = { ...this.localState[id], ...updates };
-    this.saveLocalState();
-
-    // Update in-memory data too
-    const item = this.data.find(d => d.id === id);
-    if (item) Object.assign(item, updates);
-  }
+export function mergeLocal(rows) {
+  return rows.map((row) => ({ ...row, ...localState[row.id] }));
 }
 
-// Usage
-const manager = new DataManager(SHEET_URL, 'volunteer-data');
-await manager.refresh();
-
-// Mark task as complete (stored locally)
-manager.updateLocal('task-123', { completed: true, completed_at: new Date().toISOString() });
+export function updateLocal(id, changes) {
+  localState[id] = { ...localState[id], ...changes };
+  localStorage.setItem(STATE_KEY, JSON.stringify(localState));
+}
 ```
+
+These changes stay in one browser. If several people must see them, the project needs a backend.

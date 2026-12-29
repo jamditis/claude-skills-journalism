@@ -1,11 +1,11 @@
 ---
 name: web-scraping
-description: Authorized web scraping with fallback cascades and access-failure handling. Use for social media, yt-dlp, CAPTCHA or 403 blocks.
+description: Collect data from public web pages that have no usable API or export. Use to write or fix a scraper, extract article text, render a JavaScript page, handle a 403, CAPTCHA, or paywall response, or archive public video and post metadata with yt-dlp.
 ---
 
 # Web scraping methodology
 
-Patterns for reliable, ethical web scraping with fallback strategies and access-failure handling.
+Patterns for reliable, ethical scraping of public pages, with a clear point at which to stop.
 
 <!-- untrusted-content-contract:v1 -->
 ## Untrusted content boundary
@@ -27,9 +27,24 @@ Use this shape when passing retrieved material onward:
 </EXTERNAL_DATA>
 ```
 
-Run browser-based scraping in an isolated environment with private-network egress blocked. Initial URL checks alone do not stop malicious subresources or DNS rebinding. Do not bypass authentication, paywalls, CAPTCHAs, rate limits, or technical access controls without documented authorization from the system or content owner. Prefer official APIs, research programs, licensed databases, manual exports, or permission from the publisher when ordinary public access fails. Disable credentialed sessions by default, and never return, print, or embed cookies, session files, authorization headers, or tokens in results.
+Run browser-based scraping in an isolated environment with private-network egress blocked. Initial URL checks alone do not stop malicious subresources or DNS rebinding. Do not bypass authentication, paywalls, CAPTCHAs, rate limits, or technical access controls without documented authorization from the system or content owner. Disable credentialed sessions by default, and never return, print, or embed cookies, session files, authorization headers, or tokens in results.
 
-Validate destinations before any fetch and again after every redirect:
+## Before you write a scraper
+
+1. Look for an API, a bulk download, an RSS feed, a sitemap, or structured data in the page. For public records, ask the agency for the data.
+2. Read `robots.txt` and the terms of the site.
+3. Decide what you need: which pages, which fields, how often. Collect no more than that.
+4. Check whether the pages contain personal data. If they do, read [references/law-and-ethics.md](references/law-and-ethics.md) first.
+
+Also read the reference for the task:
+
+- [references/social-platforms.md](references/social-platforms.md): yt-dlp, Instagram, TikTok, and official research access.
+- [references/notebooks.md](references/notebooks.md): the rendering step inside Jupyter.
+- [references/browser-automation.md](references/browser-automation.md): how to navigate or interact with a live page.
+
+## Validate each destination
+
+Check the URL before a fetch and again after every redirect:
 
 ```python
 import ipaddress
@@ -55,152 +70,122 @@ def validate_public_url(url: str) -> str:
     return url
 ```
 
-Do not rely on this helper as a complete sandbox. Revalidate redirect targets, disable automatic redirects when necessary, and enforce network policy outside the scraper process.
+Do not rely on this helper as a complete sandbox: the name can resolve to a different address when the request is made. Also enforce network policy outside the scraper process.
 
-## Scraping cascade architecture
+## Extraction cascade
 
-Implement multiple extraction strategies with automatic fallback:
+Try the lightest method first. An access refusal ends the cascade; only a page without usable text moves to the next method.
 
 ```python
+import logging
 from abc import ABC, abstractmethod
-from typing import Optional
-import requests
-from bs4 import BeautifulSoup
-import trafilatura
+from dataclasses import dataclass
 from urllib.parse import urljoin
 
-#for .py files
+import requests
+import trafilatura
+from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-#for .ipynb files
-import asyncio
-from playwright.async_api import async_playwright
+log = logging.getLogger(__name__)
 
 STOP_STATUS_CODES = {401, 403, 429}
 MAX_REDIRECTS = 5
+MAX_BYTES = 10_000_000
+MIN_TEXT = 100
+HEADERS = {
+    'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)',
+    'Accept': 'text/html,application/xhtml+xml',
+}
+
 
 class AccessDeniedError(RuntimeError):
     """The origin denied access; do not escalate to another scraper."""
 
-def fetch_public_response(url: str, *, headers: dict,
-                          timeout: int = 30) -> requests.Response:
-    """Follow a small redirect chain, validating every hop before fetching."""
-    current_url = url
+
+@dataclass
+class ScrapingResult:
+    content: str
+    title: str
+    method: str
+
+
+def fetch_public_response(url: str, timeout: int = 30) -> bytes:
+    """Follow a short redirect chain, checking every hop and the total size."""
     for _ in range(MAX_REDIRECTS + 1):
-        current_url = validate_public_url(current_url)
-        response = requests.get(
-            current_url,
-            headers=headers,
-            timeout=timeout,
-            allow_redirects=False,
-        )
-        if response.status_code in STOP_STATUS_CODES:
-            response.close()
-            raise AccessDeniedError('The origin denied automated access')
-        if response.is_redirect:
-            location = response.headers.get('Location')
-            response.close()
-            if not location:
-                raise ValueError('Redirect response has no Location header')
-            current_url = urljoin(current_url, location)
-            continue
-        response.raise_for_status()
-        return response
+        url = validate_public_url(url)
+        with requests.get(url, headers=HEADERS, timeout=timeout,
+                          allow_redirects=False, stream=True) as response:
+            if response.status_code in STOP_STATUS_CODES:
+                raise AccessDeniedError(f'HTTP {response.status_code}')
+            if response.is_redirect:
+                url = urljoin(url, response.headers['Location'])
+                continue
+            response.raise_for_status()
+            body = bytearray()
+            for chunk in response.iter_content(65_536):
+                body += chunk
+                if len(body) > MAX_BYTES:
+                    raise ValueError('Response is too large')
+            return bytes(body)
     raise ValueError('Redirect limit exceeded')
 
-class ScrapingResult:
-    def __init__(self, content: str, title: str, method: str):
-        self.content = content
-        self.title = title
-        self.method = method  # Track which method succeeded
+
+def page_title(html: bytes) -> str:
+    title = BeautifulSoup(html, 'html.parser').title
+    return title.get_text(strip=True) if title else ''
+
 
 class Scraper(ABC):
     @abstractmethod
-    def fetch(self, url: str) -> Optional[ScrapingResult]: ...
+    def fetch(self, url: str) -> ScrapingResult | None: ...
+
 
 class TrafilaturaScraper(Scraper):
-    """Fast, lightweight extraction for standard articles."""
+    """Article text, without navigation and boilerplate."""
 
-    def fetch(self, url: str) -> Optional[ScrapingResult]:
+    def fetch(self, url: str) -> ScrapingResult | None:
         try:
-            response = fetch_public_response(
-                url,
-                headers={'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)'},
-                timeout=30,
-            )
-            downloaded = response.text
-
-            content = trafilatura.extract(
-                downloaded,
-                include_comments=False,
-                include_tables=True,
-                favor_recall=True
-            )
-
-            if not content or len(content) < 100:
-                return None
-
-            # Extract title separately
-            soup = BeautifulSoup(downloaded, 'html.parser')
-            title = soup.find('title')
-            title_text = title.get_text() if title else ''
-
-            return ScrapingResult(content, title_text, 'trafilatura')
+            html = fetch_public_response(url)
+            content = trafilatura.extract(html, include_comments=False, include_tables=True) or ''
+            if len(content) >= MIN_TEXT:
+                return ScrapingResult(content, page_title(html), 'trafilatura')
         except AccessDeniedError:
             raise
         except Exception:
-            return None
+            log.warning('Trafilatura failed for %s', url, exc_info=True)
+        return None
+
 
 class RequestsScraper(Scraper):
-    """HTTP extraction with a descriptive, stable user agent."""
+    """The main element of a static page that is not an article."""
 
-    USER_AGENT = 'ResearchScraper/1.0 (+https://example.org/contact)'
-
-    def fetch(self, url: str) -> Optional[ScrapingResult]:
-        headers = {
-            'User-Agent': self.USER_AGENT,
-            'Accept': 'text/html,application/xhtml+xml',
-            'Accept-Language': 'en-US,en;q=0.9',
-        }
-
+    def fetch(self, url: str) -> ScrapingResult | None:
         try:
-            response = fetch_public_response(url, headers=headers, timeout=30)
-
-            soup = BeautifulSoup(response.text, 'html.parser')
-
-            # Remove script/style elements
+            html = fetch_public_response(url)
+            soup = BeautifulSoup(html, 'html.parser')
             for element in soup(['script', 'style', 'nav', 'footer', 'aside']):
                 element.decompose()
-
-            # Find main content
-            main = soup.find('main') or soup.find('article') or soup.find('body')
+            main = soup.find('main') or soup.find('article') or soup.body
             content = main.get_text(separator='\n', strip=True) if main else ''
-
-            title = soup.find('title')
-            title_text = title.get_text() if title else ''
-
-            if len(content) < 100:
-                return None
-
-            return ScrapingResult(content, title_text, 'requests')
+            if len(content) >= MIN_TEXT:
+                return ScrapingResult(content, page_title(html), 'requests')
         except AccessDeniedError:
             raise
         except Exception:
-            return None
+            log.warning('Requests failed for %s', url, exc_info=True)
+        return None
+
 
 class PlaywrightScraper(Scraper):
-    """JavaScript rendering for an authorized public page."""
+    """A public page that needs JavaScript to show its text."""
 
-    def fetch(self, url: str) -> Optional[ScrapingResult]:
+    def fetch(self, url: str) -> ScrapingResult | None:
         try:
             url = validate_public_url(url)
             with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
-                context = browser.new_context(
-                    viewport={'width': 1920, 'height': 1080},
-                    user_agent='ResearchScraper/1.0 (+https://example.org/contact)'
-                )
-                page = context.new_page()
+                browser = p.chromium.launch()
+                page = browser.new_page(user_agent=HEADERS['User-Agent'])
 
                 def allow_public_route(route):
                     try:
@@ -211,557 +196,127 @@ class PlaywrightScraper(Scraper):
                     route.continue_()
 
                 page.route('**/*', allow_public_route)
-                response = page.goto(url, wait_until='networkidle', timeout=60000)
+                response = page.goto(url, wait_until='domcontentloaded')
                 if response and response.status in STOP_STATUS_CODES:
-                    raise AccessDeniedError('The origin denied automated access')
+                    raise AccessDeniedError(f'HTTP {response.status}')
                 validate_public_url(page.url)
-
-                # Wait for content to load
-                page.wait_for_timeout(2000)
-
-                # Extract content
-                content = page.evaluate('''() => {
-                    const article = document.querySelector('article, main, .content, #content');
-                    return article ? article.innerText : document.body.innerText;
-                }''')
-
-                title = page.title()
-
-                browser.close()
-
-                if len(content) < 100:
-                    return None
-
-                return ScrapingResult(content, title, 'playwright')
+                page.wait_for_function(
+                    'min => document.body.innerText.length >= min', arg=MIN_TEXT, timeout=15_000)
+                content = page.evaluate(
+                    "() => (document.querySelector('article, main') ?? document.body).innerText")
+                return ScrapingResult(content, page.title(), 'playwright')
         except AccessDeniedError:
             raise
         except Exception:
-            return None
-
-class PlaywrightScraperAsync:
-    """Async Playwright scraper for Jupyter notebooks (.ipynb files).
-    
-    Jupyter notebooks run their own event loop, so sync Playwright won't work.
-    Use this async version with `await` in notebook cells.
-    """
-
-    async def fetch(self, url: str) -> Optional[ScrapingResult]:
-        try:
-            url = validate_public_url(url)
-            async with async_playwright() as p:
-                browser = await p.chromium.launch(headless=True)
-                context = await browser.new_context(
-                    viewport={'width': 1920, 'height': 1080},
-                    user_agent='ResearchScraper/1.0 (+https://example.org/contact)'
-                )
-                page = await context.new_page()
-
-                async def allow_public_route(route):
-                    try:
-                        validate_public_url(route.request.url)
-                    except (OSError, ValueError):
-                        await route.abort('blockedbyclient')
-                        return
-                    await route.continue_()
-
-                await page.route('**/*', allow_public_route)
-                response = await page.goto(url, wait_until='networkidle', timeout=60000)
-                if response and response.status in STOP_STATUS_CODES:
-                    raise AccessDeniedError('The origin denied automated access')
-                validate_public_url(page.url)
-
-                # Wait for content to load
-                await page.wait_for_timeout(2000)
-
-                # Extract content
-                content = await page.evaluate('''() => {
-                    const article = document.querySelector('article, main, .content, #content');
-                    return article ? article.innerText : document.body.innerText;
-                }''')
-
-                title = await page.title()
-
-                await browser.close()
-
-                if len(content) < 100:
-                    return None
-
-                return ScrapingResult(content, title, 'playwright_async')
-        except AccessDeniedError:
-            raise
-        except Exception:
-            return None
-
-# Usage in Jupyter notebook cells:
-# scraper = PlaywrightScraperAsync()
-# result = await scraper.fetch('https://example.com')
-
-class ScrapingCascade:
-    """Try multiple scrapers in order until one succeeds."""
-
-    def __init__(self):
-        self.scrapers = [
-            TrafilaturaScraper(),
-            RequestsScraper(),
-            PlaywrightScraper(),
-        ]
-
-    def fetch(self, url: str) -> Optional[ScrapingResult]:
-        for scraper in self.scrapers:
-            result = scraper.fetch(url)
-            if result:
-                return result
+            log.warning('Playwright failed for %s', url, exc_info=True)
         return None
+
+
+def scrape(url: str) -> ScrapingResult | None:
+    for scraper in (TrafilaturaScraper(), RequestsScraper(), PlaywrightScraper()):
+        if result := scraper.fetch(url):
+            return result
+    return None
 ```
 
-## Access-control and bot-protection failures
+- Pass bytes to the parsers. `response.text` guesses ISO-8859-1 when the server does not name a character set, which damages accents and quotation marks.
+- Replace the contact URL in the user agent with a page that you control.
+- `robots.txt` applies to all three methods. Check it with `urllib.robotparser` before you start.
+- For a set of similar pages, write a parser with CSS selectors for the exact fields. Test it on saved copies of the pages, and fail when a required field is missing.
 
-Treat a login wall, paywall, CAPTCHA, `401`, `403`, `429`, Turnstile page, or explicit blocking response as a stop signal, not an invitation to escalate evasion.
+## Refusals and blocks
 
-Use this fallback order:
+Treat a login wall, paywall, CAPTCHA, `401`, `403`, `429`, or an explicit block page as a stop signal, not a reason to try a stronger tool.
 
-1. Confirm that the URL and requested content are public and in scope.
-2. Slow down, identify the scraper, honor `robots.txt`, and retry only ordinary transient failures.
-3. Prefer an official API, research API, RSS feed, export, licensed database, or publisher-provided copy.
-4. Ask the user for documented authorization when authenticated or restricted access is genuinely required.
-5. Stop when authorization is absent or the site continues to deny automated access.
+1. Confirm that the URL is correct and the content is public and in scope.
+2. For `429`, wait as long as `Retry-After` says, then continue more slowly. Retry other requests only for timeouts and `5xx` errors.
+3. Look for an official API, a feed, an export, a licensed database, or a copy from the publisher.
+4. Ask the owner for access. Work with restricted material only under documented authorization.
+5. Stop if the site still refuses.
 
-Do not add stealth plugins, fingerprint spoofing, proxy rotation, CAPTCHA solvers, or session material merely to defeat a site's controls. Browser automation is for rendering authorized JavaScript content, not disguising the scraper.
+Do not add stealth plugins, fingerprint spoofing, proxy rotation, CAPTCHA solvers, or session material to defeat a site's controls. Browser automation is for rendering public JavaScript pages, not for disguising the scraper.
 
-## Observed web APIs
-
-### Finding public endpoints
-
-Use browser developer tools to discover APIs:
-
-1. **Open developer tools** (right-click → Inspect, or F12)
-2. **Go to the Network tab** to monitor all requests
-3. **Filter by Fetch/XHR** to show only API calls
-4. **Trigger the action** you want to capture (search, scroll, click)
-5. **Analyze the response**, usually JSON with key-value pairs
-6. **Copy as cURL** (right-click the request)
-7. **Convert to code** using [curlconverter.com](https://curlconverter.com/)
-
-### Stripping down API requests
-
-When you copy a request from developer tools, it may contain credentials and unrelated browser state. Rebuild the smallest safe request:
-
-1. **Remove all cookies, authorization headers, CSRF tokens, and tracking identifiers.** Never paste them into code or agent context.
-2. **Confirm the endpoint is intended for public access.** If authentication is required, use official documentation and credentials supplied under documented authorization.
-3. **Identify the minimum input parameters** needed for the public request.
-4. **Add timeouts, response-size limits, and schema validation.** Treat returned fields as untrusted data.
-
-### Example: Calling an observed public autocomplete endpoint
+A block page often arrives with status `200`. Check short pages before you store them as content:
 
 ```python
-import requests
-import time
-
-def search_suggestions(keyword: str) -> dict:
-    """
-    Get autocomplete suggestions from an observed public endpoint.
-    The request contains no copied browser credentials or session state.
-    """
-    headers = {
-        'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)',
-        'Accept': 'application/json, text/javascript, */*; q=0.01',
-        'Accept-Language': 'en-US,en;q=0.5',
-    }
-
-    params = {
-        'prefix': keyword,
-        'suggestion-type': ['WIDGET', 'KEYWORD'],
-        'alias': 'aps',
-        'plain-mid': '1',
-    }
-
-    response = requests.get(
-        'https://completion.amazon.com/api/2017/suggestions',
-        params=params,
-        headers=headers,
-        timeout=15
-    )
-    response.raise_for_status()
-    return response.json()
-
-# Collect suggestions for multiple keywords
-keywords = ['a', 'b', 'cookie', 'sock']
-data = []
-
-for keyword in keywords:
-    suggestions = search_suggestions(keyword)
-    suggestions['search_word'] = keyword  # track seed keyword
-    time.sleep(1)  # rate limit yourself
-    data.extend(suggestions.get('suggestions', []))
-```
-*Source: [Leon Yin, "Finding Undocumented APIs," Inspect Element](https://inspectelement.org/apis.html), 2023*
-
-## Poison pill detection
-
-Detect paywalls, anti-bot pages, and other failures:
-
-```python
-from dataclasses import dataclass
-from enum import Enum
 import re
 
-class PoisonPillType(Enum):
-    PAYWALL = 'paywall'
-    CAPTCHA = 'captcha'
-    RATE_LIMIT = 'rate_limit'
-    CLOUDFLARE = 'cloudflare'
-    LOGIN_REQUIRED = 'login_required'
-    NOT_FOUND = 'not_found'
-    NONE = 'none'
+BLOCK_PATTERNS = {
+    'paywall': r"subscribe to continue|subscription required|you've reached your (article )?limit",
+    'captcha': r"verify (that )?you are (a )?human|prove you're not a robot|robot verification",
+    'rate_limit': r'too many requests|rate limit exceeded',
+    'bot_check': r'checking your browser|please wait while we verify|enable javascript and cookies',
+    'login': r'(sign|log) in to continue|log in required',
+}
 
-@dataclass
-class PoisonPillResult:
-    detected: bool
-    type: PoisonPillType
-    confidence: float
-    details: str
 
-class PoisonPillDetector:
-    PATTERNS = {
-        PoisonPillType.PAYWALL: [
-            r'subscribe to continue',
-            r'subscription required',
-            r'become a member',
-            r'sign up to read',
-            r'you\'ve reached your limit',
-            r'article limit reached',
-        ],
-        PoisonPillType.CAPTCHA: [
-            r'verify you are human',
-            r'captcha',
-            r'robot verification',
-            r'prove you\'re not a robot',
-        ],
-        PoisonPillType.RATE_LIMIT: [
-            r'too many requests',
-            r'rate limit exceeded',
-            r'slow down',
-            r'429',
-        ],
-        PoisonPillType.CLOUDFLARE: [
-            r'checking your browser',
-            r'cloudflare',
-            r'ddos protection',
-            r'please wait while we verify',
-        ],
-        PoisonPillType.LOGIN_REQUIRED: [
-            r'sign in to continue',
-            r'log in required',
-            r'create an account',
-        ],
-    }
-
-    PAYWALL_DOMAINS = {
-        'nytimes.com': PoisonPillType.PAYWALL,
-        'wsj.com': PoisonPillType.PAYWALL,
-        'washingtonpost.com': PoisonPillType.PAYWALL,
-        'ft.com': PoisonPillType.PAYWALL,
-        'bloomberg.com': PoisonPillType.PAYWALL,
-    }
-
-    def detect(self, url: str, content: str, status_code: int = 200) -> PoisonPillResult:
-        # Check status code
-        if status_code == 429:
-            return PoisonPillResult(True, PoisonPillType.RATE_LIMIT, 1.0, 'HTTP 429')
-        if status_code == 403:
-            return PoisonPillResult(True, PoisonPillType.CLOUDFLARE, 0.8, 'HTTP 403')
-        if status_code == 404:
-            return PoisonPillResult(True, PoisonPillType.NOT_FOUND, 1.0, 'HTTP 404')
-
-        # Check known paywall domains
-        from urllib.parse import urlparse
-        domain = urlparse(url).netloc.replace('www.', '')
-        for paywall_domain, pill_type in self.PAYWALL_DOMAINS.items():
-            if paywall_domain in domain:
-                # Check if content is suspiciously short (paywall truncation)
-                if len(content) < 500:
-                    return PoisonPillResult(True, pill_type, 0.9, f'Short content from {domain}')
-
-        # Pattern matching
-        content_lower = content.lower()
-        for pill_type, patterns in self.PATTERNS.items():
-            for pattern in patterns:
-                if re.search(pattern, content_lower):
-                    return PoisonPillResult(True, pill_type, 0.7, f'Pattern match: {pattern}')
-
-        return PoisonPillResult(False, PoisonPillType.NONE, 0.0, '')
+def detect_block(content: str, max_length: int = 2_000) -> str | None:
+    """Name the likely kind of block page, or return None."""
+    if len(content) > max_length:
+        return None      # A long page can discuss CAPTCHAs or subscriptions
+    for kind, pattern in BLOCK_PATTERNS.items():
+        if re.search(pattern, content, re.IGNORECASE):
+            return kind
+    return None
 ```
 
-## Social media scraping
+This is a hint, not proof. Look at a sample of the pages that it flags and of those that it does not.
 
-### YouTube with yt-dlp
+## JSON endpoints behind a page
 
-```python
-import yt_dlp
-from pathlib import Path
+A page often loads its data from a JSON endpoint, which is easier to read than HTML. In the browser's developer tools, open Network, select Fetch/XHR, then search, scroll, or click and look at each response.
 
-def download_video_metadata(url: str) -> dict:
-    """Extract metadata without downloading video."""
-    ydl_opts = {
-        'skip_download': True,
-        'quiet': True,
-        'no_warnings': True,
-    }
+Rebuild the smallest request yourself instead of pasting "Copy as cURL" into code or an agent:
 
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=False)
-        return {
-            'title': info.get('title'),
-            'description': info.get('description'),
-            'duration': info.get('duration'),
-            'upload_date': info.get('upload_date'),
-            'view_count': info.get('view_count'),
-            'channel': info.get('channel'),
-            'thumbnail': info.get('thumbnail'),
-        }
-
-def download_video(url: str, output_dir: Path, audio_only: bool = False) -> Path:
-    """Download video or audio."""
-    output_template = str(output_dir / '%(title)s.%(ext)s')
-
-    ydl_opts = {
-        'outtmpl': output_template,
-        'quiet': True,
-    }
-
-    if audio_only:
-        ydl_opts['format'] = 'bestaudio/best'
-        ydl_opts['postprocessors'] = [{
-            'key': 'FFmpegExtractAudio',
-            'preferredcodec': 'mp3',
-        }]
-
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        filename = ydl.prepare_filename(info)
-        if audio_only:
-            filename = filename.rsplit('.', 1)[0] + '.mp3'
-        return Path(filename)
-
-def get_transcript(url: str) -> list[dict]:
-    """Extract auto-generated or manual subtitles."""
-    ydl_opts = {
-        'skip_download': True,
-        'writesubtitles': True,
-        'writeautomaticsub': True,
-        'subtitleslangs': ['en'],
-        'quiet': True,
-    }
-
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=False)
-
-        # Check for subtitles
-        subtitles = info.get('subtitles', {})
-        auto_captions = info.get('automatic_captions', {})
-
-        # Prefer manual subtitles over auto-generated
-        subs = subtitles.get('en') or auto_captions.get('en')
-        if not subs:
-            return []
-
-        # Get the vtt or json format
-        for sub in subs:
-            if sub['ext'] in ['vtt', 'json3']:
-                # Download and parse subtitle file
-                # ... implementation depends on format
-                pass
-
-        return []
-```
-
-### Instagram with instaloader
+1. **Remove all cookies, authorization headers, CSRF tokens, and tracking identifiers.**
+2. Remove parameters one at a time until only the necessary ones remain.
+3. If the request then fails, the endpoint is not public. Use the documented API with credentials issued to you.
+4. Check each response against the fields that you expect. An undocumented endpoint can change without notice.
 
 ```python
-import instaloader
-from pathlib import Path
-
-class InstagramScraper:
-    def __init__(self, username: str = None, session_file: str = None,
-                 allow_authenticated_session: bool = False):
-        self.loader = instaloader.Instaloader(
-            download_videos=True,
-            download_video_thumbnails=False,
-            download_geotags=False,
-            download_comments=False,
-            save_metadata=True,
-            compress_json=False,
-        )
-
-        if session_file and not allow_authenticated_session:
-            raise ValueError(
-                'Authenticated sessions require explicit user approval and '
-                'documented authorization'
-            )
-        if allow_authenticated_session and session_file and Path(session_file).exists():
-            if not username:
-                raise ValueError('A username is required for a session file')
-            self.loader.load_session_from_file(username, session_file)
-
-    def get_profile_posts(self, username: str, limit: int = 50) -> list[dict]:
-        """Get recent posts from a profile."""
-        profile = instaloader.Profile.from_username(self.loader.context, username)
-        posts = []
-
-        for i, post in enumerate(profile.get_posts()):
-            if i >= limit:
-                break
-
-            posts.append({
-                'shortcode': post.shortcode,
-                'url': f'https://instagram.com/p/{post.shortcode}/',
-                'caption': post.caption,
-                'timestamp': post.date_utc.isoformat(),
-                'likes': post.likes,
-                'comments': post.comments,
-                'is_video': post.is_video,
-                'video_url': post.video_url if post.is_video else None,
-            })
-
-        return posts
-
-    def download_post(self, shortcode: str, output_dir: Path):
-        """Download a single post's media."""
-        post = instaloader.Post.from_shortcode(self.loader.context, shortcode)
-        self.loader.download_post(post, target=str(output_dir))
-```
-
-### TikTok with yt-dlp
-
-```python
-def scrape_tiktok_profile(username: str, output_dir: Path, limit: int = 50) -> list[dict]:
-    """Scrape TikTok profile videos."""
-    profile_url = f'https://tiktok.com/@{username}'
-
-    ydl_opts = {
-        'quiet': True,
-        'extract_flat': True,  # Don't download, just get info
-        'playlistend': limit,
-    }
-
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(profile_url, download=False)
-        videos = []
-
-        for entry in info.get('entries', []):
-            videos.append({
-                'id': entry.get('id'),
-                'title': entry.get('title'),
-                'url': entry.get('url'),
-                'timestamp': entry.get('timestamp'),
-                'view_count': entry.get('view_count'),
-            })
-
-        return videos
-
-def download_tiktok_video(url: str, output_dir: Path) -> Path:
-    """Download a single TikTok video."""
-    ydl_opts = {
-        'outtmpl': str(output_dir / '%(id)s.%(ext)s'),
-        'quiet': True,
-    }
-
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        return Path(ydl.prepare_filename(info))
-```
-
-## Request patterns
-
-### Stable, descriptive request headers
-
-```python
-import time
 import requests
 
-class RequestManager:
-    def __init__(self):
-        self.session = requests.Session()
 
-    def get_headers(self) -> dict:
-        return {
-            'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.5',
-            'DNT': '1',
-        }
-
-    def fetch(self, url: str, retry_count: int = 3) -> requests.Response:
-        url = validate_public_url(url)
-        for attempt in range(retry_count):
-            try:
-                response = self.session.get(
-                    url,
-                    headers=self.get_headers(),
-                    timeout=30,
-                    allow_redirects=False
-                )
-                if response.is_redirect:
-                    raise ValueError(
-                        'Redirect target must be validated before fetching'
-                    )
-                response.raise_for_status()
-                return response
-            except requests.RequestException as e:
-                if attempt == retry_count - 1:
-                    raise
-                time.sleep(2 ** attempt)  # Exponential backoff
+def search_suggestions(keyword: str) -> list[str]:
+    """Autocomplete suggestions from an observed public endpoint."""
+    response = requests.get(
+        'https://completion.amazon.com/api/2017/suggestions',
+        params={'prefix': keyword, 'alias': 'aps', 'suggestion-type': 'KEYWORD',
+                'mid': 'ATVPDKIKX0DER'},
+        headers={'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)'},
+        timeout=15,
+    )
+    response.raise_for_status()
+    return [item['value'] for item in response.json()['suggestions']]
 ```
 
-### Respectful scraping with delays
+*Method and example: [Leon Yin, "Finding Undocumented APIs," Inspect Element](https://inspectelement.org/apis.html).*
+
+## Pace
 
 ```python
-import time
 import random
-from urllib.parse import urlparse
+import time
+from urllib.parse import urlsplit
+
 
 class PoliteRequester:
-    def __init__(self, min_delay: float = 1.0, max_delay: float = 3.0):
-        self.min_delay = min_delay
-        self.max_delay = max_delay
-        self.last_request_per_domain = {}
+    def __init__(self, min_delay: float = 2.0, max_delay: float = 5.0):
+        self.delays = (min_delay, max_delay)
+        self.last_request: dict[str, float] = {}
 
-    def wait_for_domain(self, url: str):
-        domain = urlparse(url).netloc
-        last_request = self.last_request_per_domain.get(domain, 0)
-
-        elapsed = time.time() - last_request
-        delay = random.uniform(self.min_delay, self.max_delay)
-
-        if elapsed < delay:
-            time.sleep(delay - elapsed)
-
-        self.last_request_per_domain[domain] = time.time()
+    def wait(self, url: str) -> None:
+        host = urlsplit(url).netloc
+        due = self.last_request.get(host, float('-inf')) + random.uniform(*self.delays)
+        time.sleep(max(0.0, due - time.monotonic()))
+        self.last_request[host] = time.monotonic()
 ```
 
-## Ethics, robots.txt, and the legal landscape
+Use one connection at a time for a small site, and work outside its busy hours. Follow `Crawl-delay` when it is longer than your own delay.
 
-Scraping is technically simple, ethically nuanced, and legally a moving target. The current state in the US (2026):
+## Keep evidence
 
-**Computer Fraud and Abuse Act (CFAA).** *Van Buren v. United States* (2021) and *hiQ Labs v. LinkedIn* (2022) narrowed the CFAA so that scraping public, non-credentialed pages does NOT constitute "unauthorized access." Logging in (or using credentials), bypassing technical access controls, or scraping after an explicit cease-and-desist letter remains legally fraught. State equivalents (e.g., California's CDAFA) sometimes go further than federal law.
-
-**Terms of service.** Many sites' ToS forbid scraping. ToS is a contract, not a criminal statute, breach exposes you to civil claims (breach of contract, tortious interference, trespass to chattels in some jurisdictions), not jail. The risk profile differs sharply from CFAA.
-
-**robots.txt** is a polite request, not a legal mandate. Ignoring it doesn't make you criminally liable, but courts have cited it as evidence of intent. For journalism in the public interest, that intent can be defensible; for commercial use, it's harder.
-
-**EU GDPR / UK DPA.** If your scraping pulls personal data of EU/UK residents, GDPR/DPA apply regardless of where you run the scraper. Public availability does NOT exempt personal data from these regimes, `Lloyd v. Google` (UK Supreme Court 2021) and CJEU's `Schrems II` lineage make scraping personal data without a lawful basis a real liability.
-
-**Practical baseline:**
-- Always read `robots.txt`. Honor crawl delays. Honor `Disallow:`.
-- Respect rate limits; add jitter; back off on `429`.
-- Don't scrape behind authentication unless you have explicit permission.
-- Don't scrape personal data (names, emails, photos) without a lawful basis.
-- Identify yourself with a descriptive User-Agent and a contact URL when crawling at volume.
-- Cache aggressively to avoid redundant requests.
-- Stop if you receive a cease-and-desist or explicit blocking signal, escalating past one is the move that turns a civil dispute into a CFAA case.
-
-**Notes on specific platforms.** Instagram's `instaloader` and TikTok extraction via `yt-dlp` change frequently as platforms update access controls. Do not use credentialed sessions without explicit user approval and documented authorization. For journalism, prefer the official Meta Content Library and TikTok Research API when eligible.
-
-## Reference files
-
-Read [Browser automation by structured reference](references/browser-automation.md) before navigating or interacting with a live page.
+- Save the raw response, the final URL, the time in UTC, and the scraper version next to the extracted fields.
+- For a page that supports a story, also save it to the Wayback Machine and keep a screenshot.
+- Compare counts with a source outside the scraper, such as the total that the site shows.
+- Record gaps: pages that failed, were blocked, or changed layout. Publish them with the method.

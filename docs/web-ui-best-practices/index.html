@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Web UI best practices - Agent skills for journalism</title>
-    <meta name="description" content="Signs of taste in web UI. 100ms interactions, skeleton loading, clean URLs, color restraint, command palette, honest cancellation, optical alignment.">
+    <meta name="description" content="Design and review how a web interface behaves - perceived speed, loading and empty states, navigation, URLs, keyboard and touch use, button and error copy, and saved work. Use when building or critiquing a web app, dashboard, or internal tool.">
 
     <!-- OG tags --><link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/web-ui-best-practices.css" data-tailwind-build="3.4.19">
@@ -81,7 +81,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Web UI best practices - Agent skills for journalism">
-    <meta property="og:description" content="Signs of taste in web UI. 100ms interactions, skeleton loading, clean URLs, color restraint, command palette, honest cancellation, optical alignment.">
+    <meta property="og:description" content="Design and review how a web interface behaves - perceived speed, loading and empty states, navigation, URLs, keyboard and touch use, button and error copy, and saved work. Use when building or critiquing a web app, dashboard, or internal tool.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/web-ui-best-practices/">
     <meta property="og:image" content="https://skills.amditis.tech/web-ui-best-practices/og-image.png">
@@ -91,7 +91,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Web UI best practices - Agent skills for journalism">
-    <meta name="twitter:description" content="Signs of taste in web UI. 100ms interactions, skeleton loading, clean URLs, color restraint, command palette, honest cancellation, optical alignment.">
+    <meta name="twitter:description" content="Design and review how a web interface behaves - perceived speed, loading and empty states, navigation, URLs, keyboard and touch use, button and error copy, and saved work. Use when building or critiquing a web app, dashboard, or internal tool.">
     <meta name="twitter:image" content="https://skills.amditis.tech/web-ui-best-practices/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -141,7 +141,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-08-21T14:21:06-04:00" data-updated-slug="web-ui-best-practices">Updated <time datetime="2026-08-21T14:21:06-04:00">Aug 21, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
-                Signs of taste in web UI. The small details that separate polished products from rough ones, speed, restraint, honesty, and respect for the user's time.
+                Signs of taste in web UI. The small details that separate polished products from rough ones: speed, restraint, honesty, and respect for the user's time.
             </p>
         </div>
             <p class="relative z-10 max-w-6xl mx-auto px-6 pt-6 text-sm text-white">
@@ -160,7 +160,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <i data-lucide="zap" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">100ms interactions</span>
                     </div>
-                    <p class="text-xs text-clay/80">Every action feels instant</p>
+                    <p class="text-xs text-clay/80">Respond at once, finish later</p>
                 </a>
                 <a href="#no-tours" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -174,7 +174,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <i data-lucide="link" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">Clean URLs</span>
                     </div>
-                    <p class="text-xs text-clay/80">Short slugs, no UUIDs</p>
+                    <p class="text-xs text-clay/80">Readable and shareable</p>
                 </a>
                 <a href="#state" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -192,17 +192,17 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </a>
                 <a href="#scrollbars" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
-                        <i data-lucide="eye-off" class="w-4 h-4 text-accent"></i>
-                        <span class="font-semibold text-sm">No scrollbars</span>
+                        <i data-lucide="eye" class="w-4 h-4 text-accent"></i>
+                        <span class="font-semibold text-sm">Quiet scrollbars</span>
                     </div>
-                    <p class="text-xs text-clay/80">Hidden until scrolling</p>
+                    <p class="text-xs text-clay/80">Thin and calm, still there</p>
                 </a>
                 <a href="#navigation" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
                         <i data-lucide="navigation" class="w-4 h-4 text-accent"></i>
-                        <span class="font-semibold text-sm">3-step navigation</span>
+                        <span class="font-semibold text-sm">Shallow navigation</span>
                     </div>
-                    <p class="text-xs text-clay/80">Anywhere in 3 clicks</p>
+                    <p class="text-xs text-clay/80">No buried pages</p>
                 </a>
                 <a href="#brand" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -216,21 +216,21 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <i data-lucide="loader" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">Skeleton loading</span>
                     </div>
-                    <p class="text-xs text-clay/80">Layout shape, not spinners</p>
+                    <p class="text-xs text-clay/80">When you know the layout</p>
                 </a>
                 <a href="#clipboard" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
                         <i data-lucide="clipboard" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">Clipboard support</span>
                     </div>
-                    <p class="text-xs text-clay/80">Copy codes, keys, URLs</p>
+                    <p class="text-xs text-clay/80">Copy codes, IDs, URLs</p>
                 </a>
                 <a href="#hit-targets" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
                         <i data-lucide="pointer" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">Large hit targets</span>
                     </div>
-                    <p class="text-xs text-clay/80">44px minimum touch area</p>
+                    <p class="text-xs text-clay/80">44px goal, 24px minimum</p>
                 </a>
                 <a href="#cancel" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -244,7 +244,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <i data-lucide="command" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">Cmd+K</span>
                     </div>
-                    <p class="text-xs text-clay/80">Command palette for power users</p>
+                    <p class="text-xs text-clay/80">For apps with many pages</p>
                 </a>
                 <a href="#tooltips" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -258,7 +258,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <i data-lucide="type" class="w-4 h-4 text-accent"></i>
                         <span class="font-semibold text-sm">Active voice copy</span>
                     </div>
-                    <p class="text-xs text-clay/80">7 words max per sentence</p>
+                    <p class="text-xs text-clay/80">About 7 words per message</p>
                 </a>
                 <a href="#optical" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -270,9 +270,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 <a href="#ltr" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
                         <i data-lucide="arrow-right" class="w-4 h-4 text-accent"></i>
-                        <span class="font-semibold text-sm">L-to-R reading</span>
+                        <span class="font-semibold text-sm">Reading flow</span>
                     </div>
-                    <p class="text-xs text-clay/80">F-pattern scan optimized</p>
+                    <p class="text-xs text-clay/80">Important content first</p>
                 </a>
                 <a href="#reassurance" class="principle-card bg-white rounded-xl p-4 border border-mist/30 block">
                     <div class="flex items-center gap-2 mb-2">
@@ -288,14 +288,15 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <section id="speed" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">100ms interactions</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30 mb-4">
-                <p class="text-clay/80 mb-4">Every interaction completes in under 100ms. If it can't, fake it with optimistic updates, show the result before the server confirms.</p>
-                <pre tabindex="0"><code>// Optimistic delete, remove immediately, reconcile later
-async function handleDelete(id) {
-  setItems(prev => prev.filter(i => i.id !== id));
+                <p class="text-clay/80 mb-4">Aim to show a response within 100ms. If the work takes longer, respond first and finish later. Show the result before the server confirms it only when the action is easy to undo, never for payments, publishing, or messages.</p>
+                <pre tabindex="0"><code>// Optimistic delete: remove now, restore if the server refuses
+async function handleDelete(item) {
+  const index = items.findIndex((i) =&gt; i.id === item.id);
+  setItems((prev) =&gt; prev.filter((i) =&gt; i.id !== item.id));
   try {
-    await api.delete(`/items/${id}`);
+    await api.delete(`/items/${item.id}`);
   } catch {
-    setItems(prev => [...prev, originalItem]);
+    setItems((prev) =&gt; prev.toSpliced(index, 0, item));
     toast("Couldn't delete. Restored.");
   }
 }</code></pre>
@@ -303,7 +304,7 @@ async function handleDelete(id) {
             <ul class="text-sm text-clay/70 space-y-1 ml-4">
                 <li>Prefetch likely next routes on hover</li>
                 <li>Use <code>transform</code> for animations, never <code>top</code>/<code>left</code></li>
-                <li>Measure with <code>performance.now()</code>, not gut feel</li>
+                <li>A good Interaction to Next Paint is 200ms or less for 75% of real visits</li>
             </ul>
         </section>
 
@@ -311,18 +312,23 @@ async function handleDelete(id) {
         <section id="skeleton" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Skeleton loading states</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">Never show a spinner when you know the shape of what's coming. Render a skeleton that matches the layout, then swap in real content.</p>
+                <p class="text-clay/80 mb-4">When you know the shape of the content, render a skeleton that matches the layout, then swap in real content. A spinner is right for a short action inside a button.</p>
                 <pre tabindex="0"><code>.skeleton {
-  background: linear-gradient(
-    90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  background: #e8e8e8;
   border-radius: 4px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background: linear-gradient(
+      90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+}
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
 }</code></pre>
             </div>
         </section>
@@ -369,7 +375,7 @@ async function handleDelete(id) {
         <section id="urls" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Clean URLs</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">Slugs are short, readable, and human-guessable. No UUIDs, no query param soup.</p>
+                <p class="text-clay/80 mb-4">Slugs are short, readable, and human-guessable. Use the path for what the page is, and the query string for filters and sorting. A readable URL is not access control.</p>
                 <div class="grid md:grid-cols-2 gap-4">
                     <div>
                         <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded mb-2">Good</span>
@@ -393,10 +399,10 @@ async function handleDelete(id) {
             <div class="bg-white rounded-xl p-6 border border-mist/30">
                 <p class="text-clay/80 mb-4">Users leave and come back. Respect that.</p>
                 <ul class="text-sm text-clay/70 space-y-2 mb-4">
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Save draft form state to localStorage or the server</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Save drafts to the server, or to localStorage when the content is not sensitive</li>
                     <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Restore scroll position on back navigation</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Preserve filter/sort selections across sessions</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>URL encodes the view state, sharing reproduces the view</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Clear a saved draft after a successful submit</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Put the view in the URL, so that a shared link reproduces it</li>
                 </ul>
             </div>
         </section>
@@ -405,7 +411,7 @@ async function handleDelete(id) {
         <section id="color" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">3 colors max</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">One primary, one accent, one for danger. Everything else is shades of gray.</p>
+                <p class="text-clay/80 mb-4">One primary, one accent, one for danger. Everything else is shades of gray. Never use color alone to show a state.</p>
                 <div class="flex flex-wrap gap-3 mb-4">
                     <div class="text-center">
                         <div class="w-12 h-12 rounded-xl bg-blue-600 mb-1"></div>
@@ -438,28 +444,25 @@ async function handleDelete(id) {
 
         <!-- Scrollbars -->
         <section id="scrollbars" class="mb-16">
-            <h2 class="font-display text-2xl font-semibold mb-4">No visible scrollbars</h2>
+            <h2 class="font-display text-2xl font-semibold mb-4">Quiet scrollbars</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">Hide them unless the user is actively scrolling. Use scroll shadows to hint at overflow without chrome.</p>
+                <p class="text-clay/80 mb-4">Make scrollbars thin and calm, but do not remove them. A hidden scrollbar takes away the sign that there is more content, and the drag control for people who use a mouse.</p>
                 <pre tabindex="0"><code>.scroll-container {
   overflow-y: auto;
-  scrollbar-width: none;          /* Firefox */
-  -ms-overflow-style: none;       /* IE/Edge */
-}
-.scroll-container::-webkit-scrollbar {
-  display: none;                  /* Chrome/Safari */
+  scrollbar-width: thin;
+  scrollbar-color: #a1a1aa transparent;
 }</code></pre>
             </div>
         </section>
 
         <!-- Navigation + Cmd+K -->
         <section id="navigation" class="mb-16">
-            <h2 class="font-display text-2xl font-semibold mb-4">3-step navigation</h2>
+            <h2 class="font-display text-2xl font-semibold mb-4">Shallow navigation</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30 mb-4">
-                <p class="text-clay/80 mb-4">Any destination reachable in 3 clicks or fewer. Global nav always visible on desktop, never behind a hamburger.</p>
+                <p class="text-clay/80 mb-4">Keep common destinations within about 3 steps. This is a prompt to look for buried pages, not a law; clear labels matter more than the count. Keep the main navigation visible on desktop.</p>
                 <ul class="text-sm text-clay/70 space-y-2">
                     <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Breadcrumbs for depth, not for navigation</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Cmd+K as the escape hatch for power users</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Everything in a command palette is also reachable without it</li>
                 </ul>
             </div>
         </section>
@@ -468,7 +471,7 @@ async function handleDelete(id) {
         <section id="cmdk" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Command palette</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">Every app with more than one page needs <kbd class="bg-gray-100 border border-gray-300 rounded px-1.5 py-0.5 text-xs font-mono">Cmd</kbd> + <kbd class="bg-gray-100 border border-gray-300 rounded px-1.5 py-0.5 text-xs font-mono">K</kbd>.</p>
+                <p class="text-clay/80 mb-4">An app with many pages or frequent repeat users needs <kbd class="bg-gray-100 border border-gray-300 rounded px-1.5 py-0.5 text-xs font-mono">Cmd</kbd> + <kbd class="bg-gray-100 border border-gray-300 rounded px-1.5 py-0.5 text-xs font-mono">K</kbd>.</p>
                 <pre tabindex="0"><code>useEffect(() => {
   function handleKeyDown(e) {
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -492,10 +495,14 @@ async function handleDelete(id) {
         <section id="clipboard" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Clipboard support</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">One-click copy on codes, URLs, API keys, IDs. Paste into file uploads and image fields. Brief confirmation that auto-dismisses.</p>
-                <pre tabindex="0"><code>async function copyToClipboard(text, label = "Copied") {
-  await navigator.clipboard.writeText(text);
-  toast(label, { duration: 1500 });
+                <p class="text-clay/80 mb-4">One-click copy on codes, URLs, and IDs. Paste into file uploads and image fields. Never block paste in a password field.</p>
+                <pre tabindex="0"><code>async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Copied");
+  } catch {
+    toast("Couldn't copy. Select the text instead.");
+  }
 }</code></pre>
             </div>
         </section>
@@ -504,13 +511,13 @@ async function handleDelete(id) {
         <section id="hit-targets" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Large hit targets</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">Minimum 44x44px touch targets (WCAG 2.5.8). On desktop, generous padding is still faster than precise aim.</p>
+                <p class="text-clay/80 mb-4">WCAG 2.2 criterion 2.5.8 (AA) sets a minimum of 24x24 CSS pixels, with some exceptions. Use 44px for primary actions and touch screens.</p>
                 <pre tabindex="0"><code>button, .btn, [role="button"] {
   min-height: 44px;
   min-width: 44px;
   padding: 10px 20px;
 }
-input, select, textarea {
+input:not([type="checkbox"], [type="radio"]), select, textarea {
   min-height: 44px;
   padding: 10px 12px;
   font-size: 16px;  /* Prevents iOS zoom on focus */
@@ -518,7 +525,7 @@ input, select, textarea {
                 <ul class="text-sm text-clay/70 space-y-1 mt-4">
                     <li>Adjacent clickable elements: 8px gap minimum</li>
                     <li>Icon-only buttons get larger padding</li>
-                    <li>Don't rely on hover states, they don't exist on touch</li>
+                    <li>Don't rely on hover; touch and keyboard users don't have it</li>
                 </ul>
             </div>
         </section>
@@ -557,8 +564,8 @@ input, select, textarea {
                 <ul class="text-sm text-clay/70 space-y-1">
                     <li>Only on icon-only buttons (to provide the label)</li>
                     <li>Never on text that's already readable</li>
-                    <li>Show on hover after 300ms delay</li>
-                    <li>Dismiss on scroll</li>
+                    <li>Show on keyboard focus as well as on hover</li>
+                    <li>Let <code>Esc</code> close it, and let the pointer move onto it</li>
                     <li>Never for essential information</li>
                 </ul>
             </div>
@@ -568,14 +575,14 @@ input, select, textarea {
         <section id="copy" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Active voice copy</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">Max 7 words per sentence. Talk like a person, not a legal document.</p>
+                <p class="text-clay/80 mb-4">Aim for 7 words or fewer in a label or message. Talk like a person, not a legal document.</p>
                 <div class="grid md:grid-cols-2 gap-4">
                     <div>
                         <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded mb-2">Good</span>
                         <ul class="text-sm font-mono text-clay/70 space-y-1">
                             <li>"Project created"</li>
                             <li>"Saved 2 minutes ago"</li>
-                            <li>"Delete this file?"</li>
+                            <li>"Delete 'Spring budget'? You can't undo this."</li>
                         </ul>
                     </div>
                     <div>
@@ -583,11 +590,11 @@ input, select, textarea {
                         <ul class="text-sm font-mono text-clay/70 space-y-1">
                             <li>"Successfully created!"</li>
                             <li>"Changes were last saved..."</li>
-                            <li>"This action cannot be undone."</li>
+                            <li>"Are you sure you want to proceed?"</li>
                         </ul>
                     </div>
                 </div>
-                <p class="text-sm text-clay/80 mt-4">Buttons are verbs: "Save", "Delete", "Send", not "Submit", "OK", "Confirm". Sentence case everywhere, never Title Case.</p>
+                <p class="text-sm text-clay/80 mt-4">Buttons are verbs: "Save", "Delete", "Send", not "Submit", "OK", "Yes". Sentence case everywhere.</p>
             </div>
         </section>
 
@@ -595,7 +602,7 @@ input, select, textarea {
         <section id="optical" class="mb-16">
             <h2 class="font-display text-2xl font-semibold mb-4">Optical alignment</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-4">The eye doesn't see pixels, it sees weight. Optical alignment over geometric.</p>
+                <p class="text-clay/80 mb-4">The eye doesn't see pixels, it sees weight. Align by eye after you align by number.</p>
                 <pre tabindex="0"><code>/* Play icon: shift right to look centered */
 .play-button svg {
   transform: translateX(2px);
@@ -606,8 +613,8 @@ input, select, textarea {
   padding: 20px 24px 22px 24px;
 }</code></pre>
                 <ul class="text-sm text-clay/70 space-y-1 mt-4">
-                    <li>Icons next to text need 1-2px vertical offset</li>
-                    <li>Bottom padding is often 1-2px more than top</li>
+                    <li>An icon next to text may need a 1-2px vertical offset</li>
+                    <li>Make bottom padding 1-2px larger than top when text looks low</li>
                     <li>Leading capitals align optically left of bounding box</li>
                 </ul>
             </div>
@@ -615,15 +622,15 @@ input, select, textarea {
 
         <!-- L-to-R -->
         <section id="ltr" class="mb-16">
-            <h2 class="font-display text-2xl font-semibold mb-4">L-to-R reading flow</h2>
+            <h2 class="font-display text-2xl font-semibold mb-4">Reading flow</h2>
             <div class="bg-white rounded-xl p-6 border border-mist/30">
-                <p class="text-clay/80 mb-3">Optimized for the F-pattern scan.</p>
+                <p class="text-clay/80 mb-3">People scan in an F shape when nothing else guides them, and then miss what is outside it. Headings, short paragraphs, and lists break that pattern.</p>
                 <ul class="text-sm text-clay/70 space-y-2">
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Most important content in top-left quadrant</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Primary actions on the right (where the eye ends a line)</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Most important content at the start of the page and of each line</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Logical CSS properties, so that right-to-left languages also work</li>
                     <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Labels above inputs, not beside them</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Most-scanned table column is leftmost</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Left-align everything except single-line headings</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>The column people scan most comes first; numbers align right</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-accent mt-0.5 flex-shrink-0"></i>Body text aligns to the start; center only short headings</li>
                 </ul>
             </div>
         </section>
@@ -634,15 +641,11 @@ input, select, textarea {
             <div class="bg-white rounded-xl p-6 border border-mist/30">
                 <p class="text-clay/80 mb-4">Users fear losing work. Prevent it and prove it.</p>
                 <pre tabindex="0"><code>// Warn on unsaved changes
-useEffect(() => {
-  function handleBeforeUnload(e) {
-    if (hasUnsavedChanges) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-  }
-  window.addEventListener("beforeunload", handleBeforeUnload);
-  return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+useEffect(() =&gt; {
+  if (!hasUnsavedChanges) return;
+  const warn = (e) =&gt; e.preventDefault();
+  window.addEventListener("beforeunload", warn);
+  return () =&gt; window.removeEventListener("beforeunload", warn);
 }, [hasUnsavedChanges]);</code></pre>
                 <ul class="text-sm text-clay/70 space-y-1 mt-4">
                     <li>Auto-save with visible "Saved" indicator</li>
@@ -674,24 +677,24 @@ useEffect(() => {
             <div class="bg-white rounded-xl p-6 border border-mist/30">
                 <p class="text-clay/80 mb-4">Run this against any web UI:</p>
                 <div class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-clay/70">
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Every interaction under 100ms</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> No product tour or modal</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> URLs short, readable, no UUIDs</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Response within 100ms, or a sign that work has started</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> No product tour</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> URLs are readable and reproduce the view</label>
                     <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> State persists across reloads</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> 3 colors max plus grays</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> No visible scrollbars at rest</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Any destination in 3 steps</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> 3 colors max plus grays, contrast checked</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Scrollbars are quiet but present</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Common destinations within about 3 steps</label>
                     <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> SVG logo + brand kit available</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Skeleton loaders, not spinners</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Clipboard copy on codes/keys</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Touch targets 44px minimum</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Skeletons where the layout is known</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Copy buttons on codes, URLs, and IDs</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> 44px primary targets, 24px minimum</label>
                     <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Cancel is one-click, honest</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Cmd+K command palette</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Cmd+K in an app with many pages</label>
                     <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Tooltips only on icon buttons</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Copy is active voice, 7 words</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Optical alignment, not geometric</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> L-to-R F-pattern layout</label>
-                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Auto-save with visible status</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Labels and messages are active and short</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Alignment looks right, not only measures right</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Keyboard works everywhere and focus is visible</label>
+                    <label class="flex items-start gap-2"><input type="checkbox" class="mt-1 accent-accent"> Auto-save shows its status; motion respects user settings</label>
                 </div>
             </div>
         </section>
@@ -736,7 +739,7 @@ useEffect(() => {
             <div class="bg-gradient-to-br from-accent to-accentDark rounded-xl p-8 text-white">
                 <h2 class="font-display text-xl font-bold mb-3">Taste is in the details</h2>
                 <p class="text-white/80 mb-6 max-w-lg mx-auto text-sm">
-                    18 principles. Zero tolerance for dark patterns. Every interaction under 100ms.
+                    18 principles. Zero tolerance for dark patterns. Every wait explained.
                 </p>
                 <a href="https://github.com/jamditis/claude-skills-journalism/tree/master/dev-toolkit/skills/web-ui-best-practices" target="_blank" class="inline-flex items-center gap-2 bg-white text-accentDark px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-white/95 transition-colors" rel="noopener noreferrer">
                     View on GitHub

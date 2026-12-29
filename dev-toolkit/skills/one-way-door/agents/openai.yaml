@@ -1,3 +1,3 @@
 interface:
   display_name: "One way door"
-  short_description: "Flags irreversible decisions before commit"
+  short_description: "Pauses before a decision that is costly to reverse"
