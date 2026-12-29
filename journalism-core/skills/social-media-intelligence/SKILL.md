@@ -116,7 +116,7 @@ When you compare volume with a normal period, leave the spike itself out of the 
 
 ### Screen posts for near-identical text
 
-This screen finds clusters of similar text from different accounts in a short window. It returns posts to read, not a verdict. Every timestamp must include a time zone. The function prints the number of short posts that it skips. An empty result does not cover those posts.
+This screen finds clusters of similar text from different accounts in a short window. It returns posts to read, not a verdict. Every timestamp must include a time zone. The function prints the number of short posts that it skips. An empty result does not cover those posts. Links with Chinese, Japanese, Thai, Lao, Burmese, or Khmer characters in the path are only partly removed; check those posts by hand.
 
 ```python
 import re
@@ -130,10 +130,8 @@ UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 
 def normalize(text: str) -> str:
     """Drop links, mentions, case, and punctuation so small edits still match."""
-    # A wiki page name, or a run too short to compare, is part of the link. Longer text stays
-    name = rf"[{UNSPACED}][\w{UNSPACED}]"
-    page = rf"(?:(?<=/wiki/){name}*|(?<=[/=_-]){name}{{0,13}})(?=[!-~\s]|$)"
-    text = re.sub(rf"https?://(?:[^\s{UNSPACED}]|{page})+|@\w+", " ", text.lower())
+    # Stop at unspaced scripts, so text directly after a link stays
+    text = re.sub(rf"https?://[^\s{UNSPACED}]+|@\w+", " ", text.lower())
     return " ".join(re.sub(r"[^\w\s#]", " ", text).split())
 
 

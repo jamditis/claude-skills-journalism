@@ -11,11 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **dev-toolkit 2.3.1:** the `web-scraping` log sample now shows the HTTP status code,
   so a missing page and a server fault look different.
-- **journalism-core 1.8.1:** the similar-text screen in `social-media-intelligence`
-  removes a whole wiki link when its page name is in Chinese, Japanese, Thai, Lao,
-  Burmese, or Khmer, and removes such names of up to 14 characters in other links.
-  Longer text directly after a link still stays in the comparison. A Federal Register
-  link in `data-journalism` works again.
+- **journalism-core 1.8.1:** a Federal Register link in `data-journalism` works again.
+  `social-media-intelligence` states a limit of its similar-text screen: links with
+  Chinese, Japanese, Thai, Lao, Burmese, or Khmer characters in the path are only partly
+  removed, so check those posts by hand.
 - **okf-wiki 0.9.1:** the example wiki has the current description of
   `template-selector`.
 - **Hooks:** the checklist hook reads the full lines around an edit, so a change to only
