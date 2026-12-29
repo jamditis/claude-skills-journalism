@@ -17,6 +17,7 @@ Checks:
        - source   is a non-empty list of non-empty strings (provenance pointers).
                   An unquoted '#' in a block-style element (which YAML would silently
                   drop as a comment, losing the rest) is rejected, quote it.
+       - description is one line.
        - tags     is a list.
        - verified/verified_on parses as an ISO date (YYYY-MM-DD).
        - timestamp parses as an ISO date, or under okf_version 0.3+ as a full
@@ -24,8 +25,9 @@ Checks:
   3. Reserved filenames (index.md, log.md) name no concept and carry no
      frontmatter, except the bundle-root index.md may carry okf_version only.
   4. Internal markdown links resolve. Links must be relative, a root-relative
-     ('/'-prefixed) link is rejected. Every link to a .md file inside the bundle
-     must point at a file that exists, with the case it has on disk (a
+     ('/'-prefixed) link is rejected. Every link inside the bundle, including
+     images and reference definitions, must point at a file or directory that
+     exists, with the case it has on disk (a
      case-insensitive filesystem would otherwise let a wrong-case link pass on
      macOS or Windows and dangle on Linux); a link that escapes the bundle root
      or dangles is a hard failure. Optional link titles and <>-wrapped destinations
@@ -58,6 +60,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path, PureWindowsPath
+from urllib.parse import unquote
 
 import yaml
 
@@ -149,8 +152,9 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(((?:[^()]|\([^()]*\))*)\)")
 REF_DEF_RE = re.compile(
     r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)"
     r"(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$", re.MULTILINE)
-# Two or more characters, so a Windows drive letter is not read as a scheme.
-URL_SCHEME_RE = re.compile(r"[a-z][a-z0-9+.-]+:", re.IGNORECASE)
+# Two or more characters, so a Windows drive letter is not read as a scheme. No dots,
+# so `file.md:12` is checked as a path.
+URL_SCHEME_RE = re.compile(r"[a-z][a-z0-9+-]+:", re.IGNORECASE)
 # OKF links are relative markdown links only. The [[slug]] wikilink idiom (from the
 # auto-memory system) is not OKF, so a typo'd or deleted [[ref]] would otherwise pass
 # the link check unseen. It is reported as an error. Checked against strip_code output,
@@ -1176,6 +1180,10 @@ def main() -> int:
             # External links are out of scope; same-page anchors have an empty target.
             if URL_SCHEME_RE.match(target):
                 continue
+            # Editors percent-encode spaces. A file whose real name holds the escape wins.
+            if ("%" in target and not is_rooted_link(target)
+                    and real_case_path(f.parent / target, bundle) is None):
+                target = unquote(target)
             if is_rooted_link(target):
                 errors.append(f"{f.relative_to(bundle)}: root-relative link not allowed "
                               f"(use a relative path) -> {target}")
