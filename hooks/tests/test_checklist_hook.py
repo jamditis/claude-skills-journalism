@@ -77,6 +77,41 @@ def test_edit_that_deletes_alt_text():
     assert "accessibility-check" in context(run("accessibility-check", edit))
 
 
+@pytest.mark.parametrize("old, new, name", [
+    ("full report on housing costs", "click here", "accessibility-check"),
+    ("The mayor at the hearing", "", "accessibility-check"),
+    ("housing costs", "rents", "archive-reminder"),
+])
+def test_edit_inside_markup(tmp_path, old, new, name):
+    story = tmp_path / "story.md"
+    page = 'Intro.\n<a href="https://example.com">full report on housing costs</a>\n<img src="a.jpg" alt="The mayor at the hearing">\n'
+    story.write_text(page.replace(old, new))
+    edit = {"hook_event_name": "PostToolUse", "tool_name": "Edit",
+            "tool_input": {"file_path": str(story), "old_string": old, "new_string": new}}
+    assert name in context(run(name, edit))
+
+
+def test_edit_inside_markup_with_repeated_text(tmp_path):
+    story = tmp_path / "story.md"
+    story.write_text('To read it, click here.\n<a href="https://example.com">click here</a>\n')
+    edit = {"hook_event_name": "PostToolUse", "tool_name": "Edit",
+            "tool_input": {"file_path": str(story), "old_string": "full report", "new_string": "click here"}}
+    assert "accessibility-check" in context(run("accessibility-check", edit))
+
+
+def test_edit_away_from_markup_passes(tmp_path):
+    story = tmp_path / "story.md"
+    story.write_text("New intro.\nSee https://example.com.\n")
+    edit = {"hook_event_name": "PostToolUse", "tool_name": "Edit",
+            "tool_input": {"file_path": str(story), "old_string": "Intro", "new_string": "New intro"}}
+    assert run("archive-reminder", edit) is None
+
+
+def test_paraphrased_sources_are_checked():
+    story = write("/work/story.md", "The mayor said the plan would cost more, and two council members agreed.")
+    assert "source-diversity-check" in context(run("source-diversity-check", story))
+
+
 @pytest.mark.parametrize("text, name, fires", [
     ("The page is broken", "bug-report-detector", True),
     ("The app crashes when I save", "bug-report-detector", True),

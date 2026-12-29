@@ -107,7 +107,9 @@ def log_failure(method: str, url: str, error: Exception) -> None:
         place = f'{parts.scheme}://{parts.hostname}{parts.path}'
     except ValueError:
         place = 'an invalid URL'
-    log.warning('%s failed for %s: %s', method, place, type(error).__name__)
+    status = getattr(getattr(error, 'response', None), 'status_code', None)
+    reason = f'{type(error).__name__} {status}' if status else type(error).__name__
+    log.warning('%s failed for %s: %s', method, place, reason)
 
 
 class AccessDeniedError(RuntimeError):

@@ -1,6 +1,6 @@
 {
   "name": "claude-skills-journalism",
-  "version": "2.10.0",
+  "version": "2.10.1",
   "description": "Agent skills and Claude Code plugins for journalism, research, and media organizations",
   "owner": {
     "name": "Joe Amditis",
@@ -21,7 +21,7 @@
     {
       "name": "dev-toolkit",
       "description": "Fifteen development skills for newsroom and research dev teams: accessibility, context management, minimal-code implementation, UI completeness, directed multi-agent execution, Electron, mobile debugging, Python pipelines, ethical scraping, no-build frontends, web UI craft, TV device cleanup, and project instruction maintenance.",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"
@@ -32,7 +32,7 @@
     {
       "name": "journalism-core",
       "description": "Sixteen core journalism skills for reporting, verification, publishing, and digital investigations: AP-style writing, AI-slop detox, source verification, FOIA/OPRA and Brazilian LAI requests, fact-checking, interview prep, transcription and meeting actions, story pitches, editorial workflow, crisis comms, newsletter publishing, data journalism, social-media OSINT, and embedded photo metadata.",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"
@@ -54,7 +54,7 @@
     {
       "name": "okf-wiki",
       "description": "Scaffold an Open Knowledge Format (OKF) knowledge base from docs, plans, notes, or a repo: one-concept-per-file Markdown with YAML frontmatter, navigation, and validation. Built for newsroom memory, research atlases, decision logs, and infrastructure maps.",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"

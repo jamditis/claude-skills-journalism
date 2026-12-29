@@ -72,6 +72,17 @@ def edited_copy(transcript):
     return None
 
 
+def edited_lines(file_path, new_text):
+    """Return every full line that holds the new text: its markup can be outside the edit."""
+    try:
+        text = Path(file_path).read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return ""
+    if new_text not in text or not new_text:  # A deletion leaves no text to find.
+        return text
+    return "\n".join(re.findall(rf"^.*{re.escape(new_text)}.*$", text, re.M))
+
+
 def build_output(hook_file, payload):
     meta = read_frontmatter(hook_file)
     event = meta["event"]
@@ -84,6 +95,8 @@ def build_output(hook_file, payload):
         file_path = tool_input.get("file_path", "")
         # The old text counts too: an edit can delete the alt text of an image.
         changed = "\n".join(tool_input.get(key) or "" for key in ("content", "old_string", "new_string"))
+        if is_copy(file_path) and payload.get("tool_name") == "Edit":
+            changed += "\n" + edited_lines(file_path, tool_input.get("new_string") or "")
         if not is_copy(file_path) or not re.search(meta.get("content_pattern", ""), changed, re.M):
             return None
         note = (f"{meta['name']} applies to the change in {file_path}. {follow} "
