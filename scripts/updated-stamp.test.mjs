@@ -73,6 +73,18 @@ test('collectEntries finds skills and plugins and dates them from their own path
   assert.deepEqual(seen.sort(), ['journalism-core', 'journalism-core/skills/foia-requests']);
 });
 
+test('collectEntries dates a setup kit from its source directory', () => {
+  const root = fixtureRepo({
+    'persistent-sessions/tmux.conf': '',
+    'docs/persistent-sessions/index.html': page('<h1>Sessions</h1>'),
+    'scripts/tool.mjs': '',
+  });
+  const entries = collectEntries({ repoRoot: root, dates: dates(ISO) });
+  rmSync(root, { recursive: true, force: true });
+
+  assert.deepEqual(entries.map((e) => [e.slug, e.path]), [['persistent-sessions', 'persistent-sessions']]);
+});
+
 test('a plugin whose root is also a skill is one entry, not two', () => {
   const root = fixtureRepo({
     'okf-wiki/.claude-plugin/plugin.json': plugin('okf-wiki'),

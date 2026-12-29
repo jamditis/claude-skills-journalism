@@ -20,7 +20,7 @@
 //   node scripts/updated-stamp.mjs --quiet   only report problems
 
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -97,7 +97,7 @@ function walk(dir, repoRoot, out = []) {
 }
 
 /**
- * Every skill and plugin in the repo, keyed by slug.
+ * Every skill, plugin, and setup kit in the repo, keyed by slug.
  *
  * A plugin whose root is also a skill (okf-wiki, pdf-design, visual-explainer)
  * is one entry, not two: same directory, same date.
@@ -146,6 +146,13 @@ export function collectEntries({ repoRoot = REPO_ROOT, dates = lastCommitISO } =
       const path = parts.slice(0, -1).join('/');
       add(parts[parts.length - 2], { type: 'skill', path });
     }
+  }
+
+  // A setup kit is a top-level directory of files to install that has a docs
+  // page but no manifest or SKILL.md, such as persistent-sessions.
+  for (const { name } of readdirSync(repoRoot, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    if (bySlug.has(name) || SKIP_ANYWHERE.has(name) || SKIP_AT_ROOT.has(name)) continue;
+    if (existsSync(join(repoRoot, 'docs', name, 'index.html'))) add(name, { type: 'kit', path: name });
   }
 
   const entries = [...bySlug.values()].sort((a, b) => a.slug.localeCompare(b.slug));

@@ -7,6 +7,7 @@
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "validate:agent-skills": "node scripts/validate-agent-skills.mjs",
     "validate:catalog": "node scripts/repository-catalog.mjs",
+    "build:counts": "node scripts/repository-catalog.mjs --write",
     "validate:agent-skills:upstream": "node scripts/validate-agent-skills.mjs --upstream",
     "canary:journalism-core:claude": "node scripts/journalism-core-install-canary.mjs claude",
     "canary:journalism-core:codex": "node scripts/journalism-core-install-canary.mjs codex",

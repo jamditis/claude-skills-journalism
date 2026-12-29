@@ -1,10 +1,11 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CATALOG_PATH = join(ROOT, 'skills-catalog.yaml');
+const HOMEPAGE_PATH = join(ROOT, 'docs', 'index.html');
 const SKIP_DIRECTORIES = new Set(['.agents', '.git', 'node_modules']);
 const LIFECYCLES = new Set(['stable', 'beta', 'deprecated']);
 const INVOCATION_MODES = new Set(['model', 'explicit']);
@@ -145,8 +146,25 @@ export function validateCatalog(catalog, root = ROOT) {
   return errors;
 }
 
+/** Sets each "N skills, N plugins" total on the homepage from the catalog. */
+export function stampCounts(html, catalog) {
+  return html.replace(
+    /\b\d+((?: agent)? skills(?:,| \/\/) )\d+(?= plugins\b)/giu,
+    (_, words) => `${catalog.skills.length}${words}${catalog.packages.length}`,
+  );
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const errors = validateCatalog(loadCatalog());
+  const catalog = loadCatalog();
+  const errors = validateCatalog(catalog);
+  if (errors.length === 0) {
+    const homepage = readFileSync(HOMEPAGE_PATH, 'utf8');
+    const stamped = stampCounts(homepage, catalog);
+    if (homepage !== stamped) {
+      if (process.argv.includes('--write')) writeFileSync(HOMEPAGE_PATH, stamped);
+      else errors.push('docs/index.html totals differ from the catalog: run npm run build:counts');
+    }
+  }
   if (errors.length > 0) {
     for (const error of errors) console.error(`FAIL ${error}`);
     process.exitCode = 1;
