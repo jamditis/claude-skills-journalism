@@ -17,7 +17,7 @@ Setup and workflow guides, separate from the skills themselves:
 | [Multi-agent workflows](https://skills.amditis.tech/workflows/) | Plain-language guide to running many AI agents on one job, fan-out, pipeline, and adversarial-verify patterns, with real examples from ICIJ, The Markup, Full Fact, and Elicit, plus honest cautions |
 | [Dot skills](https://skills.amditis.tech/dot-skills/) | An unofficial workshop for ChatGPT dots, OpenAI's always-on agents: Markdown playbooks for status cards, incident updates, visual audits, and source evidence, a small progress-tracker lab, and honest field notes. There is no dot marketplace yet, so these are shared here |
 | [A month with two ChatGPT dots](https://skills.amditis.tech/dot-skills/field-report/) | A first-person field report on running two dots in newsroom Slack workspaces: repeated approvals, daily computer crashes, a message sent from the wrong account, the Blender work that surprised me, and the skills that kept them usable |
-| [Persistent sessions](https://skills.amditis.tech/persistent-sessions/) | Keep Claude Code sessions alive through disconnects using tmux, setup, key bindings, activity notifications, and scheduler coexistence |
+| [Persistent sessions](https://skills.amditis.tech/persistent-sessions/) | Keep Claude Code or Codex sessions alive through disconnects using tmux, setup, key bindings, activity notifications, and scheduler coexistence |
 
 ## What are agent skills?
 
@@ -60,7 +60,7 @@ Then run `/reload-plugins`, or restart Claude Code. See the [PDF Playground READ
 
 | Plugin | Description | Commands | Updated |
 |--------|-------------|----------|--------|
-| [autocontext](./autocontext/) | Cross-session knowledge persistence with skill evolution. Lessons accumulate per-skill, and `/autocontext:evolve` folds them back into skill files | `/autocontext:setup`, `/autocontext:init`, `/autocontext:review`, `/autocontext:status`, `/autocontext:evolve` | Nov 4, 2026 |
+| [autocontext](./autocontext/) | Cross-session knowledge persistence with skill evolution. Lessons accumulate per-skill, and `/autocontext:evolve` folds them back into skill files. Off until you run `/autocontext:init` in a project | `/autocontext:setup`, `/autocontext:init`, `/autocontext:review`, `/autocontext:status`, `/autocontext:evolve` | Nov 4, 2026 |
 | [dev-toolkit](./dev-toolkit/) | Fifteen development-focused skills for journalists, researchers, and small newsroom dev teams: accessibility, context management, minimal-code implementation, UI completeness, directed multi-agent execution, Electron, mobile debugging, Python pipelines, ethical scraping, no-build frontends, web UI craft, TV device cleanup, and project instruction maintenance | `/dev-toolkit:director`; other skills model-selected | Dec 8, 2026 |
 | [journalism-core](./journalism-core/) | Sixteen core journalism skills, including AP-style writing, AI-slop detoxing, source verification (deepfakes/C2PA), FOIA + NJ OPRA requests, Brazilian LAI requests, fact-checking, interview prep, transcription + meeting actions, story pitches, editorial workflow, crisis communications, newsletter publishing with current Gmail / Yahoo / Outlook bulk-sender requirements, and embedded photo metadata for wire distribution | n/a, skills only | Dec 29, 2026 |
 | [newsroom-agent-ops](./newsroom-agent-ops/) | Ten skills for safe recurring newsroom work: unattended runs, briefings, intake, delivery, coordination, fleet coordination, reconciliation, chat triage, deadline tracking, and issue progression | n/a, skills only | Dec 29, 2026 |

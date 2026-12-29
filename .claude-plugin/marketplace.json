@@ -10,7 +10,7 @@
     {
       "name": "autocontext",
       "description": "Accumulates project knowledge across sessions and developers through structured lessons and hooks",
-      "version": "1.1.2",
+      "version": "1.2.0",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"
@@ -43,7 +43,7 @@
     {
       "name": "newsroom-agent-ops",
       "description": "Ten skills for safe recurring newsroom agent work: unattended runs, briefings, intake, delivery, coordination, fleet coordination, reconciliation, chat triage, deadline tracking, and issue progression.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"
@@ -120,7 +120,7 @@
     {
       "name": "superjawn",
       "description": "Research-augmented fork of obra/superpowers. Ships 13 workflow skills (brainstorming, planning, code review, debugging, verification, worktrees, parallel agents) standalone, with no dependency on the upstream superpowers plugin.",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"
@@ -131,7 +131,7 @@
     {
       "name": "video-toolkit",
       "description": "Five video skills. Four compose into a social-video accountability reporting pipeline: downloading public video from X, TikTok, YouTube, Instagram, and Facebook, transcribing it with a provenance record, extracting and vision-analyzing frames, and building an interactive dashboard. The fifth records, edits, and reviews screen-recorded software tutorials from real footage.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"

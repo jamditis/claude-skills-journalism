@@ -9,12 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### December 2026 package updates
 
+- **autocontext 1.2.0:** the hooks did not run before. They now run in a project
+  after you run `/autocontext:init` there.
 - **dev-toolkit 2.3.0:** brings all 15 skills up to date with current versions and
   settings, samples that run, narrower descriptions, and long reference text in
   `references/`.
 - **journalism-core 1.8.0:** updates public records law, recording consent,
   platform access, newsletter sender rules, AP style, and C2PA facts for December
   2026. Long FOIA and social media reference text moves to `references/`.
+- **newsroom-agent-ops 1.1.1:** corrects the systemd and Windows Task Scheduler
+  examples in `unattended-agent-runs`, and the merge order for stacked pull requests
+  in `agent-fleet-coordinator`.
 - **okf-wiki 0.9.0:** the validator now checks every internal link and rejects
   descriptions with line breaks. Some bundles that passed before can fail.
 - **pdf-design 1.1.5:** corrects the sample budget label and fonts. The quick start
@@ -31,6 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **security-toolkit 1.4.0:** updates all five skills and hotpatch for December 2026:
   npm 12, pnpm 12, and bun 1.5 cooldowns, corrected Express and login samples, and a
   fixed hotpatch sandbox.
+- **superjawn 2.2.0:** compares the skills with superpowers v7.1.0 and takes over its
+  better parts: safer branch and worktree steps, one review per task, and shorter
+  plans.
+- **video-toolkit 1.1.1:** updates the skills for the current yt-dlp, whisper.cpp, and
+  Chart.js. A full profile download no longer counts as a failure, and a table shows
+  what works on each platform.
 - **visual-explainer 0.8.0:** diagrams and slide decks now render from disk. Updates
   Mermaid to 11.17.2 and replaces the sharing steps.
 - **web-design-picker 1.0.2:** fixes false browser QA failures and blank previews, and
@@ -38,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Hooks:** the checklist hooks now run. `checklist-hook.py` and
   `pre-commit-review.py` give Claude the right checklist, and every hook has setup
   steps.
+- **Guides:** the autonomy kit, persistent sessions, and workflow guides have current
+  prices, billing rules, and permission flags. The kit's example loop no longer stops
+  a session that is still working.
 - **Skills site:** the homepage lists the skills added since October, links the
   autonomy guide, and marks only recent plugins as new. Small labels have more
   contrast. The sitemap includes every public page with its last change date.

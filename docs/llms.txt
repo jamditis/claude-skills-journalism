@@ -106,8 +106,8 @@ Personal site: https://jamditis.com
 - writing-plans, multi-step task planning before touching code
 - writing-skills, creating or editing skills
 - systematic-debugging, bug triage before proposing fixes
-- subagent-driven-development, parallel task execution in one session
-- dispatching-parallel-agents, independent tasks across 2+ agents
+- subagent-driven-development, run a plan with one agent per task and a review after each
+- dispatching-parallel-agents, independent problems at the same time
 - executing-plans, run a written implementation plan
 - requesting-code-review, verify completed work before merging
 - receiving-code-review, handle review feedback effectively

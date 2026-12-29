@@ -74,7 +74,7 @@ claude-skills-journalism/
 │       ├── source-verification/        # SIFT method, verification, deepfakes/C2PA
 │       └── story-pitch/                # Pitch templates
 │
-├── # Plugin: newsroom-agent-ops (10 skills, v1.1.0), registered in marketplace.json
+├── # Plugin: newsroom-agent-ops (10 skills, v1.1.1), registered in marketplace.json
 ├── newsroom-agent-ops/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
@@ -137,7 +137,7 @@ claude-skills-journalism/
 ├── pdf-design/                  # PDF reports, proposals, brand system
 │   └── templates/               # HTML templates (Democracy Day, etc.)
 │
-├── # Plugin: video-toolkit (5 skills, v1.1.0), registered in marketplace.json
+├── # Plugin: video-toolkit (5 skills, v1.1.1), registered in marketplace.json
 ├── video-toolkit/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
@@ -192,9 +192,9 @@ claude-skills-journalism/
 │   ├── .claude-plugin/plugin.json
 │   ├── agents/                  # Lesson-review and evolution agents
 │   ├── commands/                # /autocontext:setup, :init, :review, :status, :evolve
-│   ├── hooks/                   # Capture, validate, and surface lessons across sessions
-│   ├── scripts/skill-evolution/ # Fold accumulated lessons back into skill files
-│   ├── templates/              # Lesson and archive templates
+│   ├── hooks/                   # hooks.json; off in a project until /autocontext:init
+│   ├── scripts/                 # Hook and command script, Git merge driver, skill evolution
+│   ├── templates/              # First lesson, settings, and Git files for a project
 │   └── tests/
 │
 ├── # Plugin: pdf-playground (8 commands, v1.4.0), registered in marketplace.json
@@ -207,18 +207,18 @@ claude-skills-journalism/
 │   ├── templates/               # Document templates
 │   └── skills/                  # document-design/
 │
-└── # Plugin: superjawn (13 skills, v2.1.0), registered in marketplace.json
+└── # Plugin: superjawn (13 skills, v2.2.0), registered in marketplace.json
     ├── # Research-augmented fork of obra/superpowers; standalone, no upstream dependency
     ├── .claude-plugin/plugin.json
     ├── README.md
     └── skills/
         ├── brainstorming/                 # Research phase: ideation before creative work
-        ├── dispatching-parallel-agents/   # Independent tasks across 2+ agents
+        ├── dispatching-parallel-agents/   # Independent problems at the same time
         ├── executing-plans/               # Run a written implementation plan
         ├── finishing-a-development-branch/ # Decide how to land completed work
         ├── receiving-code-review/         # Handle review feedback
         ├── requesting-code-review/        # Verify completed work before merging
-        ├── subagent-driven-development/   # Parallel task execution in one session
+        ├── subagent-driven-development/   # Run a plan with one agent per task and a review after each
         ├── systematic-debugging/          # Research phase: triage before proposing fixes
         ├── using-git-worktrees/           # Isolate feature work
         ├── using-superjawn/               # How to find and use skills
