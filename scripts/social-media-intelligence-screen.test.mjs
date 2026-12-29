@@ -61,6 +61,13 @@ test('the similar-text screen finds near copies and reports the posts that it sk
     screen([chinese, `https://example.com/p/a/${chinese}`, `https://example.com/p/b/${chinese}`]),
     { sizes: [3], message: '' },
   );
+  for (const post of ['市议会下周将取消学生免费午餐计划', `市议会，${chinese}`]) {
+    assert.deepEqual(
+      screen([post, `https://example.com/p/a/${post}`, `https://example.com/p/b/${post}`]),
+      { sizes: [3], message: '' },
+      post,
+    );
+  }
 
   assert.deepEqual(screen(['good morning', 'good morning', 'good morning']), {
     sizes: [],

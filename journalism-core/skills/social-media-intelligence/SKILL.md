@@ -130,8 +130,9 @@ UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 
 def normalize(text: str) -> str:
     """Drop links, mentions, case, and punctuation so small edits still match."""
-    # A page name such as /wiki/北京 is part of the link. Other text directly after a link stays
-    page = rf"(?<=[/=_-])[{UNSPACED}][\w{UNSPACED}]{{0,29}}(?![\w{UNSPACED}])"
+    # A wiki page name, or a run too short to compare, is part of the link. Longer text stays
+    name = rf"[{UNSPACED}][\w{UNSPACED}]"
+    page = rf"(?:(?<=/wiki/){name}*|(?<=[/=_-]){name}{{0,13}})(?=[!-~\s]|$)"
     text = re.sub(rf"https?://(?:[^\s{UNSPACED}]|{page})+|@\w+", " ", text.lower())
     return " ".join(re.sub(r"[^\w\s#]", " ", text).split())
 

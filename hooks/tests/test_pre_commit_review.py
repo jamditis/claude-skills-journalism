@@ -105,6 +105,8 @@ def test_directory_change_in_a_subshell_ends_with_it(repo, tmp_path_factory):
     elsewhere = tmp_path_factory.mktemp("elsewhere")
     (repo / "other.txt").write_text("two\n")
     for command in (f"(cd {elsewhere} && true); git commit -am x",
+                    f"(cd {elsewhere} && true)>/dev/null; git commit -am x",
+                    f"cd {elsewhere} && (cd {repo} && diff <(cat a) <(cat b); git commit -am x)",
                     f"echo $(cd {elsewhere} && (cd / && pwd)) && git commit -am x",
                     f"cd {elsewhere} && (cd {repo} && git commit -am x)"):
         assert "+two" in run(repo, command)["additionalContext"]

@@ -31,12 +31,13 @@ def segments(command):
     lexer.commenters = ""
     part = []
     for token in lexer:
-        if token.strip("();|&\n"):
-            part.append(token)
-        else:
+        # A redirect stays in its command, unless a parenthesis is joined to it: ")>" or "<(".
+        if re.fullmatch(r"[();|&\n]*|[<>|&]*[()][();<>|&\n]*", token):
             yield part
             part = []
             yield from ([mark] for mark in token if mark in "()")
+        else:
+            part.append(token)
     yield part
 
 
