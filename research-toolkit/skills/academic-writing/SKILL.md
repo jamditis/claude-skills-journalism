@@ -1,11 +1,21 @@
 ---
 name: academic-writing
-description: Scholarly writing and research compliance. Use for CRediT, preregistration, Plan S, Nelson Memo, preprints, ORCID, LLM disclosure.
+description: Scholarly papers and research rules. Use for journal articles, literature reviews, NIH or NSF grants, peer review, preprints, or AI disclosure.
 ---
 
 # Academic writing and research methodology
 
-Systematic approaches for scholarly writing, research design, and academic communication.
+Guidance for research design, scholarly papers, peer review and research ethics.
+
+Funder and publisher rules change during a project. Open the linked policy before you state a rule, a deadline or a limit to the user.
+
+Load a reference file only when the task needs it:
+
+| Task | File |
+|------|------|
+| NIH or NSF proposal, budget justification, indirect costs | `references/grants.md` |
+| Journal choice, open access, funder mandates, cover letter, preprints, ORCID, DOI | `references/publishing.md` |
+| AI policy, disclosure statement, AI detectors | `references/ai-use.md` |
 
 ## Research design fundamentals
 
@@ -34,10 +44,10 @@ Systematic approaches for scholarly writing, research design, and academic commu
 Start broad → Narrow progressively
 
 Draft 1: "How does social media affect politics?"
-Draft 2: "How does Twitter use affect political polarization?"
-Draft 3: "How does exposure to partisan Twitter accounts affect
+Draft 2: "How does X (Twitter) use affect political polarization?"
+Draft 3: "How does exposure to partisan X accounts affect
          political attitude polarization among US adults?"
-Draft 4: "Does increased exposure to ideologically homogeneous Twitter
+Draft 4: "Does increased exposure to ideologically homogeneous X
          feeds increase affective polarization among politically
          engaged US adults aged 18-35?"
 ```
@@ -50,7 +60,7 @@ Draft 4: "Does increased exposure to ideologically homogeneous Twitter
 ### Database selection by field
 - **Multidisciplinary**: Web of Science, Scopus, Google Scholar
 - **Social Sciences**: JSTOR, ProQuest, SSRN
-- **Communication**: Communication Abstracts, ComAbstracts
+- **Communication**: Communication & Mass Media Complete, Communication Abstracts
 - **Health**: PubMed, MEDLINE, CINAHL
 - **Education**: ERIC
 - **Business**: Business Source Complete
@@ -63,7 +73,7 @@ Draft 4: "Does increased exposure to ideologically homogeneous Twitter
 Example for: "social media political polarization"
 
 Concept 1: social media
-- OR: Twitter, Facebook, Instagram, "social networking sites",
+- OR: Twitter, "X (Twitter)", Facebook, Instagram, "social networking sites",
       "online platforms", "digital media"
 
 Concept 2: political
@@ -90,6 +100,7 @@ Document your criteria:
 - Export results to reference manager
 - Track number of results at each stage
 - Document date of each search
+- Report a systematic review with the PRISMA 2020 checklist and flow diagram
 ```
 
 ### Citation management
@@ -101,7 +112,7 @@ Document your criteria:
 CITATION_STYLES = {
     'apa7': 'American Psychological Association 7th edition',
     'mla9': 'Modern Language Association 9th edition',
-    'chicago': 'Chicago Manual of Style 17th edition',
+    'chicago': 'Chicago Manual of Style 18th edition',
     'harvard': 'Harvard Reference format',
     'ieee': 'IEEE',
     'vancouver': 'Vancouver (medicine)',
@@ -343,242 +354,18 @@ Sincerely,
 
 ## Grant proposals
 
-### Proposal structure (NSF/NIH style)
+Read `references/grants.md` before you outline a proposal. NIH and NSF use different structures:
 
-```markdown
-## Standard grant components
+- **NIH:** one page of Specific Aims, then a Research Strategy with Significance, Innovation and Approach. The three sections share one limit: 12 pages for an R01, 6 for an R03 or R21.
+- **NSF:** a Project Description of at most 15 pages with a separate Broader Impacts section.
 
-### Specific aims (1 page)
-**Opening paragraph:** What's the problem? Why does it matter?
-**Gap statement:** What's missing from current understanding?
-**Long-term goal:** Your research program vision
-**Objective:** What this specific project will accomplish
-**Central hypothesis:** Your testable prediction
-**Aims:** 2-4 specific, achievable objectives
-**Impact statement:** Why funding this matters
+## Publishing and identifiers
 
-### Significance (2-3 pages)
-- Importance of the problem
-- Gaps in current knowledge
-- How your work advances the field
-- Potential impact if successful
+Read `references/publishing.md` to choose a journal, check a funder mandate, write a cover letter or post a preprint. Three rules prevent the most common mistakes:
 
-### Innovation (1 page)
-- What's new about your approach?
-- Conceptual innovation
-- Methodological innovation
-- Technical innovation
-
-### Approach (6-12 pages)
-For each aim:
-- Rationale
-- Preliminary data (if any)
-- Research design
-- Methods
-- Expected outcomes
-- Potential problems and alternatives
-- Timeline
-
-### Broader impacts
-- Training opportunities
-- Dissemination plans
-- Benefits to society
-- Diversity and inclusion
-```
-
-### Budget justification
-
-```markdown
-## Budget categories
-
-### Personnel
-- PI salary and effort (% time)
-- Co-investigators
-- Postdocs (salary + benefits)
-- Graduate students (stipend + tuition + benefits)
-- Undergraduate researchers
-- Technical staff
-
-### Equipment
-- Items over $5,000 (check sponsor threshold)
-- Justify necessity for project
-
-### Supplies
-- Lab consumables
-- Software licenses
-- Participant payments
-
-### Travel
-- Conference presentations
-- Data collection sites
-- Collaborator visits
-
-### Other direct costs
-- Publication costs
-- Participant incentives
-- Transcription services
-- Equipment maintenance
-
-### Indirect costs (F&A, facilities and administrative)
-- Each institution negotiates an F&A rate with its cognizant federal agency.
-- The rate applies to **modified total direct costs (MTDC)**, not raw total
-  direct costs, exclude equipment >$5K, tuition, participant support,
-  subaward portions over $25K, and a few other categories per the
-  institution's negotiated agreement.
-- R1 universities commonly negotiate 55-70% of MTDC; smaller institutions
-  often run lower. Always confirm the current rate with your sponsored
-  programs office before budgeting.
-```
-
-## Publishing strategy
-
-### Journal selection
-
-```markdown
-## Evaluating journals
-
-### Quality indicators
-- Impact factor (use cautiously)
-- Acceptance rate
-- Review time
-- Time to publication
-- Reputation in your field
-- Indexing (Web of Science, Scopus)
-
-### Fit indicators
-- Scope alignment
-- Audience match
-- Article type (empirical, theoretical, review)
-- Open access route (see below)
-
-### Open access routes
-- **Gold OA**, published OA in a fully OA journal; usually requires an
-  Article Processing Charge (APC), often $1,000-$3,000+.
-- **Green OA**, closed-access journal but author self-archives an
-  accepted manuscript in a repository (institutional, arXiv, etc.) under
-  the publisher's allowed embargo.
-- **Diamond / Platinum OA**, fully OA journal with no APC; supported
-  by a sponsor (society, university, consortium). Increasingly common
-  in social sciences and humanities.
-- **Hybrid**, a closed-access journal that lets individual articles
-  go OA for an APC. Note: hybrid is *excluded* from Plan S compliance
-  and from many funder OA mandates, verify before paying an APC.
-- **Bronze**, free to read but no formal OA license; the publisher
-  can revoke access. Treat as not-actually-OA for compliance purposes.
-
-### Funder mandates (US + Europe, as of 2026)
-- **OSTP Nelson Memo (US)**, federally-funded research must be made
-  immediately publicly accessible upon publication, with no embargo.
-  Implementation deadline was **end of 2025**, so as of 2026 this is
-  in effect for all major US federal funders (NIH, NSF, DOE, NASA, etc.).
-- **Plan S (cOAlition S)**, European funders (Wellcome, UKRI, ANR,
-  many others) require immediate Gold or Diamond OA, or Green OA
-  with no embargo and a CC-BY license. Hybrid is not compliant.
-- Verify the funder's most recent policy before submission, accepted
-  routes shift, and some funders cap APCs.
-
-### Red flags (predatory journals)
-- Aggressive email solicitation
-- Rapid "peer review" (days)
-- Unclear editorial board
-- Not indexed in major databases
-- "Pay to publish" with no clear OA model
-- Poor website quality
-
-### Resources for vetting journals + ethics
-- **Think. Check. Submit.** (thinkchecksubmit.org), checklist for legitimacy.
-- **DOAJ** (Directory of Open Access Journals), vetted OA-journal index.
-- **Journal Citation Reports**, paid Web of Science product for impact factor.
-- **Cabells Predatory Reports**, subscription-based replacement for the
-  original Beall's List, which was taken down in 2017 (only stale mirrors
-  remain, don't rely on them as a current source of truth).
-- **Retraction Watch Database**, searchable record of retractions and
-  publisher misconduct; useful for vetting authors and journals.
-- **COPE** (Committee on Publication Ethics, publicationethics.org),
-  authoritative guidelines for editors and authors on ethics and integrity.
-- **ICMJE** (International Committee of Medical Journal Editors,
-  icmje.org/recommendations), defines authorship criteria, conflict-of-
-  interest disclosure, and reporting standards used across many fields.
-```
-
-### Cover letter template
-
-```markdown
-Dear Dr. [Editor's name],
-
-We are pleased to submit our manuscript titled "[Full title]" for
-consideration as a [article type] in [Journal Name].
-
-**Summary (2-3 sentences):**
-[What you did and what you found]
-
-**Significance (2-3 sentences):**
-[Why this matters for the journal's readership]
-
-**Fit statement:**
-[Why this journal specifically]
-
-**Declarations:**
-- This manuscript is original and not under consideration elsewhere
-- All authors have approved the submission
-- [Conflict of interest statement]
-- [Funding acknowledgment]
-
-**Suggested reviewers (if requested):**
-1. [Name, affiliation, email] - Expert in [relevant area]
-2. [Name, affiliation, email] - Expert in [relevant area]
-3. [Name, affiliation, email] - Expert in [relevant area]
-
-**Reviewers to exclude (if any):**
-[Name] - [Brief, professional reason]
-
-We look forward to your response.
-
-Sincerely,
-[Corresponding author name]
-[Title, affiliation]
-[Contact information]
-```
-
-## Preprints and persistent identifiers
-
-### Preprint servers (post a working version, get cited earlier)
-
-Preprints are author-submitted manuscripts posted before formal peer
-review. Most journals now permit (or actively encourage) preprinting;
-verify the target journal's policy before posting if you're unsure.
-
-| Server | Field | Notes |
-|--------|-------|-------|
-| **arXiv** (arxiv.org) | Physics, math, CS, quantitative bio, econ, stats | Oldest, largest; moderation by section. |
-| **SSRN** (ssrn.com) | Social sciences, law, econ, finance | Owned by Elsevier since 2016, some authors prefer SocArXiv as an alternative. |
-| **bioRxiv** (biorxiv.org) | Biology | Cold Spring Harbor Laboratory; widely cited. |
-| **medRxiv** (medrxiv.org) | Health sciences, medicine | Light moderation for safety claims; do not preprint clinical-trial results without preregistration. |
-| **EarthArXiv** | Earth, planetary, environmental sciences | Community-run via the OSF infrastructure. |
-| **PsyArXiv** | Psychology + behavioral sciences | OSF-hosted. |
-| **SocArXiv** | Sociology + social sciences | OSF-hosted; Elsevier-independent alternative to SSRN. |
-| **EngrXiv** | Engineering | OSF-hosted. |
-
-**Why preprint:** Faster timestamp on priority claims, citable months
-before journal acceptance, and broader feedback before final review.
-(The 2026 OSTP Nelson Memo governs immediate public access to the
-*peer-reviewed* version of federally-funded US research at publication,
-it is not a preprint mandate. Preprinting is a separate, voluntary
-choice that complements but doesn't satisfy Nelson Memo compliance.)
-
-### Persistent identifiers, get an ORCID and use DOIs
-
-- **ORCID iD** (orcid.org), Free 16-digit identifier that
-  unambiguously links you across publishers, funders, and institutions.
-  Required by most major journals and funders. Connect it to your
-  CV, manuscripts, datasets, software, and grant applications.
-- **DOI** (doi.org), Persistent identifier for scholarly objects.
-  Assigned automatically by journals at acceptance; you can also mint
-  DOIs for your own datasets, code, posters, and preprints via Zenodo
-  (zenodo.org) or your institutional repository, useful for citing
-  non-journal outputs.
-- **ROR** (ror.org), Persistent identifier for research organizations,
-  used by funders and publishers to disambiguate institutional names.
+- Check the policy of the funder that pays for the work. Do not rely on a summary of the Nelson Memo or Plan S.
+- Confirm who pays an open access charge before you submit.
+- Vet an unknown journal with Think. Check. Submit. and DOAJ.
 
 ## Research ethics
 
@@ -609,12 +396,11 @@ choice that complements but doesn't satisfy Nelson Memo compliance.)
 - [ ] All contributors will meet authorship criteria
 - [ ] Acknowledgments planned for non-author contributors
 - [ ] **CRediT taxonomy** (credit.niso.org) roles assigned for each
-      author, most major journals now require or recommend CRediT,
-      which has 14 standardized contributor roles (Conceptualization,
+      author if the journal uses them. The 14 roles are Conceptualization,
       Methodology, Software, Validation, Formal analysis, Investigation,
       Resources, Data curation, Writing - original draft, Writing -
       review & editing, Visualization, Supervision, Project administration,
-      Funding acquisition).
+      Funding acquisition.
 
 ### Conflicts of interest
 - [ ] Financial conflicts identified
@@ -625,11 +411,11 @@ choice that complements but doesn't satisfy Nelson Memo compliance.)
 - [ ] Analysis plan pre-registered on **OSF** (osf.io) or **AsPredicted**
       (aspredicted.org) before data collection, distinguishes
       confirmatory from exploratory analyses and protects against
-      HARKing. Check whether the target journal accepts **Registered
+      HARKing. OSF still takes registrations, but it stopped creating new
+      OSF Projects in November 2026 (cos.io/osf-changes). Check whether the target journal accepts **Registered
       Reports** (peer review of the design *before* data collection,
-      with in-principle acceptance regardless of results), this format
-      now exists at 350+ journals across psychology, biomedical, and
-      social sciences as of 2026.
+      with in-principle acceptance regardless of results), over 300
+      journals offer this format (cos.io/initiatives/registered-reports).
 - [ ] Code will be shared (consider a GitHub release + Zenodo DOI for
       versioned, citable code archives)
 - [ ] Data will be shared (FAIR principles; institutional repository,
@@ -664,91 +450,15 @@ choice that complements but doesn't satisfy Nelson Memo compliance.)
 - Selective reporting of results
 ```
 
-## AI / LLM use in academic writing
+## AI use in academic writing
 
-LLM-assisted writing is the defining 2024-2026 ethics issue across
-academic publishing. Every major journal, funder, and ethics body has
-issued policy in this window, and policies are still tightening.
-Treat anything below as the floor, not the ceiling: read your target
-journal's current submission guidelines AND your funder's most recent
-policy before submitting.
+Read `references/ai-use.md` before you advise on a policy or write a disclosure. These rules always apply:
 
-### What's universally prohibited (as of 2026)
-
-- **LLM authorship.** ICMJE, COPE, Nature, Science, NEJM, Cell, JAMA,
-  Lancet, and the major university presses all explicitly prohibit
-  listing an LLM (ChatGPT, Claude, Gemini, etc.) as a co-author. LLMs
-  cannot meet the accountability and approval criteria authorship
-  requires. Use the acknowledgments section or a methods/disclosure
-  statement instead, never the author byline.
-- **Generating fabricated citations.** LLMs are well-documented to
-  produce plausible-looking but fabricated DOIs, page numbers, and
-  even author/title combinations that don't exist. Every citation in
-  a manuscript must be verified against the source, the LLM-induced
-  fake-citation rate has been a top retraction trigger since 2023.
-- **Generating data, results, or images.** Synthesizing experimental
-  data, fabricating figures, or using generative AI to "fill in"
-  results that weren't actually obtained is research misconduct under
-  COPE's definition.
-- **Undisclosed substantial use.** Most journals require disclosure
-  of any LLM use beyond trivial spell-check/grammar assistance. Failing
-  to disclose meaningful use can be grounds for retraction.
-
-### What's typically permitted (with disclosure)
-
-- Idea brainstorming and outlining
-- Language polishing and grammar correction
-- Translation of your own writing
-- Code generation for analyses (with explicit testing)
-- Summarization of your own notes or transcripts
-- Generating boilerplate sections (cover letters, IRB language)
-  that you then fact-check and own
-
-### Disclosure language (template)
-
-Most journals want a methods/acknowledgments statement that names the
-tool, version (if available), and what it was used for. Example:
-
-> During the preparation of this work the author(s) used [tool name and exact
-> version, e.g., GPT-5.6 Sol, Claude Opus 5, Gemini 3.7 Flash] in order to
-> [specific use, e.g., language polishing of the introduction; drafting
-> code for the cluster analysis in section 3.2]. After using this tool,
-> the author(s) reviewed and edited the content as needed and take(s)
-> full responsibility for the content of the publication.
-
-Adjust to match the target journal's exact required wording, Elsevier,
-Springer Nature, Wiley, Taylor & Francis, IEEE, and ACM each publish
-their own preferred language.
-
-### Disclosure checklist before submission
-
-- [ ] Read the target journal's AI/LLM policy in the current submission
-      guidelines (policies updated multiple times per year).
-- [ ] Read your funder's policy, some (Wellcome, NSF) have stricter
-      rules than the journal.
-- [ ] Add a disclosure statement using the journal's preferred language.
-- [ ] Verify every citation manually, do not trust LLM output for any
-      DOI, author list, page range, or quoted passage.
-- [ ] Verify every numerical claim, date, and named fact.
-- [ ] Re-read the full manuscript to ensure your voice and argument
-      structure dominate, not the LLM's.
-- [ ] If the LLM was used for code or analysis, re-run with seeds and
-      verify all reported numbers reproduce.
-
-### Detection tools (limited reliability)
-
-GPTZero, Turnitin AI Detection, Originality.ai, and similar tools have
-documented high false-positive rates against non-native-English writers
-and against legitimately human-written technical text, and high false-
-negative rates against current models with light editing. **Pangram
-Labs** (pangram.com) has published more rigorous benchmarks and tends
-to outperform the older detectors at roughly equivalent settings, but
-is still not a definitive arbiter and shares the same fundamental
-limits when authors edit LLM output substantially. Detection output
-should never be the sole basis for a misconduct finding; journals that
-rely on it as a gatekeeping signal are increasingly walking that back.
-Treat detector results as a flag for follow-up discussion with the
-author, not as evidence on their own.
+- Do not list a model as an author.
+- Open every citation that a model suggested. Do not cite a source that you could not find.
+- Do not let a model supply data, results or images that the research did not produce.
+- Record the tool, version, dates and use while you work, then disclose in the journal's own wording.
+- If the user prepares an NIH application, warn that NIH does not consider applications that AI substantially developed.
 
 ## Productivity and workflow
 
@@ -783,12 +493,12 @@ author, not as evidence on their own.
 
 | Purpose | Tools |
 |---------|-------|
-| Reference management | Zotero (recommended; open source, syncs across devices), Paperpile (web-first, Google Docs integration), EndNote, Citavi. **Note on Mendeley:** Elsevier announced an end to Mendeley Desktop downloads in September 2022, then later restored availability. Mendeley Desktop remains legacy software with no further feature development; the Mendeley Reference Manager (web/cloud) is the actively maintained product. New users are better served by Zotero or Paperpile. |
+| Reference management | Zotero (recommended: open source, syncs across devices), Paperpile (web, Google Docs integration), EndNote, Citavi, Mendeley Reference Manager. The older Mendeley Desktop no longer gets updates |
 | Writing | Scrivener, Overleaf (LaTeX collaboration), Word, Typst (newer LaTeX alternative) |
-| Collaboration | Google Docs, Overleaf, Hedgedoc |
+| Collaboration | Google Docs, Overleaf, HedgeDoc |
 | Version control | Git / GitHub / GitLab (true version control). **Word's Track Changes is collaborative editing, not version control**, it lacks branching, merging, history rewrite, and atomic commits. |
 | Task management | Todoist, Notion, Trello |
 | Focus | Forest, Freedom, Cold Turkey |
 | Analysis | R, Python, SPSS, Stata, NVivo, Julia |
 | Visualization | R/ggplot2, Python/matplotlib + plotly, Observable, Tableau |
-| LLM-assisted writing | See "AI / LLM use in academic writing" section above for disclosure requirements before using any of these. |
+| AI writing tools | Read `references/ai-use.md` first |
