@@ -35,6 +35,7 @@ printf 'git dir:  %s\ncommon:   %s\nworktree: %s\nbranch:   %s\n' \
   "$GIT_DIR" "$GIT_COMMON" "$(git rev-parse --show-toplevel)" "$(git branch --show-current)"
 git worktree list --porcelain | head -1   # the main checkout
 git status --porcelain -uall
+git status --porcelain --ignored | grep '^!!'
 find .superpowers -type f ! -name .gitignore 2>/dev/null
 ```
 
@@ -42,7 +43,7 @@ Write these values down. Step 5 runs from another directory.
 
 - **The two directories differ:** You are in a linked worktree.
 - **The branch line is empty:** This is a detached HEAD, which the client manages. Offer only options 2 and 3, and do not remove the workspace.
-- **`git status` or `find` prints files:** They exist only here. `git worktree remove` refuses to run for the `git status` files, but it deletes ignored files, such as the logs in `.superpowers/`, without a warning. You may delete the journal or workspace of the plan you just finished, after its rulings and deferred findings are in the pull request or your final message. Everything else needs a decision.
+- **One of the last three commands prints files:** They exist only here. `git worktree remove` refuses to run for the files from the first command, but it deletes ignored files (the `!!` lines), such as `.env.local`, a local database, or the logs in `.superpowers/`, without a warning. You may ignore directories that an install or a build creates again, such as `node_modules/`. You may delete the journal or workspace of the plan you just finished, after its rulings and deferred findings are in the pull request or your final message. Everything else needs a decision.
 
 ## Step 3: Determine the base branch
 
@@ -131,7 +132,7 @@ Do this only after a local merge, a confirmed discard, or a merged PR.
 
 - **Normal checkout:** There is no worktree to remove.
 - **A native tool made the worktree:** Use that tool's exit or remove action (in Claude Code: `ExitWorktree`).
-- **The worktree is under `.worktrees/`, `worktrees/`, or the directory your instructions name:** Run Step 2's two file checks again. When they print nothing that needs a decision, run this from the main checkout:
+- **The worktree is under `.worktrees/`, `worktrees/`, or the directory your instructions name:** Run Step 2's three file checks again. When they print nothing that needs a decision, run this from the main checkout:
 
 ```bash
 git worktree remove <worktree-path>

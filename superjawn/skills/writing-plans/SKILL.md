@@ -20,6 +20,7 @@ A plan is the set of decisions that the implementer cannot make alone. Write it 
 
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
+- Commit the plan by path: `git add -- "<path>" && git commit -m "<message>" -- "<path>"`. The execution skills can start a new worktree, and an uncommitted plan is not in it.
 
 ## Scope Check
 
