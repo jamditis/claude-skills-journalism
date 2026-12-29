@@ -42,13 +42,13 @@ def test_other_commands_pass(repo, command):
     assert run(repo, command) is None
 
 
-def test_plain_commit_shows_only_staged_changes(repo):
+def test_staged_and_unstaged_changes_are_labelled(repo):
     (repo / "other.txt").write_text("staged\n")
     git(repo, "add", ".")
     (repo / "rules.txt").write_text("Do not push to main.\nunstaged\n")
     output = run(repo, 'git commit -m "All about -a" 2>&1')
-    assert "+staged" in output["additionalContext"]
-    assert "+unstaged" not in output["additionalContext"]
+    staged, unstaged = output["additionalContext"].split("Unstaged changes (they may not be in this commit):")
+    assert "+staged" in staged and "+unstaged" in unstaged
     assert "permissionDecision" not in output
 
 
@@ -56,8 +56,9 @@ def test_plain_commit_shows_only_staged_changes(repo):
     "git commit -am 'Change'", "git commit -am x 2>&1 | tail -5", "git commit -am x > /dev/null",
     'cd "$REPO" && git commit -am x', "git commit -aF - <<'EOF'\nmessage\nEOF",
     "git add -A && git commit -m \"$(cat <<'EOF'\nFix the \"old cache\" bug\nEOF\n)\"", "git commit --all -m x", "git commit other.txt -m x",
+    "git commit --pathspec-from-file=paths -m x", "cd . > /dev/null && git commit -am x",
     "git add -A && git commit -m x", "git add . \ngit commit -m \"$(cat <<'EOF'\nDon't \"stop\"\nEOF\n)\""])
-def test_commits_that_reach_past_the_index(repo, command):
+def test_commit_forms_show_unstaged_changes(repo, command):
     (repo / "other.txt").write_text("two\n")
     assert "+two" in run(repo, command)["additionalContext"]
 
@@ -94,9 +95,11 @@ def test_staged_removal_that_the_working_tree_hides(repo):
     git(repo, "add", "rules.txt")
     (repo / "rules.txt").write_text("keep\nDo not push to main.\n")
     (repo / "other.txt").write_text("two\n")
-    output = run(repo, "git add other.txt && git commit -m x")
-    assert output["permissionDecision"] == "ask"
-    assert "+two" in output["additionalContext"]
+    for command in ("git add other.txt && git commit -m x",
+                    "git commit -m \"$(cat <<'EOF'\nFix the \"old cache\" bug\nEOF\n)\""):
+        output = run(repo, command)
+        assert output["permissionDecision"] == "ask"
+        assert "+two" in output["additionalContext"]
 
 
 def test_removal_in_the_same_command_is_named(repo):

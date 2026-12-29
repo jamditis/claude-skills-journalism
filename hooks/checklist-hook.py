@@ -82,8 +82,9 @@ def build_output(hook_file, payload):
     if event == "PostToolUse":
         tool_input = payload.get("tool_input") or {}
         file_path = tool_input.get("file_path", "")
-        written = tool_input.get("content") or tool_input.get("new_string") or ""
-        if not is_copy(file_path) or not re.search(meta.get("content_pattern", ""), written, re.M):
+        # The old text counts too: an edit can delete the alt text of an image.
+        changed = "\n".join(tool_input.get(key) or "" for key in ("content", "old_string", "new_string"))
+        if not is_copy(file_path) or not re.search(meta.get("content_pattern", ""), changed, re.M):
             return None
         note = (f"{meta['name']} applies to the change in {file_path}. {follow} "
                 "Report real findings only; say nothing if there are none.")

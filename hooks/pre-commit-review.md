@@ -3,34 +3,27 @@ name: pre-commit-review
 event: PreToolUse
 tools:
   - Bash
-description: Show Claude the diff of each commit with a short checklist, and ask the user before a commit that removes a safety rule
+description: Show Claude the changes at each commit with a short checklist, and ask the user first when a change removes a safety rule
 ---
 
 # Pre-commit review
 
-When Claude runs `git commit`, this hook gives it the diff that the commit captures and a short checklist. Reading the diff is the cheapest place to catch an accidental deletion, a leftover debug line, or a removed guardrail.
+When Claude runs `git commit`, this hook gives it the staged and unstaged changes and a short checklist. Reading the diff is the cheapest place to catch an accidental deletion, a leftover debug line, or a removed guardrail.
 
 ## When it runs
 
 On a `Bash` tool call that runs `git commit`, also after `cd`, `git -C`, or `&&`. Every other command passes without output.
 
-The hook reads the diff that the command will commit:
+The hook shows the staged changes and the unstaged changes to tracked files, under separate labels. It does not work out which of the unstaged changes the command takes, so some of them may not be in the commit.
 
-| Command | Diff |
-|---|---|
-| `git commit` | Staged changes |
-| `git commit -a` | Staged and unstaged changes to tracked files |
-| `git commit <path>` | Staged and unstaged changes to all tracked files |
-| `git add ... && git commit` | The same, and a list of untracked files |
-
-The last two can show more than the commit takes, because the hook runs before Git changes anything. For the same reason, a `git rm` or `git mv` in the same command is listed by name, without its content, and does not trigger the question below. Run it as a separate command first to get the full review.
+The hook runs before Git changes anything. When the same command runs `git add`, `git rm`, or `git mv` first, the hook lists that step and the untracked files by name. A removal by `git rm` in the same command does not trigger the question below. Run it as a separate command first to get the full review.
 
 A diff over 200 lines is cut, with its full length noted. An amended commit shows only the new changes.
 
 ## What happens
 
 - **An ordinary commit proceeds.** Claude Code delivers the diff together with the result of the command, so Claude reads it after a local commit and before a push. If something is wrong, Claude tells you and corrects it.
-- **A commit that removes a safety rule asks you first.** The hook looks for removed lines with words such as "no exceptions", "mandatory", "must not", or "do not push", and shows them to you. A line that only moved does not count.
+- **A removed safety rule asks you first.** The hook looks for removed lines, staged or unstaged, with words such as "no exceptions", "mandatory", "must not", or "do not push", and shows them to you. A line that only moved does not count.
 
 The checklist:
 

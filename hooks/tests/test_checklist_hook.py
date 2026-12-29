@@ -71,6 +71,12 @@ def test_content_filter():
     assert "archive-reminder" in context(run("archive-reminder", edit))
 
 
+def test_edit_that_deletes_alt_text():
+    edit = {"hook_event_name": "PostToolUse", "tool_name": "Edit", "tool_input": {
+        "file_path": "/work/story.html", "old_string": ' alt="The mayor at the hearing"', "new_string": ""}}
+    assert "accessibility-check" in context(run("accessibility-check", edit))
+
+
 @pytest.mark.parametrize("text, name, fires", [
     ("The page is broken", "bug-report-detector", True),
     ("The app crashes when I save", "bug-report-detector", True),

@@ -3,7 +3,7 @@ name: accessibility-check
 description: Check for alt text, heading structure, and accessibility in content
 event: PostToolUse
 tools: [Write, Edit]
-content_pattern: '!\[|\]\(|^#|<(img|a|h[1-6]|table|video|audio)\b'
+content_pattern: '!\[|\]\(|^#|<(img|a|h[1-6]|table|video|audio)\b|\b(alt|lang|role|aria-[a-z]+)='
 ---
 
 # Accessibility check hook
