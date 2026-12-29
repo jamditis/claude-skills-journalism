@@ -67,8 +67,15 @@ def spawn_session(cfg, prompt, log_path):
     cmd = [
         "timeout", "--foreground", "--kill-after=30", str(hard),
         cfg["machine"]["agent_cli"],
-        "--dangerously-skip-permissions",   # unattended: no interactive approvals
         "-p",                                # prompt mode; we pipe the prompt in on stdin (check your CLI reads it there)
+        # These flags are for Claude Code. In auto mode a classifier checks each
+        # action, and nobody is there to answer a prompt, so anything that would
+        # prompt is denied. Use --dangerously-skip-permissions only inside a
+        # container or VM: https://code.claude.com/docs/en/permission-modes
+        "--permission-mode", "auto", "--permission-prompts", "none",
+        # The default text output is written when the turn ends, so monitor() would
+        # see an idle log during long work. stream-json writes a line per event.
+        "--output-format", "stream-json", "--verbose",
     ]
     log = open(log_path, "wb")
     proc = subprocess.Popen(

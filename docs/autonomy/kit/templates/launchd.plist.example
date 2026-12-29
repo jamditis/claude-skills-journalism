@@ -5,8 +5,9 @@
   Install:
     1. Edit the paths and the hours below.
     2. Save as ~/Library/LaunchAgents/tech.autonomy.wake.plist
-    3. launchctl load ~/Library/LaunchAgents/tech.autonomy.wake.plist
-    4. Check:  launchctl list | grep autonomy
+    3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/tech.autonomy.wake.plist
+    4. Check:  launchctl print gui/$(id -u)/tech.autonomy.wake
+    To unload it: launchctl bootout gui/$(id -u)/tech.autonomy.wake
 
   StartCalendarInterval takes an array of times. One <dict> per hour you want a
   wake. The block below covers 7am-7pm; add or remove <dict>s to change the
@@ -18,7 +19,7 @@
 
   Untested as of this version. The Linux path is the one that's been run end to
   end; this plist is reasoned from the same design but not yet verified. Load it,
-  confirm `launchctl list | grep autonomy` shows it, and watch one wake finish
+  confirm that `launchctl print` shows it, and watch one wake finish
   before you rely on it.
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
