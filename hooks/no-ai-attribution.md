@@ -53,7 +53,7 @@ The hook's job is to stop AI attribution from entering the record by accident, t
 - **A `pushd`/`popd` directory change.** `pushd repo && git commit -F MSG` changes the working directory the way `cd` does, but only `cd` is tracked, so a relative message file in the pushed directory is missed (it still blocks if a same-named file in the payload's own directory carries a byline).
 - **Identity inherited from the ambient environment.** A `GIT_AUTHOR_NAME`/`GIT_COMMITTER_NAME` already exported in the process before the hook runs is inherited by a plain `git commit`, but the identity check reads the assignments in the command string, not the process environment, so an identity set entirely outside the command is not seen.
 
-These share a shape. Each takes a deliberately unusual construction, or reads state that lives outside the command string; neither is a form an assistant emits or a normal script writes. They are covered in depth by the layers around this hook: the fleet's global commit guard, the human reading every diff, and the PR review gate. This hook closes the accidental path; those close the deliberate one.
+These share a shape. Each takes a deliberately unusual construction, or reads state that lives outside the command string; neither is a form an assistant emits or a normal script writes. They are covered in depth by the layers around this hook: any guard that your organization runs on its server, the human reading every diff, and the PR review gate. This hook closes the accidental path; those close the deliberate one.
 
 ## What it flags
 
@@ -87,6 +87,30 @@ The executable is [`no-ai-attribution.py`](no-ai-attribution.py), a stdlib-only 
 - uses two detectors for the two kinds of surface. Free prose (message, body, title, a named file's contents) goes through a nuanced check that fires on an attribution phrase, the emoji byline, a `Co-Authored-By` line, or a `Claude-Session:` URL trailer, but not a bare tool mention or component heading. Authorship fields (`--author`, `--trailer`, and a `Co-Authored-By` value) go through a strict check where any tool or bot token blocks.
 
 It fails open: a payload it cannot read (malformed JSON, empty stdin, a non-Bash tool, a command with unbalanced quotes it cannot tokenize, or a named file it cannot open) allows the action rather than wedging the session. It never silently disables itself, though. An unexpected internal error is written to stderr before it allows. The contract is pinned by `hooks/tests/test_no_ai_attribution.py`: the commands that must block, the ones that must pass, and the fail-open cases.
+
+Copy the script to a folder such as `~/.claude/hooks/`, then merge this into `~/.claude/settings.json` with the real path. On Windows, set `command` to `py`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["/absolute/path/to/hooks/no-ai-attribution.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Claude Code adds its own attribution by default. To stop it at the source, also set `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` in the same file.
 
 ## Blocking vs advisory
 

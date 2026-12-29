@@ -9,11 +9,38 @@ tools: [Write, Edit]
 
 After writing or editing journalism content, scan for unattributed information that requires sources.
 
-## When this hook fires
+## When it runs
 
-- After `Write` tool creates or overwrites a file
-- After `Edit` tool modifies a file
-- Only for text files containing journalism content (.md, .txt, .html)
+After Claude writes or edits a `.md`, `.txt`, or `.html` file. The script skips project documents such as `README.md` and `AGENTS.md`, and tool folders such as `.git` and `node_modules`.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/source-attribution-check.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to detect
 

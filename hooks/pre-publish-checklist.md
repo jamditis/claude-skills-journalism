@@ -1,6 +1,6 @@
 ---
 name: pre-publish-checklist
-description: Remind about verification, legal review, and publication checks before completing journalism tasks
+description: Remind the user about verification, legal review, and publication checks after Claude edits copy
 event: Stop
 ---
 
@@ -8,21 +8,39 @@ event: Stop
 
 When completing a task that appears to involve journalism content ready for publication, display a reminder checklist.
 
-## When this hook fires
+## When it runs
 
-- At the `Stop` event (when Claude completes a task)
-- Only when the task involved creating or editing journalism content
-- Content indicators: articles, stories, press releases, fact-checks, news briefs
+When Claude ends a turn in which it wrote or edited copy: a `.md`, `.txt`, or `.html` file that is not a project document such as `README.md`. It shows you a one-line reminder with the path of this file. It does not start another turn.
 
-## Detection criteria
+## Set it up
 
-Trigger this checklist when the session included:
-- Writing/editing .md or .html files with journalism content
-- References to "publish," "post," "release," "file" in task context
-- Content that looks like news articles (ledes, quotes, attribution)
-- Fact-check articles or verification work
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
 
-## Checklist to display
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/pre-publish-checklist.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It reads the session transcript on your computer to find the edited file.
+
+## Checklist
 
 ```
 📋 Pre-publish checklist
@@ -67,28 +85,6 @@ Before publication, verify:
 
 This is a reminder, not a blocker. Use your judgment.
 ```
-
-## Output format
-
-Display the checklist as a callout at the end of the response:
-
-```
----
-📋 **Pre-publish reminder**
-
-[Checklist above]
-
-Ready to publish? Make sure you've checked these items.
----
-```
-
-## Skip conditions
-
-Skip this checklist when:
-- Task was clearly not journalism (code, config, data processing)
-- Task was research/exploration only, not content creation
-- Content is clearly internal (notes, plans, outlines)
-- User explicitly said this is a draft/not for publication
 
 ## Non-blocking
 

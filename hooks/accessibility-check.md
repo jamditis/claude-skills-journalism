@@ -3,17 +3,45 @@ name: accessibility-check
 description: Check for alt text, heading structure, and accessibility in content
 event: PostToolUse
 tools: [Write, Edit]
+content_pattern: '!\[|\]\(|^#|<(img|a|h[1-6]|table|video|audio)\b'
 ---
 
 # Accessibility check hook
 
 After writing content, check for accessibility issues that would exclude readers with disabilities.
 
-## When this hook fires
+## When it runs
 
-- After `Write` tool creates content with images or complex structure
-- After `Edit` tool adds media or formatting
-- When content includes HTML, Markdown with images, or data visualizations
+After Claude writes or edits a `.md`, `.txt`, or `.html` file. The script skips project documents such as `README.md` and `AGENTS.md`, and tool folders such as `.git` and `node_modules`.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/accessibility-check.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to check
 
@@ -27,11 +55,14 @@ After writing content, check for accessibility issues that would exclude readers
 ✅ <img src="photo.jpg" alt="Chart showing crime rates declining 15% from 2020 to 2024">
 ```
 
-### Decorative images not marked
+### Decorative images
+
+Markdown has no separate mark for a decorative image. `![](border.png)` becomes an empty `alt` in most renderers; use HTML when it must be certain.
 
 ```markdown
-✅ ![](decorative-border.png){aria-hidden="true"}
-✅ <img src="icon.svg" alt="" role="presentation">
+❌ <img src="border.png" alt="decorative border">
+
+✅ <img src="border.png" alt="">
 ```
 
 ### Heading hierarchy
@@ -138,7 +169,7 @@ Good alt text for journalism:
 
 ## Non-blocking
 
-This hook flags issues but doesn't prevent publication. Prioritize fixes based on impact, missing alt text on key images is more critical than minor heading issues.
+This hook flags issues but doesn't prevent publication. Fix the most harmful issues first, such as missing alt text on a key image before a small heading issue.
 
 ## Skip conditions
 

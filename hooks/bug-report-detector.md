@@ -7,32 +7,53 @@ match_patterns:
   - "broken"
   - "not working"
   - "doesn't work"
+  - "fails"
   - "failed"
   - "failing"
   - "error"
   - "crash"
   - "fix"
-  - "issue"
-  - "problem"
-  - "wrong"
-  - "unexpected"
 ---
 
 # Bug report detection
 
 When the user's message suggests they are reporting a bug or asking for a fix, remind Claude to establish the failure with evidence before it changes code.
 
-## Detection criteria
+## When it runs
 
-The user message likely describes a bug if it contains:
-- Direct bug language: "bug", "broken", "not working", "crash", "error"
-- Fix requests: "fix", "repair", "solve", "resolve"
-- Problem descriptions: "issue", "problem", "wrong", "unexpected behavior"
-- Failure indicators: "fails", "failing", "failed", "doesn't work"
+When a prompt contains one of the `match_patterns` above.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/bug-report-detector.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## Response
 
-When a bug report is detected, prepend this reminder to Claude's context:
+First check that the message reports a fault. Words such as "error" and "fix" also appear in ordinary editing requests; if that is the case, ignore this hook. Otherwise:
 
 ---
 

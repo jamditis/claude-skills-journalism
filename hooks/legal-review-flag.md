@@ -9,11 +9,38 @@ tools: [Write, Edit]
 
 After writing content, flag statements that may carry legal risk and should be reviewed before publication.
 
-## When this hook fires
+## When it runs
 
-- After `Write` tool creates content with potentially risky claims
-- After `Edit` tool adds allegations or accusations
-- When content discusses legal matters, accusations, or private information
+After Claude writes or edits a `.md`, `.txt`, or `.html` file. The script skips project documents such as `README.md` and `AGENTS.md`, and tool folders such as `.git` and `node_modules`.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/legal-review-flag.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to flag
 
@@ -94,12 +121,12 @@ Consider legal review before publication for flagged items.
 
 ## Defense reminders
 
-When flagging, remind of defamation defenses:
+This is a prompt for a lawyer or editor, not legal advice. The usual defenses in the United States are below; other countries differ, and some put the burden of proof on the publisher.
 
-- **Truth**: The statement is provably true
-- **Privilege**: Fair report of official proceedings
-- **Opinion**: Clearly labeled as opinion, not fact
-- **Public figure**: Higher bar for public officials/figures
+- **Truth**: The statement is substantially true, and you can show it
+- **Fair report**: An accurate and fair account of an official proceeding or record, with attribution
+- **Opinion**: It does not state or imply a false fact. The label "opinion" alone does not protect a statement
+- **Public figure**: A public official or figure must prove actual malice, which means knowledge that the statement was false or reckless disregard for the truth
 
 ## Non-blocking
 
@@ -109,6 +136,4 @@ This hook flags for review but doesn't prevent publication. Journalists and edit
 
 Skip for:
 - Clearly fictional content
-- Historical figures (deceased, generally)
 - Content about the writer themselves
-- Quotes from official court documents (privileged)
