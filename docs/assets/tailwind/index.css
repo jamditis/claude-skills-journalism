@@ -1088,6 +1088,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(124 58 237 / var(--tw-text-opacity, 1));
 }
+.text-\[\#92400e\] {
+  --tw-text-opacity: 1;
+  color: rgb(146 64 14 / var(--tw-text-opacity, 1));
+}
 .text-\[\#9a3c00\] {
   --tw-text-opacity: 1;
   color: rgb(154 60 0 / var(--tw-text-opacity, 1));
