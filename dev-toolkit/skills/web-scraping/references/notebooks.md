@@ -27,9 +27,8 @@ async def render(url: str) -> ScrapingResult | None:
                 raise AccessDeniedError(f'HTTP {response.status}')
             validate_public_url(page.url)
             await page.wait_for_function(
-                'min => document.body.innerText.length >= min', arg=MIN_TEXT, timeout=15_000)
-            content = await page.evaluate(
-                "() => (document.querySelector('article, main') ?? document.body).innerText")
+                f'min => {RENDERED_TEXT}.length >= min', arg=MIN_TEXT, timeout=15_000)
+            content = await page.evaluate(f'() => {RENDERED_TEXT}')
             return ScrapingResult(content, await page.title(), 'playwright')
     except AccessDeniedError:
         raise

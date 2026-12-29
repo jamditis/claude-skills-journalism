@@ -59,7 +59,7 @@ Put project rules in [`AGENTS.md`](https://agents.md/), which most coding agents
 
 | Tool | Reads `AGENTS.md` | Its own files |
 |---|---|---|
-| [Claude Code](https://code.claude.com/docs/en/memory) | Yes, from 2.1.277, when no `CLAUDE.md` or `CLAUDE.local.md` applies | `CLAUDE.md`, `.claude/rules/*.md` |
+| [Claude Code](https://code.claude.com/docs/en/memory) | Yes, from 2.1.281, when no `CLAUDE.md` or `CLAUDE.local.md` applies | `CLAUDE.md`, `.claude/rules/*.md` |
 | [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | Yes | `AGENTS.override.md` |
 | Cursor | Yes | `.cursor/rules/*.mdc` |
 | [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) | Yes | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` |

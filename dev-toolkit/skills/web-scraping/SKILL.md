@@ -93,6 +93,7 @@ STOP_STATUS_CODES = {401, 403, 429}
 MAX_REDIRECTS = 5
 MAX_BYTES = 10_000_000
 MIN_TEXT = 100
+RENDERED_TEXT = "(document.querySelector('article, main') ?? document.body).innerText"
 HEADERS = {
     'User-Agent': 'ResearchScraper/1.0 (+https://example.org/contact)',
     'Accept': 'text/html,application/xhtml+xml',
@@ -201,9 +202,8 @@ class PlaywrightScraper(Scraper):
                     raise AccessDeniedError(f'HTTP {response.status}')
                 validate_public_url(page.url)
                 page.wait_for_function(
-                    'min => document.body.innerText.length >= min', arg=MIN_TEXT, timeout=15_000)
-                content = page.evaluate(
-                    "() => (document.querySelector('article, main') ?? document.body).innerText")
+                    f'min => {RENDERED_TEXT}.length >= min', arg=MIN_TEXT, timeout=15_000)
+                content = page.evaluate(f'() => {RENDERED_TEXT}')
                 return ScrapingResult(content, page.title(), 'playwright')
         except AccessDeniedError:
             raise

@@ -158,6 +158,7 @@ def run(records: Iterable[dict], process: Callable[[dict], dict], store: Store) 
             continue
         try:
             store.save(record['id'], data=process(record))
+            done.add(record['id'])          # The input can repeat an ID
         except Exception as error:
             log.exception('Record %s failed', record['id'])
             store.save(record['id'], error=f'{type(error).__name__}: {error}')
@@ -190,8 +191,8 @@ import asyncio
 import httpx
 
 
-async def fetch_many(urls: list[str], concurrency: int = 5) -> dict[str, str | httpx.HTTPError]:
-    results: dict[str, str | httpx.HTTPError] = {}
+async def fetch_many(urls: list[str], concurrency: int = 5) -> dict[str, str | Exception]:
+    results: dict[str, str | Exception] = {}
     slots = asyncio.Semaphore(concurrency)
 
     async with httpx.AsyncClient(timeout=30) as client, asyncio.TaskGroup() as tasks:
@@ -202,7 +203,7 @@ async def fetch_many(urls: list[str], concurrency: int = 5) -> dict[str, str | h
                     response = await client.get(url)
                     response.raise_for_status()
                     results[url] = response.text
-                except httpx.HTTPError as error:
+                except (httpx.HTTPError, httpx.InvalidURL) as error:
                     results[url] = error
 
         for url in urls:

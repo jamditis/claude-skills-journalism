@@ -58,13 +58,19 @@ publish:
 
 Gatekeeper blocks a downloaded app that is not signed with a Developer ID certificate and notarized.
 
-`mac.notarize` is a boolean. When it is not set, electron-builder notarizes only if it finds credentials. Set it to `true` in a release build, so that missing credentials fail the build. An older configuration with `notarize: { teamId: ... }` is no longer valid.
+`mac.notarize` is a boolean. When it is not set, electron-builder notarizes only if it finds credentials. electron-builder 26 only warns when the credentials are missing, even with `true`, and still writes the app. Version 27 makes them mandatory. An older configuration with `notarize: { teamId: ... }` is no longer valid.
 
 Supply one set of credentials through the environment:
 
 - `APPLE_API_KEY`, `APPLE_API_KEY_ID`, and `APPLE_API_ISSUER`. electron-builder recommends this App Store Connect API key.
 - `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID`.
 - `APPLE_KEYCHAIN` and `APPLE_KEYCHAIN_PROFILE`.
+
+Check the result before you upload it. This command fails when the app has no notarization ticket:
+
+```bash
+xcrun stapler validate "dist/mac-arm64/My App.app"
+```
 
 ## Windows
 

@@ -70,8 +70,13 @@ recorder.start();
 const { desktopCapturer, session } = require('electron');
 
 session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
-  const sources = await desktopCapturer.getSources({ types: ['screen', 'window'] });
-  const chosen = await askUserToChoose(sources);
+  let chosen = null;
+  try {
+    const sources = await desktopCapturer.getSources({ types: ['screen', 'window'] });
+    chosen = await askUserToChoose(sources);
+  } catch (error) {
+    console.error('No capture source', error);   // Also when the user cancels the Linux picker
+  }
   callback(chosen ? { video: chosen } : null);   // null refuses the request
 });
 ```

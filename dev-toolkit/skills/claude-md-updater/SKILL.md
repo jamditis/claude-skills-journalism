@@ -15,7 +15,7 @@ Resolve the target before drafting:
 4. If neither exists, create `AGENTS.md`.
 5. In a subdirectory with its own instruction file, put a rule that applies only there in that file.
 
-Claude Code 2.1.277 and later [reads `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) when there is no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working directory or above it. Propose a one-line `CLAUDE.md` that contains `@AGENTS.md` only if someone on the project uses an older version, keeps a `CLAUDE.local.md`, or has a `CLAUDE.md` in a parent directory.
+Claude Code 2.1.281 and later [reads `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) when there is no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working directory or above it. Propose a one-line `CLAUDE.md` that contains `@AGENTS.md` only if someone on the project uses an older version, keeps a `CLAUDE.local.md`, or has a `CLAUDE.md` in a parent directory.
 
 ## What to look for
 
