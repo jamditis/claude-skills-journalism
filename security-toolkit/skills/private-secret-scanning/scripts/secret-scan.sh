@@ -267,6 +267,13 @@ cmd_install_hooks() {
   root="$(repo_root)"
   hooks="$(git -C "$root" rev-parse --git-path hooks)"
   [[ "$hooks" = /* ]] || hooks="$root/$hooks"
+  # A global core.hooksPath applies to every repository on the machine, so
+  # writing there would change all of them.
+  local global_hooks
+  global_hooks="$(git config --global --path --get core.hooksPath || git config --system --path --get core.hooksPath || true)"
+  if [[ -n "$global_hooks" && "${hooks%/}" = "${global_hooks%/}" ]]; then
+    die "core.hooksPath is set outside this repository ($hooks). Hooks there run for every repository; add calls to $SCRIPT_PATH staged and $SCRIPT_PATH push yourself, or set core.hooksPath in this repository"
+  fi
   mkdir -p "$hooks"
   for hook in pre-commit pre-push; do
     if [[ -e "$hooks/$hook" ]] && ! grep -q "$HOOK_MARKER" "$hooks/$hook"; then
@@ -286,6 +293,10 @@ cmd_self_test() {
   local work fails=0
   work="$(mktemp -d)"
   CLEANUP+=("$work")
+  # Ignore the user's git settings. A global core.hooksPath would otherwise
+  # receive the test hooks, and those point at a script deleted on exit.
+  export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_SYSTEM=/dev/null
+  : > "$GIT_CONFIG_GLOBAL"
   # Build a synthetic AWS-style key at run time so no literal secret is
   # stored in this repository.
   local fake="AKIA" alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567" _
@@ -437,6 +448,11 @@ cmd_self_test() {
   git -C "$work/oddhooks" add README.md
   expect 0 "hooks work when the script path has spaces, \$ and quotes" \
     git -C "$work/oddhooks" commit -qm "clean change"
+
+  new_repo "$work/globalhooks"
+  printf '[core]\n\thooksPath = %s\n' "$work/shared-hooks" > "$work/shared.gitconfig"
+  expect 2 "a global core.hooksPath is refused, not written to" \
+    env GIT_CONFIG_GLOBAL="$work/shared.gitconfig" bash -c "cd '$work/globalhooks' && '$SCRIPT_PATH' install-hooks"
 
   new_repo "$work/hooks"
   (cd "$work/hooks" && "$SCRIPT_PATH" install-hooks >/dev/null)

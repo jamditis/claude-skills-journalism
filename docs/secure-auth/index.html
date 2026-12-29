@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Secure authentication implementation patterns. Use when implementing user login, registration, password reset, session management, JWT authentication, OAuth, MFA, or passkeys. Provides production-ready patterns aligned with NIST SP 800-63B-4, OWASP 2026 cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.">
+    <meta name="description" content="Secure authentication implementation patterns. Use when implementing user login, registration, password reset, session management, JWT authentication, OAuth, MFA, or passkeys. Provides production-ready patterns aligned with NIST SP 800-63B-4, OWASP cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.">
     <title>Secure auth - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/secure-auth.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Secure auth - Agent skills for journalism">
-    <meta property="og:description" content="Secure authentication implementation patterns. Use when implementing user login, registration, password reset, session management, JWT authentication, OAuth, MFA, or passkeys. Provides production-ready patterns aligned with NIST SP 800-63B-4, OWASP 2026 cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.">
+    <meta property="og:description" content="Secure authentication implementation patterns. Use when implementing user login, registration, password reset, session management, JWT authentication, OAuth, MFA, or passkeys. Provides production-ready patterns aligned with NIST SP 800-63B-4, OWASP cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/secure-auth/">
     <meta property="og:image" content="https://skills.amditis.tech/secure-auth/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Secure auth - Agent skills for journalism">
-    <meta name="twitter:description" content="Secure authentication implementation patterns. Use when implementing user login, registration, password reset, session management, JWT authentication, OAuth, MFA, or passkeys. Provides production-ready patterns aligned with NIST SP 800-63B-4, OWASP 2026 cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.">
+    <meta name="twitter:description" content="Secure authentication implementation patterns. Use when implementing user login, registration, password reset, session management, JWT authentication, OAuth, MFA, or passkeys. Provides production-ready patterns aligned with NIST SP 800-63B-4, OWASP cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.">
     <meta name="twitter:image" content="https://skills.amditis.tech/secure-auth/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -162,7 +162,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-08-21T14:21:06-04:00" data-updated-slug="secure-auth">Updated <time datetime="2026-08-21T14:21:06-04:00">Aug 21, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
-                Production-ready authentication patterns aligned with NIST SP 800-63B-4, OWASP 2026 cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.
+                Production-ready authentication patterns aligned with NIST SP 800-63B-4, OWASP cheat sheets, OAuth 2.1, and WebAuthn L3, with breach-driven lessons.
             </p>
         </div>
             <p class="relative z-10 max-w-6xl mx-auto px-6 pt-6 text-sm text-white">
@@ -223,8 +223,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <p class="text-sm text-clay/70">Server-side Google OAuth with CSRF state parameter, token exchange, and user creation.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
-                    <h3 class="font-semibold mb-2">Multi-factor auth (TOTP)</h3>
-                    <p class="text-sm text-clay/70">QR code generation, secret storage, verification with time window tolerance.</p>
+                    <h3 class="font-semibold mb-2">Passkeys and multi-factor auth</h3>
+                    <p class="text-sm text-clay/70">WebAuthn registration and sign-in, plus TOTP setup with codes that work only once.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Rate limiting</h3>
@@ -276,7 +276,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-3">Password storage</h3>
                     <ul class="text-sm text-clay/70 space-y-1">
-                        <li>Using bcrypt/scrypt/Argon2 with cost factor 12+</li>
+                        <li>Using argon2id with an OWASP profile (bcrypt only on legacy systems)</li>
                         <li>Never storing plain text passwords</li>
                         <li>Never logging passwords</li>
                     </ul>

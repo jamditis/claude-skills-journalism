@@ -5,48 +5,19 @@ description: API hardening for Express, FastAPI, and serverless. Use for rate li
 
 # API hardening
 
-Defense-in-depth patterns for protecting APIs from abuse, injection attacks, and data leakage. Recipes are oriented around the OWASP API Security Top 10:2023 and were last verified on 2026-05-08.
+Defense-in-depth patterns for protecting APIs from abuse, injection attacks, and data leakage. Recipes are oriented around the OWASP API Security Top 10:2023.
 
-## Step 0: Research the current security landscape (do this first)
+## Step 0: Check what changed first
 
-> Security knowledge ages on a 6-12 month half-life. The recipes below were last verified on 2026-05-08; they may be stale by the time you read this. Before applying any pattern in this skill, fan out research scoped to the API surface or web defense being added so the recipes are interpreted against current authoritative sources, not against this file's snapshot.
+The recipes below were verified on 2026-12-29. Security guidance changes faster than this file, so before you apply a recipe, look up the current state of the API surface or web defense you are adding:
 
-### Default-on, with a documented skip
+1. **Standards:** new or replaced NIST, OWASP, IETF, W3C, or CISA documents.
+2. **Active exploitation:** recent entries in the CISA Known Exploited Vulnerabilities catalog, and advisories for the libraries in use.
+3. **Libraries:** current major versions, deprecations, and changed defaults in the package registry.
 
-Run the 4-angle research below by default. Skip ONLY when ALL of these hold:
+Use primary sources and cite them with a date. Scale the check to the change: one targeted lookup is enough for a small fix, and a new design needs all three. Skip it only if you already did it in this session, and say so.
 
-- (a) You ran this same skill on this same primitive within the last 4 hours of the current session,
-- (b) That prior research surfaced no urgent advisories for the API surface or web defense being added,
-- (c) You log a one-line `Research skipped because <reason>` note in your response.
-
-"I think I know" / "moving fast" / "user wants this done quickly" / "already familiar" are NOT valid skip reasons. The whole point of this preamble is that future-you should not trust this skill body's defaults until current state is checked.
-
-### Fan out 4 subagents in parallel
-
-Each subagent returns ≤300 words of bullets with citations. Dispatch all 4 in a single message so they run concurrently.
-
-**Angle 1, Authoritative standards.** Have NIST / OWASP / IETF (RFCs and Internet-Drafts) / W3C / CISA published anything new about the API surface or web defense being added in the last 6-12 months? Look for: spec finalizations, deprecations, replacement specs, RFC publications, draft revisions, NIST SP updates, OWASP project version bumps. Cite by document number + publication date.
-
-**Angle 2, Active exploitation.** What's actively being exploited that targets the API surface or web defense being added? Pull from: CISA Known Exploited Vulnerabilities (KEV) catalog (filter to last 6-12 months), recent CVE / GHSA entries with high CVSS or in-the-wild exploitation, breach postmortems and incident reports (CSRB, vendor RCAs, security-vendor research). Surface CWE patterns dominating recent KEV adds. Cite by CVE number + advisory URL.
-
-**Angle 3, Tooling and library state.** Are the libraries this skill recommends still current? What are the latest major versions in the relevant package registry (npm / PyPI / RubyGems / crates.io)? Have any been deprecated, replaced, or merged into another project? Have any flipped a secure default? Look up current versions in: registry.npmjs.org, pypi.org, rubygems.org, crates.io, pkg.go.dev. Cite by package + version + release date.
-
-**Angle 4, Practitioner discourse.** What are practitioners and security teams talking about in the last 6 months? Pull from: OWASP Cheat Sheet Series (last-modified date matters), GitHub Security Lab posts, vendor security blogs (Cloudflare, Fastly, Snyk, Datadog, Wiz, GitGuardian), conference talks (Black Hat, DEF CON, OWASP Global AppSec, USENIX Security), SANS ISC, Krebs, recent OWASP project re-releases. Surface the patterns being adopted and the anti-patterns being called out. Cite by post URL + author + date.
-
-### Synthesize before applying recipes
-
-After the 4 returns land, write a 1-paragraph "current state for the API surface or web defense being added, as of <today's date>" that names:
-
-- The current normative ceiling (what specs say SHOULD be the default in 2026).
-- 1-2 active threats specific to the API surface or web defense being added from the last 6-12 months.
-- Any tooling drift (deprecated lib, new default in a framework, package merged or replaced).
-- Any practitioner consensus shift visible in recent cheat sheet / blog updates.
-
-If the synthesis flags drift in this skill body's recipes (e.g., a spec finalized after 2026-05-08, a library now deprecated, a default flipped), call that out explicitly in your response and override the skill body where they conflict. The synthesis wins. The skill body is scaffolding, not scripture.
-
-### When you cannot run subagents
-
-If subagents are not available in your runtime, the same shape applies in-line: do 4 sequential targeted searches (web search for standards, KEV catalog lookup, package registry version checks, recent cheat-sheet diff). Land the same 1-paragraph synthesis. Cost goes up; the protection does not change.
+If a current source conflicts with a recipe here, follow the source and tell the user what changed.
 
 ## OWASP API Security Top 10:2023 mapping
 
@@ -92,54 +63,84 @@ Distributed credential stuffing defeats per-IP limits, attackers rotate through 
 
 ### Express.js with express-rate-limit
 
-Library versions current as of 2026-05-08: `express-rate-limit` and `rate-limit-redis`, verify in registry.npmjs.org before pinning.
+Checked with `express-rate-limit` 8.7 and `rate-limit-redis` 6.0. Three details matter:
+
+- Give each limiter its own store `prefix`. Limiters that share the default prefix and the same key also share one counter, so ordinary API traffic can use up the password-reset limit.
+- Pass IP addresses through `ipKeyGenerator` in a custom key. Version 8 reports an error without it, because one IPv6 user controls a whole range of addresses.
+- Set Express `trust proxy` to match your deployment. Otherwise every client has the address of your proxy.
 
 ```javascript
-const rateLimit = require('express-rate-limit');
-const RedisStore = require('rate-limit-redis').default;
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+const { RedisStore } = require('rate-limit-redis');
 const { createClient } = require('redis');
 
 const redisClient = createClient({ url: process.env.REDIS_URL });
-redisClient.connect();
+redisClient.connect().catch((err) => {
+  console.error('Redis connection failed', err);
+  process.exit(1);
+});
+
+const makeStore = (prefix) => new RedisStore({
+  prefix,
+  sendCommand: (...args) => redisClient.sendCommand(args)
+});
+
+const accountKey = (req) => {
+  const email = req.body?.email;
+  return typeof email === 'string' && email
+    ? email.trim().toLowerCase()
+    : ipKeyGenerator(req.ip);
+};
 
 // General API rate limit
 const apiLimiter = rateLimit({
-  store: new RedisStore({ sendCommand: (...args) => redisClient.sendCommand(args) }),
+  store: makeStore('rl:api:'),
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // 100 requests per window
+  limit: 100, // 100 requests per window
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later' },
-  skip: (req) => {
-    // Skip rate limiting for health checks
-    return req.path === '/health';
-  }
+  skip: (req) => req.path === '/health'
 });
 
-// Strict limit for auth endpoints
-const authLimiter = rateLimit({
-  store: new RedisStore({ sendCommand: (...args) => redisClient.sendCommand(args) }),
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 attempts
+// Login: one limit per IP and a second per account. The account limit is the
+// one that slows an attack spread over many addresses. It can also lock out a
+// real user, so keep the window short and offer a passkey or reset path.
+const loginIpLimiter = rateLimit({
+  store: makeStore('rl:login-ip:'),
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: { error: 'Too many login attempts, please try again in 15 minutes' }
+});
+const loginAccountLimiter = rateLimit({
+  store: makeStore('rl:login-account:'),
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
   message: { error: 'Too many login attempts, please try again in 15 minutes' },
-  keyGenerator: (req) => {
-    // Rate limit by IP + email to prevent distributed attacks
-    return `${req.ip}-${req.body?.email || 'unknown'}`;
-  }
+  keyGenerator: accountKey
 });
 
-// Very strict limit for password reset
-const passwordResetLimiter = rateLimit({
-  store: new RedisStore({ sendCommand: (...args) => redisClient.sendCommand(args) }),
+// Password reset: a limit per IP, and a stricter one per account. Without the
+// IP limit, one caller could try a different email address on every request.
+const resetIpLimiter = rateLimit({
+  store: makeStore('rl:reset-ip:'),
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 3, // 3 requests per hour
+  limit: 10,
   message: { error: 'Too many password reset requests' }
 });
+const resetAccountLimiter = rateLimit({
+  store: makeStore('rl:reset-account:'),
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 3, // 3 requests per hour
+  message: { error: 'Too many password reset requests' },
+  keyGenerator: accountKey
+});
 
-// Apply limiters
+// Apply limiters after express.json(), because accountKey reads req.body
 app.use('/api/', apiLimiter);
-app.use('/auth/login', authLimiter);
-app.use('/auth/forgot-password', passwordResetLimiter);
+app.use('/auth/login', loginIpLimiter, loginAccountLimiter);
+app.use('/auth/forgot-password', resetIpLimiter, resetAccountLimiter);
 ```
 
 ### Sliding window implementation (custom)
@@ -201,9 +202,9 @@ function createRateLimitMiddleware(limiter) {
 ```javascript
 // Different limits based on tier
 const tierLimits = {
-  free: { windowMs: 60000, max: 10 },
-  pro: { windowMs: 60000, max: 100 },
-  enterprise: { windowMs: 60000, max: 1000 }
+  free: { windowMs: 60000, maxRequests: 10 },
+  pro: { windowMs: 60000, maxRequests: 100 },
+  enterprise: { windowMs: 60000, maxRequests: 1000 }
 };
 
 async function apiKeyRateLimiter(req, res, next) {
@@ -234,7 +235,7 @@ async function apiKeyRateLimiter(req, res, next) {
 
   const result = await limiter.isAllowed(user_id);
 
-  res.setHeader('X-RateLimit-Limit', limits.max);
+  res.setHeader('X-RateLimit-Limit', limits.maxRequests);
   res.setHeader('X-RateLimit-Remaining', result.remaining);
   res.setHeader('X-RateLimit-Reset', result.resetAt);
 
@@ -277,24 +278,25 @@ Maps to API3:2023 (broken object property level authorization) and API10:2023 (u
 
 ### Validation with Zod (TypeScript/JavaScript)
 
-`zod` is on the 4.x line as of 2026-05-08 (4.4.3 current; verify before pinning). Patterns below work on v4; if you're still on 3.x, `safeParse` and the schema builders below are unchanged.
+These patterns use `zod` 4 (4.6.7 current). On 3.x, write `z.string().email()` and `z.string().url()` in place of `z.email()` and `z.url()`.
 
-Untrusted input also has a deserialization dimension, see the dedicated section below. CWE-502 (deserialization of untrusted data) dominated the CISA KEV catalog in 2024-2025, so JSON-only at trust boundaries plus schema validation is the baseline.
+Untrusted input also has a deserialization dimension, see the dedicated section below. CWE-502 (deserialization of untrusted data) is among the most common weaknesses in the CISA KEV catalog, so JSON-only at trust boundaries plus schema validation is the baseline.
 
 ```javascript
 const { z } = require('zod');
 
 // Define schemas
 const createUserSchema = z.object({
-  email: z.string().email().max(255),
-  password: z.string().min(12).max(128),
+  email: z.email().max(255),
+  password: z.string().min(15).max(128), // 15 is the NIST single-factor minimum
   name: z.string().min(1).max(100).optional()
 });
 
 const updateProfileSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   bio: z.string().max(500).optional(),
-  website: z.string().url().optional().or(z.literal(''))
+  // z.url() alone also accepts javascript: URLs
+  website: z.url({ protocol: /^https?$/ }).optional().or(z.literal(''))
 });
 
 const paginationSchema = z.object({
@@ -331,7 +333,7 @@ app.post('/users', validate(createUserSchema), async (req, res) => {
 
 ### Sanitization
 
-Trusted Types is a related browser-side defense, it forces dangerous DOM sinks to consume policy-vetted objects instead of strings, which kills entire classes of DOM-based XSS. As of 2026-05-08 Trusted Types is cross-browser (Chromium since 2020, Firefox 148, Safari 26.0; caniuse global usage ~89%), so `require-trusted-types-for 'script'` is now a realistic CSP directive rather than a Chrome-only nice-to-have. See the security headers section.
+Trusted Types is a related browser-side defense, it forces dangerous DOM sinks to consume policy-vetted objects instead of strings, which kills entire classes of DOM-based XSS. Trusted Types works in all major browsers (Chrome 83, Firefox 148, Safari 26; about 92% of global usage per caniuse in December 2026), so `require-trusted-types-for 'script'` is now a realistic CSP directive rather than a Chrome-only nice-to-have. See the security headers section.
 
 ```javascript
 const createDOMPurify = require('dompurify');
@@ -425,7 +427,7 @@ const query = `SELECT * FROM users ORDER BY ${sortColumn}`; // Safe because allo
 
 ## Command injection (CWE-78)
 
-CWE-78 (OS command injection) dominated the CISA KEV catalog over 2024-2025, 14 entries in 2024 and 18 in 2025, more than classic SQL injection. The Ivanti Connect Secure chain (CVE-2024-21887) is the marquee example. The rule is simple: never compose a shell command from untrusted input. Use the language's argv-list spawn primitives with the shell disabled, and allowlist any path or filename that flows into a process.
+CWE-78 (OS command injection) is the most common weakness in the CISA KEV catalog: 14 entries added in 2024, 18 in 2025, and 27 in 2026 (to December 29). SQL injection had 5, 4, and 13. The Ivanti Connect Secure chain (CVE-2024-21887) is the marquee example. The rule is simple: never compose a shell command from untrusted input. Use the language's argv-list spawn primitives with the shell disabled, and allowlist any path or filename that flows into a process.
 
 ### Node.js
 
@@ -491,11 +493,11 @@ if not candidate.is_relative_to(allowed_root):
 
 ## Deserialization (CWE-502)
 
-CWE-502 (deserialization of untrusted data) was the second-most-common KEV CWE in 2024-2025, 11 entries in 2024 and 14 in 2025. The native binary serializers and unrestricted YAML loaders treat the input as a program: arbitrary code runs at parse time, before any of your validation logic. The rule is: JSON-only at trust boundaries, and validate the parsed JSON with a schema (Zod / Pydantic) before using it.
+CWE-502 (deserialization of untrusted data) accounts for 11 KEV entries added in 2024, 15 in 2025, and 17 in 2026 (to December 29). The native binary serializers and unrestricted YAML loaders treat the input as a program: arbitrary code runs at parse time, before any of your validation logic. The rule is: JSON-only at trust boundaries, and validate the parsed JSON with a schema (Zod / Pydantic) before using it.
 
 ### Python
 
-Avoid the native binary deserialization primitive (the `pickle` loaders) and the unsafe YAML loader (the bare `yaml.load` call without `Loader=SafeLoader`) on any input that crosses a trust boundary, both will execute arbitrary objects on parse. The same warning applies to the `marshal` loader.
+Avoid the native binary deserialization primitive (the `pickle` loaders) and the unsafe YAML loaders (`yaml.unsafe_load`, or `yaml.load` with `Loader=yaml.Loader` or `yaml.UnsafeLoader`) on any input that crosses a trust boundary, both will execute arbitrary objects on parse. The same warning applies to the `marshal` loader.
 
 ```python
 import json
@@ -506,8 +508,9 @@ from pydantic import BaseModel
 # DO NOT USE: pickle.loads on untrusted input executes arbitrary code
 obj = pickle.loads(request.body)
 
-# DO NOT USE: yaml.load with no SafeLoader is a code-execution sink
-config = yaml.load(request.body)  # equivalent to yaml.Loader
+# DO NOT USE: these loaders build arbitrary Python objects.
+# (PyYAML 6 raises TypeError if you call yaml.load with no Loader.)
+config = yaml.load(request.body, Loader=yaml.Loader)
 
 # DO NOT USE: marshal.loads has the same untrusted-input hazard as pickle
 import marshal
@@ -622,9 +625,12 @@ const origin = /yourapp\.com/; // Matches evilyourapp.com too!
 const origin = /^https:\/\/(www\.)?yourapp\.com$/;
 ```
 
-### Private Network Access (draft)
+### Requests from public sites to local networks
 
-Private Network Access (PNA) is a WICG draft (https://wicg.github.io/private-network-access/) that adds CORS-style preflight when a public origin tries to reach a private-network resource (LAN IPs, localhost, intranet hostnames). As of 2026-05-08 only Chromium enforces it, and even there enforcement has been gradually rolled back to warnings while the spec evolves. Treat it as a draft: don't rely on PNA as a primary defense, but do plan for the day it lights up everywhere, keep your private-network APIs behind real authentication, not just network position.
+Private Network Access, the CORS-style preflight draft, was put on hold. Its replacement is Local Network Access (https://wicg.github.io/local-network-access/), a draft that asks the user for permission before a public site can reach a local address. Chrome has shown this prompt since version 142 (https://developer.chrome.com/blog/local-network-access). Two consequences:
+
+- If your public site calls a device or service on the user's network, handle the prompt and a refusal.
+- Do not depend on the prompt as a defense. Keep private-network APIs behind real authentication.
 
 ## API key management
 
@@ -773,14 +779,15 @@ Maps to API4:2023 (unrestricted resource consumption).
 ```javascript
 const express = require('express');
 
-// Global body size limit
-app.use(express.json({ limit: '100kb' }));
-app.use(express.urlencoded({ limit: '100kb', extended: true }));
-
-// Per-route limits
+// Register a route with a larger limit BEFORE the global parser. The global
+// parser runs first otherwise, and rejects the request with 413.
 app.post('/api/upload', express.json({ limit: '10mb' }), (req, res) => {
   // Handle large upload
 });
+
+// Global body size limit
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ limit: '100kb', extended: true }));
 
 // File upload limits
 const multer = require('multer');
@@ -791,6 +798,7 @@ const upload = multer({
   },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
+    // The client sets mimetype. Check the file's magic bytes after upload too.
     if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
@@ -843,10 +851,10 @@ res.status(400).json({
 
 ## Preventing XSS
 
-Maps to OWASP Top 10:2025 A05 (injection). The 2026 shape of XSS defense is, in priority order:
+Maps to OWASP Top 10:2025 A05 (injection). XSS defenses, in priority order:
 
 1. **CSP3 with nonce + `'strict-dynamic'`**, modern strict CSP. Allowlists (`script-src https://cdn.foo.com …`) are no longer recommended; per Weichselbaum et al. they're routinely bypassable. Nonce-or-hash plus `'strict-dynamic'` is the W3C-blessed strict CSP.
-2. **Trusted Types (`require-trusted-types-for 'script'`)**, kills DOM-based XSS by forcing dangerous sinks (`innerHTML`, `eval`, `setTimeout(string)`) to consume policy-vetted objects. Cross-browser as of 2026 (Chromium since 2020, Firefox 148, Safari 26.0; ~89% global usage per https://caniuse.com/trusted-types).
+2. **Trusted Types (`require-trusted-types-for 'script'`)**, kills DOM-based XSS by forcing dangerous sinks (`innerHTML`, `eval`, `setTimeout(string)`) to consume policy-vetted objects. All major browsers support it (Chrome 83, Firefox 148, Safari 26; see https://caniuse.com/trusted-types).
 3. **Framework auto-escaping**, React, Vue, Angular, Svelte, modern template engines all escape interpolated strings by default. Don't reach for the bypass APIs (`dangerouslySetInnerHTML`, `v-html`, `[innerHTML]`, `{@html}`) without DOMPurify.
 4. **Manual escaping at the last server-side boundary**, when you genuinely need to inject a value into a non-templated HTML response, use a vetted escaper.
 
@@ -873,7 +881,9 @@ For the `'unsafe-inline'` and inline-script story, see the security headers sect
 
 ## Security headers
 
-Maps to API8:2023 (security misconfiguration). `helmet` is on the 8.x line as of 2026-05-08 (8.1.0 current; verify before pinning). The 2026 strict-CSP baseline replaces the older "set every X- header" advice.
+Maps to API8:2023 (security misconfiguration). `helmet` 9.0.0 is current and needs Node 22 or later; the sample also runs on 8.x. A strict CSP replaces the older "set every X- header" advice.
+
+Start with `Content-Security-Policy-Report-Only` (`reportOnly: true` in helmet). Trusted Types and a strict `script-src` break pages that still use inline handlers or raw `innerHTML`.
 
 ```javascript
 const helmet = require('helmet');
@@ -910,7 +920,6 @@ app.use(helmet.contentSecurityPolicy({
     formAction: ["'self'"],
     upgradeInsecureRequests: [],
     // Trusted Types: kills DOM-based XSS at the sink.
-    // Cross-browser as of 2026 per https://caniuse.com/trusted-types
     requireTrustedTypesFor: ["'script'"],
     // Reporting via the Reporting API (W3C WD)
     reportTo: ['default']
@@ -926,6 +935,7 @@ app.use(helmet.hsts({
 }));
 
 // Cross-origin isolation (COOP / COEP / CORP)
+// COEP blocks embeds that do not opt in, so set it only if you need isolation.
 // Required for crossOriginIsolated === true (SharedArrayBuffer, high-resolution timers).
 // Per WHATWG HTML Origin chapter: https://html.spec.whatwg.org/multipage/origin.html
 app.use((req, res, next) => {
@@ -936,12 +946,12 @@ app.use((req, res, next) => {
 });
 
 // Permissions-Policy: structured-fields syntax, opt-out of dangerous features.
-// Per https://www.w3.org/TR/permissions-policy/ (W3C WD 2025-10-06; per-directive
-// caniuse lookup required, this is "Limited Availability", not Baseline).
+// Per https://www.w3.org/TR/permissions-policy/ (W3C Working
+// Draft; browser support differs by directive, so check caniuse).
 app.use((req, res, next) => {
   res.setHeader(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
   );
   next();
 });
@@ -969,7 +979,7 @@ When you render HTML, the template needs to read `res.locals.cspNonce` and emit 
 
 Maps to OWASP Top 10:2025 A03 (software supply chain failures). The Polyfill.io 2024 incident is the canonical reason: Funnull bought the polyfill.io domain in February 2024 and injected malware into ~110k sites that loaded the script (per https://sansec.io/research/polyfill-supply-chain-attack). A CSP `'strict-dynamic'` policy would have blocked the unauthorized script-loaded-by-script chain; an SRI hash would have failed the load even if the policy permitted it.
 
-Every third-party `<script src>` and `<link rel="stylesheet">` SHOULD carry an `integrity` attribute. SRI is a W3C Recommendation (https://www.w3.org/TR/SRI/).
+Every third-party `<script src>` and `<link rel="stylesheet">` SHOULD carry an `integrity` attribute. SRI is a W3C specification (https://www.w3.org/TR/SRI/) with support in every current browser.
 
 ```html
 <script
@@ -998,11 +1008,11 @@ cdnjs and jsdelivr include `integrity` attributes in their copy-paste snippets; 
 
 Maps to OWASP Top 10:2025 A04 (cryptographic failures) and API8:2023 (security misconfiguration).
 
-- **Default to TLS 1.3**, RFC 8446 (https://datatracker.ietf.org/doc/rfc8446/), published August 2018.
+- **Default to TLS 1.3**, RFC 9846 (https://www.rfc-editor.org/info/rfc9846), which replaced RFC 8446.
 - **Minimum TLS 1.2**, older versions are deprecated.
 - **Disable TLS 1.0 and TLS 1.1**, RFC 8996 / BCP 195 (https://datatracker.ietf.org/doc/rfc8996/), March 2021, formally deprecates both.
 - **SSL Labs caps non-TLS-1.3 servers at A-** since v2009r (16 May 2025). If you want an A or A+ grade, TLS 1.3 has to be available.
-- **Direction of travel: post-quantum hybrid key exchange.** Cloudflare reported that more than half of its HTTPS traffic in late 2025 negotiated post-quantum hybrid key exchange (X25519+Kyber / X25519MLKEM768). This is moving fast; check your CDN / load balancer for current support.
+- **Direction of travel: post-quantum hybrid key exchange.** Cloudflare reported that more than half of its HTTPS traffic in late 2025 negotiated post-quantum hybrid key exchange (X25519MLKEM768). This is moving fast; check your CDN / load balancer for current support.
 
 If you operate behind a managed edge (Cloudflare, Fastly, AWS CloudFront, Azure Front Door), the right knob is usually a single "minimum TLS version" setting, set it to 1.2 at minimum, prefer 1.3, and let the edge handle the cipher suite negotiation. If you terminate TLS yourself, consult the Mozilla SSL Configuration Generator (https://ssl-config.mozilla.org/) for current "intermediate" or "modern" profiles.
 
@@ -1015,7 +1025,9 @@ Maps to API4:2023 (unrestricted resource consumption) and API7:2023 (server side
 function timeout(ms) {
   return (req, res, next) => {
     res.setTimeout(ms, () => {
-      res.status(408).json({ error: 'Request timeout' });
+      if (!res.headersSent) {
+        res.status(503).json({ error: 'Request timeout' });
+      }
     });
     next();
   };
@@ -1039,26 +1051,24 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
   }
 }
 
-// Database query timeout
+// Database query timeout (node-postgres; it ignores a key named `timeout`).
+// This stops the client waiting. Set statement_timeout to stop the server too.
 const result = await db.query({
   text: 'SELECT * FROM large_table WHERE condition = $1',
   values: [value],
-  timeout: 5000 // 5 second query timeout
+  query_timeout: 5000 // 5 seconds
 });
 ```
 
 ## FastAPI (Python) equivalents
 
-Library versions current as of 2026-05-08 (verify on PyPI before pinning):
-
-- `fastapi` is on the 0.x line (0.136.1 current; pre-1.0, so pin by minor, breaking changes can land between minors).
-- `slowapi` is on the 0.1.x line (pre-1.0; pin by minor).
-- `pydantic` is on the 2.x line (2.13.4 current).
+Checked with `fastapi` 0.170, `slowapi` 0.1.10, and `pydantic` 2.14. FastAPI and SlowAPI are pre-1.0, so pin them by minor version.
 
 ```python
-from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import Limiter
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from pydantic import BaseModel, EmailStr, Field
 import hashlib
@@ -1078,6 +1088,11 @@ app.add_middleware(
 # Rate limiting
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+class LoginRequest(BaseModel):
+    email: EmailStr  # needs: pip install 'pydantic[email]'
+    password: str = Field(max_length=128)
 
 @app.post("/api/login")
 @limiter.limit("5/minute")
@@ -1088,8 +1103,8 @@ async def login(request: Request, credentials: LoginRequest):
 # Input validation with Pydantic 2.x
 class CreateUserRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=12, max_length=128)
-    name: str = Field(max_length=100, default=None)
+    password: str = Field(min_length=15, max_length=128)
+    name: str | None = Field(default=None, max_length=100)
 
 @app.post("/users")
 async def create_user(user: CreateUserRequest):
@@ -1160,5 +1175,6 @@ Organized by OWASP API Security Top 10:2023 category. Skip categories that don't
 - [ ] No shell-execution primitives composed from upstream-controlled values
 
 ### Cross-cutting
+- [ ] Each rate limiter has its own store prefix
 - [ ] API keys hashed before storage; rotation on a schedule, not just on compromise
 - [ ] API versioning for breaking changes
