@@ -10,6 +10,6 @@ tags: ["skill", "journalism-core"]
 # brazil-records-requests skill
 
 Draft, file, track, and appeal public records requests under Brazil's Access to
-Information Law, including Fala.BR and the CGU and CMRI appeal path.
+Information Law, including Informa.BR (formerly Fala.BR) and the CGU and CMRI appeal path.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/brazil-records-requests/SKILL.md`.

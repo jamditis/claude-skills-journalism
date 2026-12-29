@@ -1,6 +1,6 @@
 ---
 name: python-pipeline
-description: Build Python batch pipelines that fetch, transform, and store records, and that can stop and resume safely. Use for content processing jobs, routing by content type, rate limits, concurrent fetches, Google Sheets output, or Gemini enrichment.
+description: Build Python batch pipelines that fetch, transform, and store records, and that can stop and resume safely. Use for CSV and Parquet jobs with pandas, polars, or DuckDB, content processing, routing by content type, rate limits, concurrent fetches, Google Sheets output, or Gemini enrichment.
 ---
 
 # Python data pipeline development

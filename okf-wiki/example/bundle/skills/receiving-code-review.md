@@ -1,16 +1,15 @@
 ---
 type: Reference
 title: "receiving-code-review skill"
-description: "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires tech…"
+description: "Verifies review feedback with technical rigor, not blind agreement."
 source: ["superjawn/skills/receiving-code-review/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "superjawn"]
 ---
 # receiving-code-review skill
 
-Use when receiving code review feedback, before implementing suggestions, especially if
-feedback seems unclear or technically questionable - requires technical rigor and
-verification, not performative agreement or blind implementation
+Verifies review feedback with technical rigor, not blind agreement. Use when receiving
+review before implementing suggestions.
 
 Part of the [superjawn plugin](../plugins/superjawn.md). Source: `superjawn/skills/receiving-code-review/SKILL.md`.

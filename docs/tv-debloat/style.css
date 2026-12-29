@@ -51,7 +51,7 @@ em { font-weight: 400; color: var(--green); }
 .app-browse { background: #d5ad7d; color: #302d24; }
 .power-light { position: absolute; width: 4px; height: 4px; background: #b9cba0; border-radius: 50%; bottom: 9px; left: calc(50% - 2px); }
 .tv-stand { width: 36%; height: 28px; margin: 0 auto; border-bottom: 6px solid #29332b; clip-path: polygon(40% 0, 60% 0, 67% 77%, 100% 77%, 100% 100%, 0 100%, 0 77%, 33% 77%); background: #29332b; }
-figcaption { margin-top: 19px; text-align: center; color: var(--muted); font-size: .8rem; }
+figcaption { position: relative; margin-top: 19px; background: var(--paper); text-align: center; color: var(--muted); font-size: .8rem; }
 .scope-strip { display: flex; justify-content: space-between; gap: 18px; border-block: 1px solid var(--rule); padding-block: 20px; font-size: .85rem; color: var(--green); }
 .split-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: 80px; padding-block: 78px; border-bottom: 1px solid var(--rule); }
 h2 { font-size: clamp(2rem, 3vw, 2.65rem); line-height: 1.2; letter-spacing: -.025em; margin-bottom: 22px; }

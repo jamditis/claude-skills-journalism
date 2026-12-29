@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### December 2026 package updates
+
+- **autocontext 1.2.0:** the hooks did not run before. They now run in a project
+  after you run `/autocontext:init` there.
+- **dev-toolkit 2.3.0:** brings all 15 skills up to date with current versions and
+  settings, samples that run, narrower descriptions, and long reference text in
+  `references/`.
+- **journalism-core 1.8.0:** updates public records law, recording consent,
+  platform access, newsletter sender rules, AP style, and C2PA facts for December
+  2026. Long FOIA and social media reference text moves to `references/`.
+- **newsroom-agent-ops 1.1.1:** corrects the systemd and Windows Task Scheduler
+  examples in `unattended-agent-runs`, and the merge order for stacked pull requests
+  in `agent-fleet-coordinator`.
+- **okf-wiki 0.9.0:** the validator now checks every internal link and rejects
+  descriptions with line breaks. Some bundles that passed before can fail.
+- **pdf-design 1.1.5:** corrects the sample budget label and fonts. The quick start
+  finds the installed browser.
+- **pdf-playground 1.4.0:** fixes clipped flyer and report content, the page-padding
+  control, and the brand-file location. Removes a hook and a skill file that never
+  loaded.
+- **project-templates-toolkit 1.2.0:** corrects how Claude Code and Codex load
+  instruction files, and adds the after action review, source decision, and action
+  item sections to the retrospective templates.
+- **research-toolkit 1.2.0:** updates all six skills for December 2026: current
+  funder, publisher, API, and archive rules, working code samples, and reference
+  files. `content-access` no longer includes the bookmarklet that stripped soft
+  paywall overlays, and it stays out. Use reader mode, library access, or an open
+  copy.
+- **security-toolkit 1.4.0:** updates all five skills and hotpatch for December 2026:
+  npm 12, pnpm 12, and bun 1.5 cooldowns, corrected Express and login samples, and a
+  fixed hotpatch sandbox.
+- **superjawn 2.2.0:** compares the skills with superpowers v7.1.0 and takes over its
+  better parts: safer branch and worktree steps, one review per task, and shorter
+  plans.
+- **video-toolkit 1.1.1:** updates the skills for the current yt-dlp, whisper.cpp, and
+  Chart.js. A full profile download no longer counts as a failure, and a table shows
+  what works on each platform.
+- **visual-explainer 0.8.0:** diagrams and slide decks now render from disk. Updates
+  Mermaid to 11.17.2 and replaces the sharing steps.
+- **web-design-picker 1.0.2:** fixes false browser QA failures and blank previews, and
+  narrows when the skill loads.
+- **Hooks:** the checklist hooks now run. `checklist-hook.py` and
+  `pre-commit-review.py` give Claude the right checklist, and every hook has setup
+  steps.
+- **Guides:** the autonomy kit, persistent sessions, and workflow guides have current
+  prices, billing rules, and permission flags. The kit's example loop no longer stops
+  a session that is still working.
+- **Selection smoke:** a new run of all 79 skills in Claude Code and Codex is
+  S-smoke-2 in the Codex compatibility matrix. It has 5 misses, compared with 13 in
+  October. The labels on the skill pages show the new date.
+- **Skills site:** the homepage lists the skills added since October, links the
+  autonomy guide, and marks only recent plugins as new. Low contrast is fixed on the
+  homepage and the autocontext page. The sitemap includes every public page with its last change date.
+
 ### Added
 
 - Added `create-capture-tutorial` to video-toolkit 1.1.0. It records a real software workflow, edits it into a silent walkthrough with lower-third cues, and reviews the final export with two playback questions. It names a recorder route for Codex with the Capture plugin, macOS, Windows, and browser-only flows. Includes a scene and review sheet and a public docs page.

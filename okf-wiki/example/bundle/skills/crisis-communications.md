@@ -1,18 +1,16 @@
 ---
 type: Reference
 title: "crisis-communications skill"
-description: "Crisis communication and rapid response workflows for journalists and communications professionals."
+description: "Breaking-news and crisis-response workflows."
 source: ["journalism-core/skills/crisis-communications/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "journalism-core"]
 ---
 # crisis-communications skill
 
-Crisis communication and rapid response workflows for journalists and communications
-professionals. Use when covering breaking news events, managing organizational
-communications during crises, coordinating rapid fact-checking efforts, or developing
-crisis response plans. Essential for newsrooms, PR teams, and anyone who needs to
-communicate accurately under time pressure.
+Breaking-news and crisis-response workflows. Use when a newsroom covers a live event on
+deadline or an organization needs a holding statement, correction, retraction, or
+misinformation response.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/crisis-communications/SKILL.md`.

@@ -9,7 +9,7 @@ tags: [plugin, research]
 ---
 # research-toolkit plugin
 
-Skills for academic writing, legal paywall-bypass strategies, web archiving,
+Skills for academic writing, legal access to paywalled material, web archiving,
 page monitoring and change detection, AI-enriched digital archives with entity
 extraction, and a curated free-API catalog with sunset-currency notes.
 

@@ -16,7 +16,7 @@ Personal site: https://jamditis.com
 
 ### Journalism and verification
 - source-verification, SIFT method, verification trails, source credibility, deepfakes/C2PA
-- foia-requests, drafting and tracking public records requests
+- foia-requests, public records request drafting, deadlines, and appeals
 - brazil-records-requests, Brazilian public records requests under the Access to Information Law (LAI)
 - fact-check-workflow, claim verification, evidence chains
 - crisis-communications, breaking news protocols, rapid verification
@@ -24,7 +24,7 @@ Personal site: https://jamditis.com
 
 ### Reporting and editorial
 - interview-prep, research, question development, background checks
-- interview-transcription, recording notes, quote handling, attribution
+- interview-transcription, recording setup, local transcription with speaker labels, quote checks
 - meeting-transcript-actions, turn verified meeting transcripts into attributed notes, decisions, actions, and unresolved questions
 - newsroom-style, AP Style enforcement and editorial standards
 - data-journalism, data analysis and data-driven storytelling
@@ -35,7 +35,7 @@ Personal site: https://jamditis.com
 ### Academic and research
 - academic-writing, research writing, citation, lit review
 - digital-archive, archive building and management
-- web-archiving, Wayback, Archive.today, URL preservation
+- web-archiving, Wayback Machine, Perma.cc, ArchiveBox, URL preservation
 - content-access, Unpaywall, CORE, open access tools
 - page-monitoring, change detection and alerts
 - free-apis-catalog, curated free-API catalog with sunset/currency notes
@@ -66,7 +66,7 @@ Personal site: https://jamditis.com
 - secure-auth, authentication patterns
 - api-hardening, API security
 - private-secret-scanning, pinned local Gitleaks scans for staged changes, push ranges, and full history in private repositories with redacted reports
-- supply-chain-hardening, npm/bun install-time cooldown plus sandboxed pre-install scan; defends against Mini Shai-Hulud-class supply-chain worms (paired with /security-toolkit:hotpatch slash command)
+- supply-chain-hardening, npm, pnpm and bun install-time cooldown plus sandboxed pre-install scan; defends against Mini Shai-Hulud-class supply-chain worms (paired with /security-toolkit:hotpatch slash command)
 
 ### Project templates
 - goal-progress-bar, weighted progress with evidence and scope guidance, input safeguards, and protection against false 100%
@@ -106,8 +106,8 @@ Personal site: https://jamditis.com
 - writing-plans, multi-step task planning before touching code
 - writing-skills, creating or editing skills
 - systematic-debugging, bug triage before proposing fixes
-- subagent-driven-development, parallel task execution in one session
-- dispatching-parallel-agents, independent tasks across 2+ agents
+- subagent-driven-development, run a plan with one agent per task and a review after each
+- dispatching-parallel-agents, independent problems at the same time
 - executing-plans, run a written implementation plan
 - requesting-code-review, verify completed work before merging
 - receiving-code-review, handle review feedback effectively
@@ -147,7 +147,7 @@ The standalone top-level hooks require manual setup from their reference files. 
 ### Development
 - one-way-door-check, blocks irreversible architectural decisions
 - bug-report-detector, detects when user is describing a bug
-- pre-commit-review, surfaces the staged diff for review before a commit and flags removed guardrails
+- pre-commit-review, shows Claude the staged and unstaged changes at each commit, and asks first when a change removes a safety rule
 - no-ai-attribution, blocks AI authorship credit in commits, PR bodies, and comments
 
 ## Plugins
@@ -159,7 +159,7 @@ Skills above are distributed as Claude Code plugins. Install them in Claude Code
 /plugin install <plugin-name>@claude-skills-journalism
 ```
 
-Restart your Claude Code session after installing or updating a plugin so the new skills and commands register.
+After installing or updating a plugin, run `/reload-plugins` or restart Claude Code so the new skills and commands register.
 
 Codex can use the repository's legacy-compatible marketplace route for the 16 nested `journalism-core` skills:
 

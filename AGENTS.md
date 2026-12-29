@@ -52,7 +52,7 @@ claude-skills-journalism/
 │   ├── pre-commit-review.md     # Development: Review staged diff before commit
 │   └── no-ai-attribution.md     # Development: Block AI attribution in commits, PRs, and comments
 │
-├── # Plugin: journalism-core (16 skills, v1.7.0), registered in marketplace.json
+├── # Plugin: journalism-core (16 skills, v1.8.0), registered in marketplace.json
 ├── journalism-core/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
@@ -74,7 +74,7 @@ claude-skills-journalism/
 │       ├── source-verification/        # SIFT method, verification, deepfakes/C2PA
 │       └── story-pitch/                # Pitch templates
 │
-├── # Plugin: newsroom-agent-ops (10 skills, v1.1.0), registered in marketplace.json
+├── # Plugin: newsroom-agent-ops (10 skills, v1.1.1), registered in marketplace.json
 ├── newsroom-agent-ops/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
@@ -90,17 +90,17 @@ claude-skills-journalism/
 │       ├── scheduled-briefing/          # Source-backed, phone-readable briefings
 │       └── unattended-agent-runs/       # Leases, checkpoints, recovery, and resource limits
 │
-├── # Plugin: research-toolkit (6 skills, v1.1.4), registered in marketplace.json
+├── # Plugin: research-toolkit (6 skills, v1.2.0), registered in marketplace.json
 ├── research-toolkit/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
 │   └── skills/
 │       ├── academic-writing/           # Research and scholarly communication
-│       ├── content-access/             # Unpaywall, library databases, paywall bypass
+│       ├── content-access/             # Unpaywall, library databases, legal access to paywalled material
 │       ├── digital-archive/            # AI-enriched archives, entity extraction
 │       ├── free-apis-catalog/          # Curated free-API catalog with sunset currency notes
 │       ├── page-monitoring/            # Change detection, availability tracking
-│       └── web-archiving/              # Wayback, Archive.today, evidence preservation
+│       └── web-archiving/              # Wayback Machine, Perma.cc, ArchiveBox, evidence preservation
 │
 ├── # Plugin: dev-toolkit (15 skills), registered in marketplace.json
 ├── dev-toolkit/
@@ -137,7 +137,7 @@ claude-skills-journalism/
 ├── pdf-design/                  # PDF reports, proposals, brand system
 │   └── templates/               # HTML templates (Democracy Day, etc.)
 │
-├── # Plugin: video-toolkit (5 skills, v1.1.0), registered in marketplace.json
+├── # Plugin: video-toolkit (5 skills, v1.1.1), registered in marketplace.json
 ├── video-toolkit/
 │   ├── .claude-plugin/plugin.json
 │   ├── README.md
@@ -148,7 +148,7 @@ claude-skills-journalism/
 │       ├── video-frames/        # Frame extraction and vision analysis
 │       └── video-transcribe/    # Reproducible Whisper transcription
 │
-├── # Plugin: web-design-picker (1 skill, v1.0.1), registered in marketplace.json
+├── # Plugin: web-design-picker (1 skill, v1.0.2), registered in marketplace.json
 ├── web-design-picker/           # Website directions, review picker, asset handoff
 │   ├── .claude-plugin/plugin.json
 │   ├── agents/openai.yaml
@@ -185,41 +185,40 @@ claude-skills-journalism/
 │       ├── private-secret-scanning/    # Pinned Gitleaks: staged, push-range, and history scans
 │       ├── secure-auth/                # Password hashing, sessions, JWT, OAuth, passkeys
 │       ├── security-checklist/         # Pre-deployment OWASP audit
-│       └── supply-chain-hardening/     # npm/bun install-time cooldown + sandboxed bypass scan
+│       └── supply-chain-hardening/     # npm, pnpm and bun install-time cooldown + sandboxed bypass scan
 │
 ├── # Plugin: autocontext (no skills, hooks/commands/agents), registered in marketplace.json
 ├── autocontext/                 # Cross-session knowledge persistence with skill evolution
 │   ├── .claude-plugin/plugin.json
 │   ├── agents/                  # Lesson-review and evolution agents
 │   ├── commands/                # /autocontext:setup, :init, :review, :status, :evolve
-│   ├── hooks/                   # Capture, validate, and surface lessons across sessions
-│   ├── scripts/skill-evolution/ # Fold accumulated lessons back into skill files
-│   ├── templates/              # Lesson and archive templates
+│   ├── hooks/                   # hooks.json; off in a project until /autocontext:init
+│   ├── scripts/                 # Hook and command script, Git merge driver, skill evolution
+│   ├── templates/              # First lesson, settings, and Git files for a project
 │   └── tests/
 │
-├── # Plugin: pdf-playground (8 commands, v1.3.8), registered in marketplace.json
+├── # Plugin: pdf-playground (8 commands, v1.4.0), registered in marketplace.json
 ├── pdf-playground/              # Interactive proposal/report/slide builder with live control panel
 │   ├── .claude-plugin/plugin.json
 │   ├── brands/                  # Brand presets
 │   ├── commands/                # /proposal, /report, /onepager, /newsletter, /slides, /event, /preview, /update
 │   ├── controls/template-maps/  # Live design-editing control wiring
-│   ├── hooks/
 │   ├── scripts/playground.py    # Preview setup, localhost server, cleanup (the only pre-approved Bash)
 │   ├── templates/               # Document templates
-│   └── skills/                  # document-design/ + playground.md (user-invocable entry skill)
+│   └── skills/                  # document-design/
 │
-└── # Plugin: superjawn (13 skills, v2.1.0), registered in marketplace.json
+└── # Plugin: superjawn (13 skills, v2.2.0), registered in marketplace.json
     ├── # Research-augmented fork of obra/superpowers; standalone, no upstream dependency
     ├── .claude-plugin/plugin.json
     ├── README.md
     └── skills/
         ├── brainstorming/                 # Research phase: ideation before creative work
-        ├── dispatching-parallel-agents/   # Independent tasks across 2+ agents
+        ├── dispatching-parallel-agents/   # Independent problems at the same time
         ├── executing-plans/               # Run a written implementation plan
         ├── finishing-a-development-branch/ # Decide how to land completed work
         ├── receiving-code-review/         # Handle review feedback
         ├── requesting-code-review/        # Verify completed work before merging
-        ├── subagent-driven-development/   # Parallel task execution in one session
+        ├── subagent-driven-development/   # Run a plan with one agent per task and a review after each
         ├── systematic-debugging/          # Research phase: triage before proposing fixes
         ├── using-git-worktrees/           # Isolate feature work
         ├── using-superjawn/               # How to find and use skills
@@ -319,7 +318,7 @@ The top-level hooks are optional manual installs. Follow each hook's reference f
 |------|-------|---------|
 | one-way-door-check | PreToolUse(Write) | Block irreversible architectural decisions |
 | bug-report-detector | UserPromptSubmit | Detect bug reports |
-| pre-commit-review | PreToolUse(Bash) | Surface staged diff for review; flag guardrail deletions |
+| pre-commit-review | PreToolUse(Bash) | Show Claude the staged and unstaged changes at each commit, and ask first when a change removes a safety rule |
 | no-ai-attribution | PreToolUse(Bash) | Block AI authorship credit in commits, PR bodies, and comments |
 
 ## Installation

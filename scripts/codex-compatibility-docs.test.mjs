@@ -52,9 +52,9 @@ test('the compatibility matrix classifies every marketplace package', () => {
     'web-design-picker',
     'visual-explainer',
   ]);
-  assert.match(matrix, /`pdf-playground` \| 1\.3\.7/u);
-  assert.match(matrix, /`security-toolkit` \| 1\.3\.0;/u);
-  assert.match(matrix, /`video-toolkit` \| 1\.1\.0;/u);
+  assert.match(matrix, /`pdf-playground` \| 1\.4\.0/u);
+  assert.match(matrix, /`security-toolkit` \| 1\.4\.0;/u);
+  assert.match(matrix, /`video-toolkit` \| 1\.1\.1;/u);
   assert.match(matrix, /V-phase-1: repaired standards baseline/u);
   assert.match(matrix, /J-release-1: paired journalism-core runtime pilot/u);
   assert.match(matrix, /V-ex-release-1: visual-explainer root-skill runtime pilot/u);
@@ -69,15 +69,15 @@ test('the compatibility matrix classifies every marketplace package', () => {
   assert.match(matrix, /Codex security-toolkit preflight \| 0\.153\.2/u);
   assert.match(
     matrix,
-    /`journalism-core` \| 1\.7\.0; 16 nested skills \| Runtime pilot passed for the earlier 15-skill snapshot/u,
+    /`journalism-core` \| 1\.8\.0; 16 nested skills \| Runtime pilot passed for the earlier 15-skill snapshot/u,
   );
   assert.match(
     matrix,
-    /`visual-explainer` \| 0\.7\.5; one root skill; eight source commands \| Runtime pilot passed on the Codex project-standards path; command surfaces unclaimed/u,
+    /`visual-explainer` \| 0\.8\.0; one root skill; eight source commands \| Runtime pilot passed on the Codex project-standards path; command surfaces unclaimed/u,
   );
   assert.match(
     matrix,
-    /`okf-wiki` \| 0\.8\.4; one root skill; scripts and generated Claude settings \| Pre-set portable runtime pilot passed; optional Claude-output adapter remains/u,
+    /`okf-wiki` \| 0\.9\.0; one root skill; scripts and generated Claude settings \| Pre-set portable runtime pilot passed; optional Claude-output adapter remains/u,
   );
   assert.match(
     matrix,

@@ -1,17 +1,15 @@
 ---
 type: Reference
 title: "page-monitoring skill"
-description: "Web page monitoring, change detection, and availability tracking."
+description: "Watch web pages over time."
 source: ["research-toolkit/skills/page-monitoring/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "research-toolkit"]
 ---
 # page-monitoring skill
 
-Web page monitoring, change detection, and availability tracking. Use when tracking
-content changes, detecting when pages go down, monitoring for updates, preserving
-content before deletion, or generating feeds for pages without RSS. Covers Visualping,
-ChangeTower, Distill.io, and self-hosted monitoring solutions.
+Watch web pages over time. Use to detect page changes or removals, track uptime, send
+change alerts, or make an RSS feed for a site without one.
 
 Part of the [research-toolkit plugin](../plugins/research-toolkit.md). Source: `research-toolkit/skills/page-monitoring/SKILL.md`.

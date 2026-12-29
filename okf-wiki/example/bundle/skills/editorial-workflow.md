@@ -1,17 +1,16 @@
 ---
 type: Reference
 title: "editorial-workflow skill"
-description: "Manage editorial workflows for newsrooms and publications."
+description: "Newsroom assignment tracking, editorial calendars, story statuses, edit handoffs, and publish checklists."
 source: ["journalism-core/skills/editorial-workflow/SKILL.md", ".claude-plugin/marketplace.json"]
-verified: 2026-06-26
-timestamp: 2026-06-26
+verified: 2026-12-29
+timestamp: 2026-12-29
 tags: ["skill", "journalism-core"]
 ---
 # editorial-workflow skill
 
-Manage editorial workflows for newsrooms and publications. Use when tracking story
-assignments, managing deadlines, coordinating editorial calendars, or establishing
-handoff protocols between reporters and editors. Includes templates for assignment
-tracking, editorial calendars, and workflow documentation.
+Newsroom assignment tracking, editorial calendars, story statuses, edit handoffs, and
+publish checklists. Use when planning coverage or moving a story from pitch to
+publication.
 
 Part of the [journalism-core plugin](../plugins/journalism-core.md). Source: `journalism-core/skills/editorial-workflow/SKILL.md`.
