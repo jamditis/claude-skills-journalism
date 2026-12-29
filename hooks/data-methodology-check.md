@@ -3,17 +3,45 @@ name: data-methodology-check
 description: Ensure data journalism content includes methodology documentation
 event: PostToolUse
 tools: [Write, Edit]
+content_pattern: '\d'
 ---
 
 # Data methodology check hook
 
 After writing data-driven content, check that methodology is documented for transparency and reproducibility.
 
-## When this hook fires
+## When it runs
 
-- After `Write` tool creates content with data analysis
-- After `Edit` tool adds statistics or data findings
-- When content includes charts, calculations, or data-driven claims
+After Claude writes or edits a `.md`, `.txt`, or `.html` file. The script skips project documents such as `README.md` and `AGENTS.md`, and tool folders such as `.git` and `node_modules`.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/data-methodology-check.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to check
 

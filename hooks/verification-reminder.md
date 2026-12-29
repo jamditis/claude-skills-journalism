@@ -9,11 +9,38 @@ tools: [Write, Edit]
 
 After writing content that includes factual claims, remind about verification before publication.
 
-## When this hook fires
+## When it runs
 
-- After `Write` tool creates journalism content
-- After `Edit` tool adds new factual claims
-- When content includes verifiable assertions
+After Claude writes or edits a `.md`, `.txt`, or `.html` file. The script skips project documents such as `README.md` and `AGENTS.md`, and tool folders such as `.git` and `node_modules`.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/verification-reminder.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to flag for verification
 

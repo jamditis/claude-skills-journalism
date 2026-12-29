@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - 'hooks/**.py'
+      - 'hooks/*.md'
       - 'hooks/tests/**'
       - 'autocontext/**'
       - '.github/workflows/hook-tests.yml'

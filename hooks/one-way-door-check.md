@@ -3,7 +3,7 @@ name: one-way-door-check
 event: PreToolUse
 tools:
   - Write
-description: Blocks creation of files that represent irreversible architectural decisions until the user confirms. Requires the companion PostToolUse:AskUserQuestion hook (one-way-door-approve), which promotes the session's pending files to approved so the retry passes, install both, not just this check.
+description: Blocks creation of files that represent irreversible architectural decisions until the user confirms. Requires the companion PostToolUse:AskUserQuestion hook (one-way-door-approve), which promotes the session's pending files to approved so the retry passes. Install both, not only this check.
 ---
 
 # One-way door check
@@ -24,7 +24,7 @@ The promoter keys on the `AskUserQuestion` event, not on which question was answ
 ## When this hook fires
 
 - **Event:** PreToolUse (the check, before Claude writes a file) and PostToolUse:AskUserQuestion (the approval promoter)
-- **Tools:** Write only for the check (not Edit, editing an existing file is a two-way door); AskUserQuestion for the approval promoter
+- **Tools:** `Write` for the check, not `Edit`; `AskUserQuestion` for the approval promoter. A file that Claude creates with a shell command does not pass through the check
 
 ## Detection logic
 
@@ -42,8 +42,6 @@ Before any pattern check, the hook early-exits an explicit safelist of always-re
 | Dependencies | `package.json`, `Cargo.toml`, `go.mod`, `requirements.txt`, `pyproject.toml`, `Gemfile` |
 | Cloud configs | `firebase.json`, `.firebaserc`, `firestore.indexes*` |
 | CI/CD | Files in `.github/`, `.gitlab/`, `.circleci/`, `Jenkinsfile`, `.travis.yml`, `cloudbuild*` |
-
-Known false positive, fixed Dec. 1, 2026: the event-system pattern used to match any non-Markdown filename that contained `queue`, `pubsub`, `kafka` or `rabbit`, so it refused files such as `queue-notes.txt` and `rabbitmq.yml`. It now matches only code files with the word at a name boundary.
 
 ### Patterns that pass through (two-way doors)
 
@@ -101,13 +99,13 @@ INPUT=$(cat)
 [ -z "$INPUT" ] && exit 0
 
 # Extract the file path from tool_input
-FILE_PATH=$(echo "$INPUT" | grep -oP '"file_path"\s*:\s*"[^"]*"' | head -1 | sed 's/.*"file_path"\s*:\s*"//;s/"//')
+FILE_PATH=$(printf '%s' "$INPUT" | tr '\n' ' ' | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
 [ -z "$FILE_PATH" ] && exit 0
 
 # Session-scoped approval ledger. Once the user approves a one-way-door file
 # via the required AskUserQuestion, the PostToolUse:AskUserQuestion hook
 # promotes it to approved, and subsequent writes to that same file proceed.
-SESSION_ID=$(echo "$INPUT" | grep -oP '"session_id"\s*:\s*"[^"]*"' | head -1 | sed 's/.*"session_id"\s*:\s*"//;s/"//')
+SESSION_ID=$(printf '%s' "$INPUT" | tr '\n' ' ' | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
 [ -z "$SESSION_ID" ] && SESSION_ID="default"
 
 STATE_DIR="$HOME/.claude/hooks/state/one-way-door"
@@ -242,7 +240,7 @@ exit 0
 INPUT=$(cat)
 [ -z "$INPUT" ] && exit 0
 
-SESSION_ID=$(echo "$INPUT" | grep -oP '"session_id"\s*:\s*"[^"]*"' | head -1 | sed 's/.*"session_id"\s*:\s*"//;s/"//')
+SESSION_ID=$(printf '%s' "$INPUT" | tr '\n' ' ' | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
 [ -z "$SESSION_ID" ] && SESSION_ID="default"
 
 STATE_DIR="$HOME/.claude/hooks/state/one-way-door"
@@ -304,14 +302,14 @@ Save both scripts, make them executable (`chmod +x one-way-door-check.sh one-way
 
 ### Windows (PowerShell)
 
-The shell scripts assume a POSIX shell. On Windows, Claude Code invokes hooks through PowerShell, and `tool_input.file_path` can arrive with backslashes, which `basename` does not split on, so the shell version's safelist would misfire. Behavior-matched PowerShell ports ship in the [`one-way-door` skill directory](../dev-toolkit/skills/one-way-door/):
+The shell scripts assume a POSIX shell. On Windows, Claude Code runs a hook command in Git Bash, or in PowerShell when Git Bash is not installed. `tool_input.file_path` can arrive with backslashes, which `basename` does not split on, so the shell version would misread it in both cases. Behavior-matched PowerShell ports ship in the [`one-way-door` skill directory](../dev-toolkit/skills/one-way-door/):
 
 - `one-way-door-check.ps1`, the `PreToolUse:Write` check
 - `one-way-door-approve.ps1`, the `PostToolUse:AskUserQuestion` promoter
 
 They use the same session ledger (`%USERPROFILE%\.claude\hooks\state\one-way-door\`), the same early-exit safelist, and the same categories as the shell version. Filename and directory splitting goes through `[System.IO.Path]`, and the directory patterns are matched after normalizing `\` to `/`, so the check is correct for backslash and forward-slash paths alike.
 
-Copy both `.ps1` files from the skill directory into your hooks folder (for example `%USERPROFILE%\.claude\hooks\`), then wire them with the PowerShell launcher. Update the `command` paths to match where you saved them (replace `<you>` with your username):
+Copy both `.ps1` files from the skill directory into your hooks folder (for example `%USERPROFILE%\.claude\hooks\`), then wire them as shown. Update the `command` paths to match where you saved them (replace `<you>` with your username):
 
 ```json
 {

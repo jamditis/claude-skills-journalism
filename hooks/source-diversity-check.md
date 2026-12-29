@@ -3,17 +3,45 @@ name: source-diversity-check
 description: Note when sources in an article may lack diversity of perspective
 event: PostToolUse
 tools: [Write, Edit]
+content_pattern: '["“]'
 ---
 
 # Source diversity check hook
 
 After writing content with multiple sources, check whether the sourcing reflects diverse perspectives.
 
-## When this hook fires
+## When it runs
 
-- After `Write` tool creates content with quoted sources
-- After `Edit` tool adds sources to existing content
-- When content includes multiple named sources
+After Claude writes or edits a `.md`, `.txt`, or `.html` file. The script skips project documents such as `README.md` and `AGENTS.md`, and tool folders such as `.git` and `node_modules`.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/source-diversity-check.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
 
 ## What to check
 
@@ -33,9 +61,11 @@ After writing content with multiple sources, check whether the sourcing reflects
 
 ### Gender balance
 
+Use only what the story or the source says. Do not guess gender, race, or another trait from a name, a job, or a photo.
+
 ```
-⚠️ All quoted sources appear to be same gender
-   Consider: Does the topic warrant diverse gender perspectives?
+⚠️ The story identifies every quoted source as a man
+   Consider: Does the topic warrant other perspectives?
 ```
 
 ### Expertise diversity

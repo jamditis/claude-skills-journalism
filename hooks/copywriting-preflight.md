@@ -53,6 +53,38 @@ When the user asks for a new piece of writing or a revision, interview them abou
 
 This hook does not write anything. It pauses to gather intent, then gets out of the way.
 
+## When it runs
+
+When a prompt contains one of the `match_patterns` above.
+
+## Set it up
+
+Copy this file and [`checklist-hook.py`](checklist-hook.py) to a folder such as `~/.claude/hooks/`. Merge this into `~/.claude/settings.json` for every project, or `.claude/settings.json` for one project, and use the real paths:
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "/absolute/path/to/hooks/checklist-hook.py",
+              "/absolute/path/to/hooks/copywriting-preflight.md"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, set `command` to `py`. The script needs Python 3 and nothing else. It gives Claude a short pointer to this checklist; Claude reads the file and does the check.
+
 ## Detection criteria
 
 The signal is the verb-plus-writing-noun pairing, not message length. A terse command that matches a writing pattern, "write copy", "op-ed", "press release", is still a real request, and terse is often exactly when an intent interview is most useful, so do not skip it for being short. Treat the message as a writing task when it contains:
@@ -68,12 +100,12 @@ The `match_patterns` above pair a verb with a writing noun (`write a newsletter`
 
 Before drafting, use `AskUserQuestion` to map out:
 
-1. **Audience**, who is this for?
-2. **Key message**, what is the one thing they should take away (the thesis)?
-3. **Tone**, formal, conversational, urgent, reflective?
-4. **Emphasis**, what should be foregrounded, and what should be played down?
-5. **Voice**, first person, organizational voice, journalistic remove?
-6. **Boundaries**, specific points to include, and anything to avoid?
+1. **Audience**: who is this for?
+2. **Key message**: what is the one thing they should take away (the thesis)?
+3. **Tone**: formal, conversational, urgent, reflective?
+4. **Emphasis**: what should be foregrounded, and what should be played down?
+5. **Voice**: first person, organizational voice, journalistic remove?
+6. **Boundaries**: specific points to include, and anything to avoid?
 
 Then draft against the answers, not against a guess.
 
