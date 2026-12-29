@@ -150,7 +150,9 @@ def similar_text_clusters(posts, window=timedelta(minutes=30), similarity=0.9,
         for j in range(i + 1, len(rows)):
             if rows[j][0] - start > window:
                 break
-            if j not in used and SequenceMatcher(None, text, rows[j][1]).ratio() >= similarity:
+            # autojunk=False: the default skips common letters in texts of 200+ characters
+            matcher = SequenceMatcher(None, text, rows[j][1], autojunk=False)
+            if j not in used and matcher.quick_ratio() >= similarity <= matcher.ratio():
                 members.append(j)
         if len({rows[k][2]["author"] for k in members}) >= min_authors:
             used.update(members)
@@ -158,7 +160,7 @@ def similar_text_clusters(posts, window=timedelta(minutes=30), similarity=0.9,
     return clusters
 ```
 
-Comparing pairs is slow beyond a few thousand posts. Use CooRTweet for larger sets.
+Comparing pairs is slow when one window holds more than about a thousand posts. Use CooRTweet for larger sets.
 
 Then read each cluster:
 

@@ -54,7 +54,7 @@ Court decisions and attorneys general opinions in some states have held that the
 | Louisiana | LA Rev. Stat. § 44:1 et seq. | LA Rev. Stat. § 44:4(6); § 44:4.1; § 44:2 |
 | Maine | ME Rev. Stat. Tit. 1 § 400 et seq. | ME Rev. Stat. Tit. 1 § 402(3)(C) Legislative exception |
 | Maryland | MD General Provisions Code § 4-101 et seq. | MD State Govt. Code § 2–1226 |
-| Massachusetts | MA Gen. Laws Ch. 66 § 1 et seq. | Ch. 66 § 18 exempts the General Court through Dec. 31, 2026; see the note below |
+| Massachusetts | MA Gen. Laws Ch. 66 § 1 et seq. | Ch. 66 § 18 exempts the General Court through Dec. 31, 2026; see "Changes to check" above |
 | Michigan | MI Comp. Laws § 15.231 | MI Comp. Laws § 4.1109 LSB confidentiality |
 | Minnesota | MN Stat. § 13.03 | MN Stat. § 3C.05; § 10.46; § 3.098 |
 | Mississippi | MS Code Ann. § 25-61-1 et seq. | MS Code Ann. § 25-61-17 Legislature regulates own records |
