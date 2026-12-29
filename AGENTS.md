@@ -389,8 +389,9 @@ run on a duplicate rather than guessing which skill a stamp belongs to.
 
 ## Last-updated stamps
 
-Every skill, plugin, and setup kit shows when it last changed: a strip of tape on its card
-and page at skills.amditis.tech, and an `Updated` column in the README tables.
+Every skill, plugin, and setup kit shows when it last changed: a strip of tape
+on its card and page at skills.amditis.tech. Skills and plugins also have an
+`Updated` column in the README tables.
 Readers use it to judge whether an installed copy has gone stale.
 
 - `scripts/updated-stamp.mjs` writes the stamps. Git history is the source of

@@ -157,11 +157,13 @@ export function stampCounts(html, catalog) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const catalog = loadCatalog();
   const errors = validateCatalog(catalog);
-  const homepage = readFileSync(HOMEPAGE_PATH, 'utf8');
-  const stamped = stampCounts(homepage, catalog);
-  if (homepage !== stamped) {
-    if (process.argv.includes('--write')) writeFileSync(HOMEPAGE_PATH, stamped);
-    else errors.push('docs/index.html totals differ from the catalog: run npm run build:counts');
+  if (errors.length === 0) {
+    const homepage = readFileSync(HOMEPAGE_PATH, 'utf8');
+    const stamped = stampCounts(homepage, catalog);
+    if (homepage !== stamped) {
+      if (process.argv.includes('--write')) writeFileSync(HOMEPAGE_PATH, stamped);
+      else errors.push('docs/index.html totals differ from the catalog: run npm run build:counts');
+    }
   }
   if (errors.length > 0) {
     for (const error of errors) console.error(`FAIL ${error}`);
