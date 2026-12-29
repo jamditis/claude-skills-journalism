@@ -14,22 +14,31 @@ commands below when rebuilding the committed asset, adding ELK, or creating a
 standalone page elsewhere.
 
 ```bash
-npm install --save-exact mermaid@11.16.0 \
-  @mermaid-js/layout-elk@0.2.2 chart.js@4.5.1 animejs@3.2.2
-npm install --save-dev --save-exact esbuild@0.28.1
-npm ci
+npm install --save-exact mermaid@11.17.2 \
+  @mermaid-js/layout-elk@0.2.3 chart.js@4.6.4 animejs@3.2.2
+npm install --save-dev --save-exact esbuild@0.28.2
 mkdir -p vendor
-npx esbuild node_modules/mermaid/dist/mermaid.esm.min.mjs --bundle \
-  --format=esm --platform=browser --outfile=vendor/mermaid-11.16.0.mjs
-npx esbuild node_modules/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs \
-  --bundle --format=esm --platform=browser \
-  --outfile=vendor/mermaid-layout-elk-0.2.2.mjs
-cp node_modules/chart.js/dist/chart.umd.js vendor/chart-4.5.1.umd.js
+cp node_modules/mermaid/dist/mermaid.min.js vendor/mermaid-11.17.2.min.js
+cp node_modules/chart.js/dist/chart.umd.min.js vendor/chart-4.6.4.umd.min.js
 cp node_modules/animejs/lib/anime.min.js vendor/anime-3.2.2.min.js
+# Only when a diagram uses layout: 'elk' (about 5 MB)
+npx esbuild node_modules/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs \
+  --bundle --minify --format=iife --global-name=elkLayouts --platform=browser \
+  --outfile=vendor/mermaid-layout-elk-0.2.3.js
 find vendor -type f ! -name SHA256SUMS -print0 | sort -z | \
   xargs -0 sha256sum > vendor/SHA256SUMS
 sha256sum -c vendor/SHA256SUMS
 ```
+
+**Load every library as a classic script, never with `type="module"`.** Browsers
+block module imports in a page opened from disk (`file://`), and the page then
+shows raw diagram text. Classic scripts share one scope, so keep the braces around
+each initializer below.
+
+These versions had no published advisory on December 29, 2026. Check again
+before you change one. Stay on Mermaid 11 for these templates: Mermaid 12
+changes the default layout and colors, and Mermaid 13 is a rewrite. anime.js 4
+and later use a different API from the sample below.
 
 Serve generated pages with `script-src 'self'`. SRI can authenticate one
 classic remote script, but it does not authenticate the transitive imports in
@@ -44,34 +53,32 @@ Do NOT use for dashboards, CSS Grid card layouts with Chart.js look better for t
 
 **Local bundle:**
 ```html
-<script type="module">
-  import mermaid from './vendor/mermaid-11.16.0.mjs';
-
+<script src="./vendor/mermaid-11.17.2.min.js"></script>
+<script>
   mermaid.initialize({ startOnLoad: true, /* ... */ });
 </script>
 ```
 
 **With ELK layout** (required for `layout: 'elk'`, it's a separate package, not bundled in core):
 ```html
-<script type="module">
-  import mermaid from './vendor/mermaid-11.16.0.mjs';
-  import elkLayouts from './vendor/mermaid-layout-elk-0.2.2.mjs';
-
-  mermaid.registerLayoutLoaders(elkLayouts);
+<script src="./vendor/mermaid-11.17.2.min.js"></script>
+<script src="./vendor/mermaid-layout-elk-0.2.3.js"></script>
+<script>
+  mermaid.registerLayoutLoaders(elkLayouts.default);
   mermaid.initialize({ startOnLoad: true, layout: 'elk', /* ... */ });
 </script>
 ```
 
-Without the ELK import and registration, `layout: 'elk'` silently falls back to dagre. Only import ELK when you actually need it, it adds significant bundle weight. Most simple diagrams render fine with dagre.
+Without the ELK script and registration, `layout: 'elk'` silently falls back to dagre. Only load ELK when you actually need it, it adds significant bundle weight. Most simple diagrams render fine with dagre.
 
 ### Deep Theming
 
 Always use `theme: 'base'`, it's the only theme where all `themeVariables` are fully customizable. The built-in themes (`default`, `dark`, `forest`, `neutral`) ignore most variable overrides.
 
 ```html
-<script type="module">
-  import mermaid from './vendor/mermaid-11.16.0.mjs';
-
+<script src="./vendor/mermaid-11.17.2.min.js"></script>
+<script>
+{
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   mermaid.initialize({
     startOnLoad: true,
@@ -99,6 +106,7 @@ Always use `theme: 'base'`, it's the only theme where all `themeVariables` are f
       noteBorderColor: isDark ? '#fbbf24' : '#d97706',
     }
   });
+}
 </script>
 ```
 
@@ -254,7 +262,7 @@ A["handleRequest(ctx)"] --> B["DB: query users"]
 A[handleRequest] --> B[query users]
 ```
 
-**Keep IDs simple.** Node IDs should be alphanumeric with no spaces or punctuation. Put the readable name in the label, not the ID:
+**Keep IDs simple.** Node and class names should be alphanumeric with no spaces or punctuation. Never use `end` in lowercase as a node ID or `classDef` name: it is a reserved word, and the whole diagram fails. Put the readable name in the label, not the ID:
 
 ```
 userSvc["User Service"] --> authSvc["Auth Service"]
@@ -469,7 +477,7 @@ Quick-reference for choosing the right Mermaid syntax:
 
 ### Dark Mode Handling
 
-Mermaid initializes once, it can't reactively switch themes. Read the preference at load time inside your `<script type="module">`:
+Mermaid initializes once, it can't reactively switch themes. Read the preference at load time in the script that calls `mermaid.initialize`:
 
 ```javascript
 const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -483,11 +491,12 @@ The CSS overrides on the container (`.mermaid-wrap`) and page will still respond
 Use for bar charts, line charts, pie/doughnut charts, radar charts, and other data-driven visualizations in dashboard-type diagrams. Overkill for static numbers, use pure SVG/CSS for simple progress bars and sparklines.
 
 ```html
-<script src="./vendor/chart-4.5.1.umd.js"></script>
+<script src="./vendor/chart-4.6.4.umd.min.js"></script>
 
 <canvas id="myChart" width="600" height="300"></canvas>
 
 <script>
+{
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const textColor = isDark ? '#8b949e' : '#6b7280';
   const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
@@ -501,8 +510,8 @@ Use for bar charts, line charts, pie/doughnut charts, radar charts, and other da
       datasets: [{
         label: 'Feedback Items',
         data: [45, 62, 78, 91, 120],
-        backgroundColor: isDark ? 'rgba(129, 140, 248, 0.6)' : 'rgba(79, 70, 229, 0.6)',
-        borderColor: isDark ? '#818cf8' : '#4f46e5',
+        backgroundColor: isDark ? 'rgba(45, 212, 191, 0.6)' : 'rgba(13, 148, 136, 0.6)',
+        borderColor: isDark ? '#2dd4bf' : '#0d9488',
         borderWidth: 1,
         borderRadius: 4,
       }]
@@ -518,6 +527,7 @@ Use for bar charts, line charts, pie/doughnut charts, radar charts, and other da
       }
     }
   });
+}
 </script>
 ```
 
@@ -634,7 +644,7 @@ Define as CSS variables for easy reference:
 
 | Body / Headings | Mono / Labels | Feel | Use for |
 |---|---|---|---|
-| Playfair Display | Source Serif Pro | Classic newspaper | Editorial broadsheet pages, longform features |
+| Playfair Display | Source Serif 4 | Classic newspaper | Editorial broadsheet pages, longform features |
 | DM Serif Display | DM Sans | Contemporary magazine | Magazine features, feature stories |
 | Libre Baskerville | Fira Code | Scholarly, serious | Academic papers, research recaps |
 | Bitter | Inconsolata | Working document | Newsroom dashboards, pitch packets |

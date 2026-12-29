@@ -1,11 +1,22 @@
 ---
 name: digital-archive
-description: Digital archiving with AI enrichment and entity extraction. Use when building content archives or knowledge graphs.
+description: Build a searchable archive from a collection of articles or transcripts. Use for record schemas, Gemini tagging, entity graphs, or archive exports.
 ---
 
 # Digital archive methodology
 
-Patterns for building production-quality digital archives with AI-powered analysis and knowledge graph construction.
+Patterns for turning a collection of published material into structured records, with AI tags, an entity graph, PDF copies and a frontend export.
+
+Use this skill to build and run a collection. To save, find or cite one web page, use `web-archiving`.
+
+Load a reference file when you reach that stage:
+
+| Stage | File |
+|-------|------|
+| Classify records and extract entities with Gemini | `references/enrichment.md` |
+| Make PDF copies and export JSON or CSV | `references/pdf-and-export.md` |
+
+The code in the three files is one program. Run the blocks in this order: schema, enrichment, PDF and export, validation, workflow.
 
 <!-- untrusted-content-contract:v1 -->
 ## Untrusted content boundary
@@ -40,14 +51,14 @@ Use this shape when passing retrieved material onward:
                                 │
                     ┌───────────▼───────────┐
                     │  Unified Schema       │
-                    │  (35+ fields)         │
+                    │  (source + AI fields) │
                     └───────────┬───────────┘
                                 │
          ┌──────────────────────┼──────────────────────┐
          │                      │                      │
 ┌────────▼────────┐  ┌──────────▼──────────┐  ┌───────▼───────┐
 │  AI Enrichment  │  │  Entity Extraction  │  │  PDF Archive  │
-│  (Gemini)       │  │  (Knowledge Graph)  │  │  (WCAG 2.1)   │
+│  (Gemini)       │  │  (Knowledge Graph)  │  │  (ReportLab)  │
 └────────┬────────┘  └──────────┬──────────┘  └───────┬───────┘
          │                      │                      │
          └──────────────────────┼──────────────────────┘
@@ -63,9 +74,18 @@ Use this shape when passing retrieved material onward:
                     └───────────────────────┘
 ```
 
+### Decide these before you write code
+
+- **Which fields come from the source, and which come from a model?** Keep them apart. An AI field must never overwrite a source field.
+- **What may you publish?** Archiving a copy for research does not give you the right to publish its full text. Decide which fields the public export contains.
+- **Who checks the AI output?** Plan a review queue and a sample size before the first batch.
+- **What stays stable?** Record IDs appear in links and citations. Never reuse or renumber them.
+
 ### Unified schema design
 
 ```python
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
@@ -95,6 +115,16 @@ class HistoricalEra(Enum):
     ERA_2021_25 = '2021-2025'
     ERA_2026_PRESENT = '2026-present'
 
+def era_for(published: Optional[date]) -> Optional[HistoricalEra]:
+    """Work out the era from the date. Do not ask a model for it."""
+    if published is None or published.year < 1990:
+        return None  # Add earlier eras if your collection needs them
+    limits = [(1999, HistoricalEra.ERA_1990s), (2004, HistoricalEra.ERA_2000_04),
+              (2009, HistoricalEra.ERA_2005_09), (2015, HistoricalEra.ERA_2010_15),
+              (2020, HistoricalEra.ERA_2016_20), (2025, HistoricalEra.ERA_2021_25)]
+    return next((era for last, era in limits if published.year <= last),
+                HistoricalEra.ERA_2026_PRESENT)
+
 @dataclass
 class ArchiveRecord:
     # Core identifiers
@@ -109,7 +139,7 @@ class ArchiveRecord:
     content_type: ContentType = ContentType.ARTICLE
     text: str = ''
 
-    # AI-enriched fields
+    # AI-enriched fields (era comes from the date)
     summary: Optional[str] = None
     pull_quote: Optional[str] = None
     categories: list[ThematicCategory] = field(default_factory=list)
@@ -126,8 +156,8 @@ class ArchiveRecord:
     # Archive metadata
     pdf_url: Optional[str] = None
     transcript_url: Optional[str] = None
-    verified: bool = False
-    processing_status: str = 'pending'
+    verified: bool = False               # True only after a person checks it
+    processing_status: str = 'pending'   # pending, needs_review, completed
     last_updated: Optional[date] = None
 
 def generate_record_id(source: str, sequence: int) -> str:
@@ -144,413 +174,11 @@ def generate_record_id(source: str, sequence: int) -> str:
     return f"{prefix}-{sequence:05d}"
 ```
 
-## AI-powered categorization
-
-### Taxonomy-based classification
-
-```python
-# pip install google-genai
-# (the legacy `google-generativeai` SDK was deprecated in 2024, the
-# new `google-genai` package is the supported path. Imports below
-# use the new shape.)
-import os
-from google import genai
-from google.genai import types
-import json
-from typing import Optional
-
-# Set an available Gemini model explicitly. A current Flash-tier model is a
-# cost-efficient default; see https://ai.google.dev/gemini-api/docs/models.
-# Test the exact model and response shape against your taxonomy prompts.
-MODEL_NAME = os.environ['GOOGLE_GENAI_MODEL']
-
-# Single client; reads GOOGLE_API_KEY (or pass api_key=...).
-_client = genai.Client(api_key=os.environ.get('GOOGLE_API_KEY'))
-
-TAXONOMY = {
-    "thematic_categories": [
-        "Press & Media Criticism",
-        "Journalism Theory",
-        "Politics & Democracy",
-        "Technology & Digital Media",
-        "Journalism Education",
-        "Audience & Public Engagement"
-    ],
-    "key_concepts": [
-        "The View from Nowhere",
-        "Verification vs. Assertion",
-        "Citizens vs. Consumers",
-        "Public Journalism",
-        "The Rosen Test",
-        "Savvy vs. Naive",
-        "Professional vs. Amateur",
-        "Production vs. Distribution",
-        "Trust vs. Transparency",
-        "Horse Race Coverage",
-        "Both Sides Journalism",
-        "Audience Atomization",
-        "The Church of the Savvy"
-    ],
-    "scope_types": [
-        "Theoretical",
-        "Commentary",
-        "Historical",
-        "Case Study",
-        "Pedagogical",
-        "Personal Reflection"
-    ]
-}
-
-class ArchiveCategorizer:
-    def __init__(self, model: str = MODEL_NAME, client: genai.Client = None):
-        self.model = model
-        self.client = client or _client
-
-    def categorize(self, record: ArchiveRecord) -> dict:
-        prompt = f"""Analyze this archival content and categorize it according to the taxonomy.
-
-CONTENT:
-Title: {record.title}
-Author: {record.author or 'Unknown'}
-Date: {record.publication_date or 'Unknown'}
-Text (first 8000 chars):
-{record.text[:8000]}
-
-TAXONOMY:
-{json.dumps(TAXONOMY, indent=2)}
-
-Respond with JSON containing:
-{{
-  "categories": ["category1", "category2"],  // 1-3 from thematic_categories
-  "key_concepts": ["concept1", "concept2"],  // 0-5 from key_concepts list
-  "scope": "scope_type",                     // one from scope_types
-  "era": "YYYY-YYYY",                        // decade range
-  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],  // 5 contextual keywords
-  "summary": "2-3 sentence summary",
-  "pull_quote": "Most impactful quote from the text"
-}}
-
-IMPORTANT:
-- Only use categories/concepts from the taxonomy
-- Tags should be lowercase, hyphenated keywords
-- Summary should capture the main argument
-- Pull quote must be an exact excerpt from the text
-"""
-
-        # response_mime_type='application/json' makes Gemini emit raw
-        # JSON without ```json fences, the markdown-stripping fallback
-        # in _parse_response() is kept as defense-in-depth for older
-        # models that still wrap output.
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type='application/json',
-            ),
-        )
-        result = self._parse_response(response.text)
-
-        # Validate against taxonomy
-        result['categories'] = [c for c in result.get('categories', [])
-                               if c in TAXONOMY['thematic_categories']]
-        result['key_concepts'] = [c for c in result.get('key_concepts', [])
-                                  if c in TAXONOMY['key_concepts']]
-
-        return result
-
-    def _parse_response(self, text: str) -> dict:
-        """Extract JSON from response, tolerating ```json fences if any.
-
-        With response_mime_type='application/json' set on the request,
-        Gemini normally emits clean JSON; this stripping logic is a fallback for
-        older models or when the request config wasn't applied.
-        """
-        if '```json' in text:
-            text = text.split('```json')[1].split('```')[0]
-        elif '```' in text:
-            text = text.split('```')[1].split('```')[0]
-
-        return json.loads(text.strip())
-
-    def validate_response(self, result: dict, text: str) -> bool:
-        """Detect AI hallucination patterns."""
-        # Check for uniform response signature (all same values)
-        if len(set(result.get('tags', []))) < 3:
-            return False
-
-        # Check pull quote exists in text
-        pull_quote = result.get('pull_quote', '')
-        if pull_quote and pull_quote.lower() not in text.lower():
-            return False
-
-        # Check summary isn't generic
-        generic_phrases = ['this article discusses', 'the author explores', 'this piece examines']
-        summary = result.get('summary', '').lower()
-        if any(phrase in summary for phrase in generic_phrases):
-            return False
-
-        return True
-```
-
-## Entity extraction and knowledge graph
-
-### Entity types and relationships
-
-```python
-from dataclasses import dataclass
-from typing import Literal
-
-EntityType = Literal['Person', 'Organization', 'Work', 'Concept', 'Event', 'Location']
-RelationshipType = Literal[
-    'Mentions', 'Criticizes', 'Cites', 'Discusses', 'Expands On', 'Supports',
-    'Founded By', 'Pioneered', 'Inspired By',
-    'Affiliated With', 'Published In', 'Originated By', 'Occurred At',
-    'Owns', 'Owned By'
-]
-
-@dataclass
-class Entity:
-    id: str                    # P-001, O-001, W-001, etc.
-    name: str
-    type: EntityType
-    aliases: list[str]         # Alternative names/spellings
-    prominence: float          # 0-10 based on discussion depth
-    mention_count: int = 0
-    first_mentioned_in: str = ''  # Record ID
-
-@dataclass
-class Relationship:
-    source_entity_id: str
-    target_entity_id: str
-    relationship_type: RelationshipType
-    source_record_id: str      # Which record established this relationship
-    confidence: float = 1.0
-
-class EntityRegistry:
-    """Deduplication and normalization for entities."""
-
-    NORMALIZATIONS = {
-        'nyt': 'The New York Times',
-        'new york times': 'The New York Times',
-        'ny times': 'The New York Times',
-        'washington post': 'The Washington Post',
-        'wapo': 'The Washington Post',
-        'cnn': 'CNN',
-        'fox': 'Fox News',
-        'fox news channel': 'Fox News',
-    }
-
-    def __init__(self):
-        self.entities: dict[str, Entity] = {}
-        self.name_to_id: dict[str, str] = {}
-
-    def normalize_name(self, name: str) -> str:
-        """Normalize entity name to canonical form."""
-        name_lower = name.lower().strip()
-        return self.NORMALIZATIONS.get(name_lower, name.strip())
-
-    def find_or_create(self, name: str, entity_type: EntityType) -> Entity:
-        """Find existing entity or create new one."""
-        normalized = self.normalize_name(name)
-
-        # Check if already exists
-        if normalized.lower() in self.name_to_id:
-            entity_id = self.name_to_id[normalized.lower()]
-            entity = self.entities[entity_id]
-            entity.mention_count += 1
-            return entity
-
-        # Create new entity
-        type_prefix = entity_type[0].upper()  # P, O, W, C, E, L
-        count = sum(1 for e in self.entities.values() if e.type == entity_type)
-        entity_id = f"{type_prefix}-{count + 1:04d}"
-
-        entity = Entity(
-            id=entity_id,
-            name=normalized,
-            type=entity_type,
-            aliases=[name] if name != normalized else [],
-            prominence=0.0,
-            mention_count=1
-        )
-
-        self.entities[entity_id] = entity
-        self.name_to_id[normalized.lower()] = entity_id
-
-        return entity
-```
-
-### AI-powered entity extraction
-
-```python
-class EntityExtractor:
-    def __init__(self, registry: EntityRegistry, model: str = MODEL_NAME,
-                 client: genai.Client = None):
-        self.registry = registry
-        self.model = model
-        self.client = client or _client
-
-    def extract(self, record: ArchiveRecord) -> tuple[list[Entity], list[Relationship]]:
-        prompt = f"""Extract named entities and relationships from this archival content.
-
-CONTENT:
-Title: {record.title}
-Text: {record.text[:10000]}
-
-ENTITY TYPES:
-- Person: journalists, politicians, academics, media figures
-- Organization: news outlets, media companies, academic institutions
-- Work: articles, books, blog posts, studies, reports
-- Concept: journalism theories, media criticism frameworks
-- Event: conferences, elections, media crises
-- Location: geographic locations relevant to media context
-
-RELATIONSHIP TYPES:
-- Mentions, Criticizes, Cites, Discusses, Expands On, Supports
-- Founded By, Pioneered, Inspired By
-- Affiliated With, Published In, Originated By, Occurred At
-- Owns, Owned By
-
-Respond with JSON:
-{{
-  "entities": [
-    {{"name": "Entity Name", "type": "Person|Organization|...", "prominence": 1-10}}
-  ],
-  "relationships": [
-    {{"source": "Entity Name", "target": "Entity Name", "type": "Relationship Type"}}
-  ]
-}}
-
-IMPORTANT:
-- Prominence: 1-3 = mentioned briefly, 4-6 = discussed, 7-10 = central focus
-- Only extract entities actually discussed, not just mentioned in passing
-- Relationships must connect entities that appear in the same text
-"""
-
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type='application/json',
-            ),
-        )
-        data = json.loads(response.text)
-
-        entities = []
-        entity_name_to_obj = {}
-
-        # Process entities
-        for e in data.get('entities', []):
-            entity = self.registry.find_or_create(e['name'], e['type'])
-            entity.prominence = max(entity.prominence, e.get('prominence', 5))
-            entities.append(entity)
-            entity_name_to_obj[e['name'].lower()] = entity
-
-        # Process relationships
-        relationships = []
-        for r in data.get('relationships', []):
-            source = entity_name_to_obj.get(r['source'].lower())
-            target = entity_name_to_obj.get(r['target'].lower())
-
-            if source and target:
-                relationships.append(Relationship(
-                    source_entity_id=source.id,
-                    target_entity_id=target.id,
-                    relationship_type=r['type'],
-                    source_record_id=record.id
-                ))
-
-        return entities, relationships
-```
-
-## PDF archival generation
-
-```python
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image
-from reportlab.lib.units import inch
-from pathlib import Path
-
-class ArchivePDFGenerator:
-    """Generate accessible PDFs for archival preservation."""
-
-    def __init__(self, output_dir: Path):
-        self.output_dir = output_dir
-        self.output_dir.mkdir(parents=True, exist_ok=True)
-        self.styles = getSampleStyleSheet()
-
-        # Custom styles
-        self.styles.add(ParagraphStyle(
-            'ArchiveTitle',
-            parent=self.styles['Heading1'],
-            fontSize=16,
-            spaceAfter=12
-        ))
-        self.styles.add(ParagraphStyle(
-            'ArchiveMeta',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            textColor='#666666',
-            spaceAfter=6
-        ))
-
-    def generate(self, record: ArchiveRecord) -> Path:
-        output_path = self.output_dir / f"{record.id}.pdf"
-
-        doc = SimpleDocTemplate(
-            str(output_path),
-            pagesize=letter,
-            title=record.title,
-            author=record.author or 'Unknown',
-            subject=f"Archive record {record.id}"
-        )
-
-        story = []
-
-        # Title
-        story.append(Paragraph(record.title, self.styles['ArchiveTitle']))
-
-        # Metadata block
-        meta_lines = [
-            f"<b>Author:</b> {record.author or 'Unknown'}",
-            f"<b>Date:</b> {record.publication_date or 'Unknown'}",
-            f"<b>Source:</b> {record.publication or 'Unknown'}",
-            f"<b>URL:</b> {record.url}",
-            f"<b>Archive ID:</b> {record.id}",
-        ]
-        for line in meta_lines:
-            story.append(Paragraph(line, self.styles['ArchiveMeta']))
-
-        story.append(Spacer(1, 0.25 * inch))
-
-        # Summary (if available)
-        if record.summary:
-            story.append(Paragraph("<b>Summary:</b>", self.styles['Heading2']))
-            story.append(Paragraph(record.summary, self.styles['Normal']))
-            story.append(Spacer(1, 0.25 * inch))
-
-        # Main content
-        story.append(Paragraph("<b>Full Text:</b>", self.styles['Heading2']))
-
-        # Split into paragraphs and add
-        paragraphs = record.text.split('\n\n')
-        for para in paragraphs:
-            if para.strip():
-                story.append(Paragraph(para.strip(), self.styles['Normal']))
-                story.append(Spacer(1, 0.1 * inch))
-
-        # Build PDF
-        doc.build(story)
-
-        return output_path
-```
-
 ## Data quality and validation
 
 ```python
 from dataclasses import dataclass
-from typing import Callable
+from typing import Literal
 
 @dataclass
 class ValidationResult:
@@ -564,30 +192,29 @@ class ArchiveValidator:
 
     REQUIRED_FIELDS = ['id', 'url', 'title', 'text']
     CRITICAL_FIELDS = ['publication_date', 'author', 'summary']
-    OPTIONAL_FIELDS = ['categories', 'tags', 'pull_quote']
 
     def validate(self, record: ArchiveRecord) -> list[ValidationResult]:
         results = []
 
         # Required fields
-        for field in self.REQUIRED_FIELDS:
-            value = getattr(record, field, None)
+        for name in self.REQUIRED_FIELDS:
+            value = getattr(record, name, None)
             if not value:
                 results.append(ValidationResult(
-                    field=field,
+                    field=name,
                     valid=False,
-                    message=f"Required field '{field}' is missing",
+                    message=f"Required field '{name}' is missing",
                     severity='error'
                 ))
 
         # Critical fields (should have but not blocking)
-        for field in self.CRITICAL_FIELDS:
-            value = getattr(record, field, None)
+        for name in self.CRITICAL_FIELDS:
+            value = getattr(record, name, None)
             if not value:
                 results.append(ValidationResult(
-                    field=field,
+                    field=name,
                     valid=False,
-                    message=f"Critical field '{field}' is missing",
+                    message=f"Critical field '{name}' is missing",
                     severity='warning'
                 ))
 
@@ -600,22 +227,18 @@ class ArchiveValidator:
                 severity='warning'
             ))
 
-        # Date format validation
-        if record.publication_date:
-            try:
-                # Ensure date is valid
-                _ = record.publication_date.isoformat()
-            except (AttributeError, ValueError):
-                results.append(ValidationResult(
-                    field='publication_date',
-                    valid=False,
-                    message="Invalid date format",
-                    severity='error'
-                ))
+        # Date type
+        if record.publication_date and not isinstance(record.publication_date, date):
+            results.append(ValidationResult(
+                field='publication_date',
+                valid=False,
+                message="publication_date must be a date, not text",
+                severity='error'
+            ))
 
         # Category validation
         for cat in record.categories:
-            if cat not in ThematicCategory:
+            if not isinstance(cat, ThematicCategory):
                 results.append(ValidationResult(
                     field='categories',
                     valid=False,
@@ -626,7 +249,7 @@ class ArchiveValidator:
         return results
 
     def is_complete(self, record: ArchiveRecord) -> bool:
-        """Check if record has all critical fields populated."""
+        """True when no check reports an error. This does not verify the facts."""
         results = self.validate(record)
         errors = [r for r in results if r.severity == 'error']
         return len(errors) == 0
@@ -634,111 +257,75 @@ class ArchiveValidator:
 
 ## Integration workflow
 
-```python
-class ArchiveWorkflow:
-    """Orchestrate the complete archive processing pipeline."""
+You supply two parts, because they depend on the project:
 
-    def __init__(self, config: Config):
-        self.scraper = ScrapingCascade()
-        self.categorizer = ArchiveCategorizer()
-        self.entity_registry = EntityRegistry()
-        self.entity_extractor = EntityExtractor(self.entity_registry)
-        self.pdf_generator = ArchivePDFGenerator(config.PDF_DIR)
-        self.sheets_service = SheetsService(config.CREDENTIALS_PATH)
-        self.validator = ArchiveValidator()
-        self.progress = ProgressTracker(config.PROGRESS_FILE)
-
-    def process_url(self, url: str, record_id: str) -> ArchiveRecord:
-        """Process a single URL through the complete pipeline."""
-
-        # 1. Scrape content
-        result = self.scraper.fetch(url)
-        if not result:
-            raise ValueError(f"Failed to scrape: {url}")
-
-        # 2. Create initial record
-        record = ArchiveRecord(
-            id=record_id,
-            url=url,
-            title=result.title,
-            text=result.content
-        )
-
-        # 3. AI categorization
-        categories = self.categorizer.categorize(record)
-        record.summary = categories.get('summary')
-        record.pull_quote = categories.get('pull_quote')
-        record.categories = categories.get('categories', [])
-        record.key_concepts = categories.get('key_concepts', [])
-        record.tags = categories.get('tags', [])
-        record.era = categories.get('era')
-        record.scope = categories.get('scope')
-
-        # 4. Entity extraction
-        entities, relationships = self.entity_extractor.extract(record)
-        record.entities_mentioned = [e.id for e in entities]
-
-        # 5. Generate PDF
-        pdf_path = self.pdf_generator.generate(record)
-        record.pdf_url = str(pdf_path)
-
-        # 6. Validate
-        validation = self.validator.validate(record)
-        record.verified = self.validator.is_complete(record)
-        record.processing_status = 'completed'
-
-        return record
-
-    def run_batch(self, input_csv: Path):
-        """Process all URLs from input CSV."""
-        for row in read_input(input_csv):
-            if self.progress.is_processed(row.id):
-                continue
-
-            try:
-                record = self.process_url(row.url, row.id)
-                self.sheets_service.append_row(self.worksheet, record_to_row(record))
-                self.progress.mark_processed(row.id)
-            except Exception as e:
-                self.progress.log_error(row.id, str(e))
-```
-
-## Export for frontend consumption
+- `fetch(url)` returns an object with `title`, `content`, `author` and `published` (a `date`), or `None`. Apply the URL checks and size limits from the content boundary above.
+- `store` saves a record and remembers which IDs are done. A spreadsheet works for a small collection. Write cells as raw values, so that text that starts with `=` does not run as a formula.
 
 ```python
-import json
+import logging
 from pathlib import Path
 
-def export_for_frontend(records: list[ArchiveRecord], output_dir: Path):
-    """Export archive data in frontend-friendly formats."""
+class ArchiveWorkflow:
+    """Run one URL, or a batch, through the archive pipeline."""
 
-    # Main archive JSON
-    archive_data = {
-        'metadata': {
-            'total_records': len(records),
-            'last_updated': datetime.now().isoformat(),
-            'schema_version': '2.0'
-        },
-        'records': [asdict(r) for r in records]
-    }
+    def __init__(self, fetch, store, pdf_dir: Path):
+        self.fetch = fetch
+        self.store = store
+        self.categorizer = ArchiveCategorizer()
+        self.registry = EntityRegistry()
+        self.extractor = EntityExtractor(self.registry)
+        self.relationships: list[Relationship] = []
+        self.pdf_generator = ArchivePDFGenerator(pdf_dir)
+        self.validator = ArchiveValidator()
 
-    (output_dir / 'archive-data.json').write_text(
-        json.dumps(archive_data, indent=2, default=str)
-    )
+    def process_url(self, url: str, record_id: str) -> ArchiveRecord:
+        # 1. Fetch
+        page = self.fetch(url)
+        if not page:
+            raise ValueError(f"No content for record {record_id}")
 
-    # Entity export
-    entities_data = [asdict(e) for e in entity_registry.entities.values()]
-    (output_dir / 'entities.json').write_text(
-        json.dumps(entities_data, indent=2)
-    )
+        # 2. Record the source fields
+        record = ArchiveRecord(
+            id=record_id, url=url, title=page.title, text=page.content,
+            author=page.author, publication_date=page.published,
+            era=era_for(page.published), last_updated=date.today(),
+        )
 
-    # Relationships export
-    relationships_data = [asdict(r) for r in all_relationships]
-    (output_dir / 'relationships.json').write_text(
-        json.dumps(relationships_data, indent=2)
-    )
+        # 3. Add the AI fields
+        problems = self.categorizer.apply(record)
 
-    # CSV exports for spreadsheet compatibility
-    records_df = pd.DataFrame([asdict(r) for r in records])
-    records_df.to_csv(output_dir / 'archive_records.csv', index=False)
+        # 4. Extract entities
+        entities, relationships = self.extractor.extract(record)
+        record.entities_mentioned = [e.id for e in entities]
+        self.relationships.extend(relationships)
+
+        # 5. Make the PDF
+        record.pdf_url = str(self.pdf_generator.generate(record))
+
+        # 6. Validate. A person sets record.verified later.
+        ok = self.validator.is_complete(record) and not problems
+        record.processing_status = 'completed' if ok else 'needs_review'
+        return record
+
+    def run_batch(self, rows):
+        """Process (record_id, url) pairs. A second run skips finished IDs."""
+        for record_id, url in rows:
+            if self.store.is_done(record_id):
+                continue
+            try:
+                self.store.save(self.process_url(url, record_id))
+            except Exception as error:
+                # Log the type only. The message can contain page text or keys.
+                logging.error('%s failed: %s', record_id, type(error).__name__)
 ```
+
+The registry and the relationships live in memory. Save them with each record if a batch can stop and restart, or the entity IDs will start again from 1.
+
+### Before a full batch
+
+1. Run 20 records from different sources and decades.
+2. Read each summary, category and entity against the source text. Count the errors for each field.
+3. Fix the taxonomy or the prompt, then run the same 20 again.
+4. Estimate the cost of the full batch from the token counts of the sample.
+5. Test a restart: stop the batch in the middle and run it again.

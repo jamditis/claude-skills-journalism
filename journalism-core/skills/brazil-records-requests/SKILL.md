@@ -1,6 +1,6 @@
 ---
 name: brazil-records-requests
-description: Public records requests under Brazil's Access to Information Law (LAI). Use for Fala.BR filings, e-SIC, and CGU/CMRI appeals.
+description: Public records requests under Brazil's Access to Information Law (LAI). Use for Informa.BR (formerly Fala.BR) and e-SIC filings, denials, reclamações, and CGU/CMRI appeals. For US requests, use foia-requests.
 ---
 
 # Brazilian public records requests (LAI)
@@ -55,14 +55,18 @@ Check, in order:
 1. **Portal da Transparência** (portaltransparencia.gov.br), federal spending,
    payroll, sanctions, benefits
 2. **Dados abertos** (dados.gov.br) and the agency's own open-data page
-3. **PNCP** (pncp.gov.br), federal, state and municipal procurement since 2021
-4. **Painel Lei de Acesso à Informação** (CGU), request statistics by agency
-5. **Busca de Pedidos e Respostas** (CGU), published federal responses can
+3. **PNCP** (pncp.gov.br), procurement under Lei 14.133/2021. Coverage of small
+   municipalities is incomplete: those with up to 20,000 residents have until
+   2027 to comply (art. 176)
+4. **Painel Lei de Acesso à Informação** (centralpaineis.cgu.gov.br/visualizar/lai),
+   request statistics by agency
+5. **Busca de Pedidos e Respostas** (buscalai.cgu.gov.br), published federal responses can
    show how an agency describes its own data. Sensitive, personal, classified,
    or otherwise restricted information may be redacted or excluded. A missing
    result does not prove that no earlier request exists.
-6. **Achados e Pedidos** (achadosepedidos.org.br), Abraji and Transparência
-   Brasil's archive of requests and responses across jurisdictions
+
+Achados e Pedidos, the Abraji and Transparência Brasil archive that many older
+guides recommend, closed on January 31, 2026.
 
 Step 5 is the single highest-value habit in Brazilian records work. Reading
 prior responses from the same agency teaches you its internal vocabulary,
@@ -74,18 +78,22 @@ There is no single filing system. The portal follows the body.
 
 | Body | Where to file |
 | --- | --- |
-| Federal executive (ministries, agencies, autarquias, federal state-owned firms) | **Fala.BR** (falabr.cgu.gov.br), gov.br login required |
-| States and the Federal District | Each state runs its own e-SIC; some have joined Fala.BR |
+| Federal executive (ministries, agencies, autarquias, federal state-owned firms) | **Informa.BR** (informabr.cgu.gov.br), gov.br login required |
+| States and the Federal District | Each state runs its own e-SIC or uses a shared platform; check the state's transparency page |
 | Municipalities | Municipal e-SIC; smaller cities often accept email or in-person only |
 | Judiciary | Each court's own SIC, under CNJ rules |
 | Ministério Público | Each MP's own SIC, under CNMP rules |
 | Legislature | Câmara, Senado, and each state assembly and city council run separate systems |
 
+Informa.BR replaced Fala.BR for federal access requests on June 30, 2026.
+Fala.BR remains the ombudsman (ouvidoria) channel. Older guides and saved links
+still send requesters there.
+
 Practical consequences:
 
 - **Filing with the wrong body costs the full 20 days.** The agency will
-  answer that it does not hold the information, and under art. 11, §1º, III it
-  should indicate who does, but frequently does not.
+  answer that it does not hold the information. Under art. 11, §1º, III it must
+  name the body that does, if it knows, or forward the request.
 - **When you are unsure which of two bodies holds the record, file with
   both.** There is no penalty and no cost.
 - **Sub-national practice is uneven.** Many municipal systems are broken,
@@ -109,14 +117,24 @@ records unit. Filing as a private citizen is normal practice.
 ### What the request must contain
 
 - Requester identification (name and a valid ID document, CPF is common but
-  not mandated by art. 12; a user already identified on Fala.BR does not need
-  to re-disclose it), anonymous filing is not available
+  not mandated by art. 12; a user already identified on Informa.BR does not need
+  to re-disclose it). Fully anonymous filing is not available, but see
+  "Hiding your identity from the agency" below
 - A specific description of the information sought
 - The delivery format you want
 
-For a federal-executive request filed outside Fala.BR, add a physical or
+For a federal-executive request filed outside Informa.BR, add a physical or
 electronic address for communications. Decree 7.724/2012, art. 12, IV requires
 it. Other bodies can have different local rules.
+
+### Hiding your identity from the agency
+
+A requester who is identified on the federal platform can choose to keep their
+identity hidden from the agency that receives the request (Decree 7.724/2012,
+art. 12, parágrafo único, added by Decree 11.527/2023). CGU still holds it. Use
+this option when the agency could react to a reporter's name. The cost: the
+agency cannot contact you to clarify the request, and you cannot ask for your
+own personal data this way.
 
 ### What makes a request survive
 
@@ -188,8 +206,8 @@ denial or citing the Decree.
 | Disproportionate or unreasonable | Federal executive: Decree 7.724, art. 13, II | **Refile** in slices, or appeal if the volume claim is implausible |
 | Requires additional analysis, interpretation or consolidation of data | Federal executive: Decree 7.724, art. 13, III | **Appeal.** If it knows where the source information is, the agency must identify that location (art. 13, parágrafo único). Ask it to state whether it has that knowledge and to identify the source if it does. |
 | Personal data | LAI art. 31 | **Appeal**, requesting the record with personal fields redacted. Partial access is the rule, full withholding the exception. |
-| Classified | LAI arts. 23–24 | **Appeal**, demanding the classification instrument (termo de classificação), its date, level and authority. The maximum restriction periods are 5 years for reservada, 15 for secreta, and 25 for ultrassecreta. Check whether an earlier event ends the restriction. |
-| Body does not hold it | LAI art. 11, §1º, III | Ask which body does, the agency is required to say, then refile there |
+| Classified | LAI arts. 23–24 | **Appeal**, demanding the classification instrument (termo de classificação), its date, level and authority. The maximum restriction periods are 5 years for reservada, 15 for secreta, and 25 for ultrassecreta, which CMRI can renew once for up to 25 more (Decree 7.724, art. 47, IV). Check whether an earlier event ends the restriction. To contest the classification itself, use the separate route in Step 5. |
+| Body does not hold it | LAI art. 11, §1º, III | Ask which body does. The agency must say so if it knows, or forward the request. Refile there |
 | Silence (federal executive) | Decree 7.724/2012, arts. 22–23 | **Reclamação** to the monitoring authority, not a direct appeal, see Step 5. |
 | Silence (other spheres) | Local LAI regulation | Usually an immediate appeal under LAI art. 15; confirm the state, municipal, judicial or legislative body's own rule, Decree 7.724/2012 binds the federal executive only. |
 
@@ -245,16 +263,28 @@ For state, municipal, judicial and legislative bodies, Decree 7.724/2012 does
 not apply, check whether the local LAI regulation has an equivalent
 reclamação step, or whether silence is appealed directly under LAI art. 15.
 
+**A request to declassify** is a third route, separate from both chains. It does
+not need a prior access request. Send it to the classifying authority, which has
+30 days to decide. After a refusal you have 10 days to appeal to the minister or
+equivalent authority, which also has 30 days (Decree 7.724/2012, arts. 36–37).
+CGU does not hear declassification appeals.
+
 Notes from practice:
 
 - The 5-day decision windows are routinely missed. Escalate on expiry rather
-  than waiting.
+  than waiting: when an appeal goes unanswered, your next 10-day window runs
+  from the day the agency's deadline expired. CGU's 5 days can stretch when it
+  asks the agency for clarification.
 - **CGU is where journalists win.** Its published decisions are a body of
-  precedent you can cite. Search prior CGU rulings on the same denial ground
-  and quote them in your appeal.
-- **CMRI is slow.** It meets periodically and a decision can take many
-  months. It is worth using for precedent-setting refusals, less so when the
-  story has a deadline.
+  precedent you can cite. Search prior rulings on the same denial ground at
+  buscaprecedentes.cgu.gov.br and quote them in your appeal. Two CGU statements
+  (enunciados, Portaria Normativa CGU 71/2023) fit common denials: Enunciado 11
+  requires evidence for a "disproportionate" claim, and Enunciado 12 rejects
+  blanket personal-data denials. Read the current text before you cite it.
+- **CMRI is slow.** It meets once a month and must decide by its third ordinary
+  meeting after the appeal is docketed (Decree 7.724/2012, arts. 48 and 50).
+  Plan for three months or more. It is worth using for precedent-setting
+  refusals, less so when the story has a deadline.
 - Each appeal should add an argument, not repeat the last one. Restating the
   original request is the most common reason appeals fail.
 - Consult the outlet's lawyers promptly if a judicial remedy may be needed. A
@@ -267,13 +297,13 @@ Templates: `recurso-1a-instancia.md`, `recurso-2a-instancia.md`,
 
 ## Step 6: Track everything
 
-Keep a log per request. Protocol numbers are the only reliable identifier,
-and Fala.BR does not notify reliably.
+Keep a log per request. Record the protocol number from the confirmation email
+and check the platform on each deadline. Do not depend on notifications.
 
 ```markdown
 ## Request log
 
-**Protocol:** [Fala.BR / e-SIC number]
+**Protocol:** [Informa.BR / e-SIC number]
 **Body:** [agency]
 **Filed:** [date]
 **Statutory deadline:** [filed + 20 days]
@@ -285,9 +315,8 @@ and Fala.BR does not notify reliably.
 **Files received:** [paths]
 ```
 
-Publishing the request and the response afterwards, through Achados e
-Pedidos or the outlet's own site, is standard practice in Brazilian
-investigative work and helps the next reporter. Before publishing, redact
+Publishing the request and the response afterwards on the outlet's own site
+helps the next reporter. Before publishing, redact
 CPFs, home addresses, and any other personal field the agency did not
 already withhold under LAI art. 31, a public record is not automatically a
 public-interest publication, and this is especially true for victim,
@@ -313,7 +342,12 @@ The core citations here are Lei 12.527/2011 and Decree 7.724/2012 (federal
 executive regulation). Both have been amended, and state and municipal
 regulations vary. Verify article numbers against the current consolidated
 text on planalto.gov.br before relying on them in an appeal, and check
-current CGU guidance for procedural changes to Fala.BR.
+current CGU guidance for procedural changes to Informa.BR.
+
+Citations and portals were last checked in December 2026. One open question:
+on December 4, 2026, the OAB filed a challenge in the Supreme Court (STF) to
+100-year secrecy for personal information under LAI art. 31. Check its status
+before you argue a personal-data denial.
 
 Related Brazilian statutes that intersect: Lei 13.709/2018 (LGPD),
 Lei 13.460/2017 (users of public services), Lei 14.129/2021 (digital

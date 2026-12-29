@@ -90,7 +90,7 @@ The script picks up `.gitleaks.toml` and `.gitleaksignore` from the repo root au
 
 ## Hooks
 
-`install-hooks` writes `pre-commit` (runs `staged`) and `pre-push` (runs `push`) into the repository's hooks directory. It refuses to overwrite a hook it did not write; add a call to the script inside that hook instead. `git commit --no-verify` skips pre-commit, which is why pre-push scans the outgoing range again. A new branch is scanned through its full history, even if a remote-tracking ref says a remote already has those commits. Tracking refs can be stale: `git remote set-url` points a remote at a new URL, and the old refs stay. This matters when a branch moves from a private remote to a public one.
+`install-hooks` writes `pre-commit` (runs `staged`) and `pre-push` (runs `push`) into the repository's hooks directory. It refuses to overwrite a hook it did not write; add a call to the script inside that hook instead. It also refuses to write into a global `core.hooksPath`, because hooks there run for every repository on the machine. `git commit --no-verify` skips pre-commit, which is why pre-push scans the outgoing range again. A new branch is scanned through its full history, even if a remote-tracking ref says a remote already has those commits. Tracking refs can be stale: `git remote set-url` points a remote at a new URL, and the old refs stay. This matters when a branch moves from a private remote to a public one.
 
 ## Keep this public, keep your data private
 
@@ -101,7 +101,7 @@ This skill is generic on purpose. Do not add repository inventories, fleet or ho
 Run the same script in CI for a second check that local `--no-verify` cannot skip:
 
 ```yaml
-- uses: actions/checkout@v6
+- uses: actions/checkout@v7
   with:
     fetch-depth: 0     # history scans need every commit
 - run: path/to/secret-scan.sh install

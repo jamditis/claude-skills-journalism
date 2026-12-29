@@ -71,7 +71,7 @@ Content MUST NOT touch or overlap the footer.
 - It MUST have exactly 3 direct children: `<header class="flyer-header">`, `<div class="flyer-content">`, `<footer class="flyer-footer">`
 - The content wrapper (`.flyer-content`) MUST have `overflow: hidden` to prevent text bleeding
 - Never use `position: absolute` for footers, keep them in normal document flow as the third grid row
-- After generating, always take a screenshot and visually verify the bottom of the page
+- After generating, check the page for cut-off content: `scrollHeight` must not be greater than `clientHeight` on `.flyer-content`. A screenshot alone can look correct while content is hidden. Then take a screenshot and look at the bottom of the page
 - If content is too long, **reduce content** rather than shrinking the footer gap
 
 ## Output

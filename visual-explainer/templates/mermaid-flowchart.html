@@ -85,7 +85,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface);
-      padding: 2rem;
+      padding: 3.75rem 2rem 2rem; /* room for the zoom buttons */
       margin-bottom: 2rem;
       opacity: 0;
       animation: fadeUp 0.5s ease forwards;
@@ -123,6 +123,15 @@
       transform-origin: 0 0;
       transition: transform 0.1s ease;
     }
+    .mermaid-viewport .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid .edgeLabel, .mermaid .edgeLabel p {
+      background-color: var(--surface) !important;
+      color: var(--text) !important;
+    }
+    .mermaid .edgeLabel rect { fill: var(--surface) !important; }
     .mermaid-viewport.dragging {
       cursor: grabbing;
       transition: none;
@@ -173,7 +182,7 @@
     @media (max-width: 768px) {
       body { padding: 1.5rem; }
       h1 { font-size: 1.4rem; }
-      .mermaid-wrap { padding: 1rem; }
+      .mermaid-wrap { padding: 3.75rem 1rem 1rem; }
     }
   </style>
 </head>
@@ -184,9 +193,10 @@
 
   <div class="mermaid-wrap">
     <div class="zoom-controls">
-      <button title="Zoom in">+</button>
-      <button title="Zoom out">−</button>
-      <button title="Reset zoom">⟳</button>
+      <button type="button" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" title="Zoom out" aria-label="Zoom out">−</button>
+      <button type="button" title="Reset zoom" aria-label="Reset zoom">⟳</button>
+      <button type="button" title="Open full size" aria-label="Open full size">⛶</button>
     </div>
     <div class="mermaid-viewport">
       <pre class="mermaid">
@@ -227,13 +237,13 @@ flowchart TD
     classDef start fill:#3cc4b833,stroke:#3cc4b8
     classDef decision fill:#e6a55b33,stroke:#e6a55b
     classDef action fill:#5b9fe633,stroke:#5b9fe6
-    classDef end fill:#3cc4b833,stroke:#3cc4b8
+    classDef finish fill:#3cc4b833,stroke:#3cc4b8
     classDef killed fill:#e65b7a33,stroke:#e65b7a
 
     class pitch start
     class triage,legal decision
     class assign,research,draft,edit,revise,legalCheck,copyedit,layout,final action
-    class publish,distribute end
+    class publish,distribute finish
     class killed killed
       </pre>
     </div>
@@ -259,9 +269,9 @@ flowchart TD
   </div>
 
   <!-- Mermaid -->
-  <script type="module">
-    import mermaid from './vendor/mermaid-11.16.0.mjs';
-
+  <script src="./vendor/mermaid-11.17.2.min.js"></script>
+  <script>
+    {
     const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
     mermaid.initialize({
@@ -294,6 +304,7 @@ flowchart TD
         nodeBorder: '#c0c8d4',
       }
     });
+    }
   </script>
 
   <!-- Zoom controls -->
@@ -309,6 +320,14 @@ flowchart TD
       wrap.querySelector('[title="Zoom in"]').onclick = () => { scale = Math.min(scale * 1.2, 5); apply(); };
       wrap.querySelector('[title="Zoom out"]').onclick = () => { scale = Math.max(scale / 1.2, 0.3); apply(); };
       wrap.querySelector('[title="Reset zoom"]').onclick = () => { scale = 1; panX = 0; panY = 0; apply(); };
+
+      wrap.querySelector('[title="Open full size"]').onclick = () => {
+        const svg = wrap.querySelector('.mermaid svg');
+        if (!svg) return;
+        const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+        const html = `<!DOCTYPE html><html lang="en"><meta charset="UTF-8"><title>Diagram</title><style>body{margin:0;padding:40px;background:${bg}}svg{display:block;margin:auto}</style>${svg.outerHTML}</html>`;
+        window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
+      };
 
       wrap.addEventListener('wheel', (e) => {
         if (e.ctrlKey || e.metaKey) {

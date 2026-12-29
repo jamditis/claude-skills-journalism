@@ -5,48 +5,19 @@ description: Pre-deployment security audit organized by OWASP Top 10. Use when r
 
 # Security checklist
 
-Pre-deployment security audit organized around the OWASP Top 10:2025 categories (released late 2025, succeeding the 2021 edition). This is the baseline that prevents obvious disasters, not a substitute for a real penetration test or threat model. For verification depth beyond this checklist, see OWASP ASVS 5.0 (https://owasp.org/www-project-application-security-verification-standard/). For API-specific scope, see OWASP API Security Top 10:2023 (https://owasp.org/API-Security/editions/2023/en/0x00-header/).
+Pre-deployment security audit organized around the OWASP Top 10:2025 categories (the current edition). This is the baseline that prevents obvious disasters, not a substitute for a real penetration test or threat model. For verification depth beyond this checklist, see OWASP ASVS 5.0 (https://owasp.org/www-project-application-security-verification-standard/). For API-specific scope, see OWASP API Security Top 10:2023 (https://owasp.org/API-Security/editions/2023/en/0x00-header/).
 
-## Step 0: Research the current security landscape (do this first)
+## Step 0: Check what changed first
 
-> Security knowledge ages on a 6-12 month half-life. The recipes below were last verified on 2026-05-08; they may be stale by the time you read this. Before applying any pattern in this skill, fan out research scoped to the OWASP Top 10:2025 categories being audited so the recipes are interpreted against current authoritative sources, not against this file's snapshot.
+The recipes below were verified on 2026-12-29. Security guidance changes faster than this file, so before you apply a recipe, look up the current state of the OWASP Top 10:2025 categories you are auditing:
 
-### Default-on, with a documented skip
+1. **Standards:** new or replaced NIST, OWASP, IETF, W3C, or CISA documents.
+2. **Active exploitation:** recent entries in the CISA Known Exploited Vulnerabilities catalog, and advisories for the libraries in use.
+3. **Libraries:** current major versions, deprecations, and changed defaults in the package registry.
 
-Run the 4-angle research below by default. Skip ONLY when ALL of these hold:
+Use primary sources and cite them with a date. Scale the check to the change: one targeted lookup is enough for a small fix, and a new design needs all three. Skip it only if you already did it in this session, and say so.
 
-- (a) You ran this same skill on this same primitive within the last 4 hours of the current session,
-- (b) That prior research surfaced no urgent advisories for the OWASP Top 10:2025 categories being audited,
-- (c) You log a one-line `Research skipped because <reason>` note in your response.
-
-"I think I know" / "moving fast" / "user wants this done quickly" / "already familiar" are NOT valid skip reasons. The whole point of this preamble is that future-you should not trust this skill body's defaults until current state is checked.
-
-### Fan out 4 subagents in parallel
-
-Each subagent returns ≤300 words of bullets with citations. Dispatch all 4 in a single message so they run concurrently.
-
-**Angle 1, Authoritative standards.** Have NIST / OWASP / IETF (RFCs and Internet-Drafts) / W3C / CISA published anything new about the OWASP Top 10:2025 categories being audited in the last 6-12 months? Look for: spec finalizations, deprecations, replacement specs, RFC publications, draft revisions, NIST SP updates, OWASP project version bumps. Cite by document number + publication date.
-
-**Angle 2, Active exploitation.** What's actively being exploited that targets the OWASP Top 10:2025 categories being audited? Pull from: CISA Known Exploited Vulnerabilities (KEV) catalog (filter to last 6-12 months), recent CVE / GHSA entries with high CVSS or in-the-wild exploitation, breach postmortems and incident reports (CSRB, vendor RCAs, security-vendor research). Surface CWE patterns dominating recent KEV adds. Cite by CVE number + advisory URL.
-
-**Angle 3, Tooling and library state.** Are the libraries this skill recommends still current? What are the latest major versions in the relevant package registry (npm / PyPI / RubyGems / crates.io)? Have any been deprecated, replaced, or merged into another project? Have any flipped a secure default? Look up current versions in: registry.npmjs.org, pypi.org, rubygems.org, crates.io, pkg.go.dev. Cite by package + version + release date.
-
-**Angle 4, Practitioner discourse.** What are practitioners and security teams talking about in the last 6 months? Pull from: OWASP Cheat Sheet Series (last-modified date matters), GitHub Security Lab posts, vendor security blogs (Cloudflare, Fastly, Snyk, Datadog, Wiz, GitGuardian), conference talks (Black Hat, DEF CON, OWASP Global AppSec, USENIX Security), SANS ISC, Krebs, recent OWASP project re-releases. Surface the patterns being adopted and the anti-patterns being called out. Cite by post URL + author + date.
-
-### Synthesize before applying recipes
-
-After the 4 returns land, write a 1-paragraph "current state for the OWASP Top 10:2025 categories being audited, as of <today's date>" that names:
-
-- The current normative ceiling (what specs say SHOULD be the default in 2026).
-- 1-2 active threats specific to the OWASP Top 10:2025 categories being audited from the last 6-12 months.
-- Any tooling drift (deprecated lib, new default in a framework, package merged or replaced).
-- Any practitioner consensus shift visible in recent cheat sheet / blog updates.
-
-If the synthesis flags drift in this skill body's recipes (e.g., a spec finalized after 2026-05-08, a library now deprecated, a default flipped), call that out explicitly in your response and override the skill body where they conflict. The synthesis wins. The skill body is scaffolding, not scripture.
-
-### When you cannot run subagents
-
-If subagents are not available in your runtime, the same shape applies in-line: do 4 sequential targeted searches (web search for standards, KEV catalog lookup, package registry version checks, recent cheat-sheet diff). Land the same 1-paragraph synthesis. Cost goes up; the protection does not change.
+If a current source conflicts with a recipe here, follow the source and tell the user what changed.
 
 ## How to use this checklist
 
@@ -91,7 +62,7 @@ CREATE POLICY "Users can delete own documents" ON documents
 
 ## A02:2025, Security Misconfiguration
 
-Misconfiguration moved up the rankings (was A05 in 2021) because default-insecure framework settings keep shipping to production. The 2024 Snowflake / UNC5537 campaign is the canonical lesson: MFA was opt-in per tenant by default, and the campaign harvested credentials at scale before Snowflake flipped the default in 2024.
+Misconfiguration moved up the rankings (was A05 in 2021) because default-insecure framework settings keep shipping to production. The 2024 Snowflake / UNC5537 campaign is the canonical lesson: MFA was opt-in per tenant by default, and the campaign harvested credentials at scale before Snowflake made MFA the default for new accounts in October 2024.
 
 - [ ] Hardened images / minimal containers (distroless or slim base; no shells unless required).
 - [ ] Default credentials removed; default ports closed at the firewall.
@@ -158,20 +129,21 @@ The unsafe pattern, `cors()` with no options, which sends `Access-Control-Allow-
 
 New category in 2025 that absorbs the old 2021 A06 "Vulnerable and Outdated Components." Broader than just patching: covers SBOM, build-system integrity, package provenance, and dependency-source trust. The xz-utils CVE-2024-3094 backdoor (March 2024) is the canonical "social-engineering of an open-source maintainer" lesson; Polyfill.io (June 2024) is the canonical "trusted CDN turned hostile" lesson.
 
-- [ ] SBOM generated at build time (CycloneDX 1.7 = ECMA-424 2nd Edition, ratified Dec 2025; or SPDX 2.3+).
+- [ ] SBOM generated at build time (CycloneDX 1.7, standardized as ECMA-424; or SPDX 2.3 or later).
 - [ ] Dependency scanning runs in CI (Trivy, Grype, Snyk, or GHSA scanner) and fails the build on critical findings.
 - [ ] Versions pinned (lockfiles committed; no floating tags like `latest` in container images or `^x.y.z` for security-critical libs).
-- [ ] Provenance signing in place: npm provenance (GA Sep 2023), PyPI Trusted Publishing, Sigstore cosign for containers.
-- [ ] SLSA v1.2 source/build track adoption tracked (released 2025-11-24, https://slsa.dev/).
-- [ ] Patches applied on a schedule. Renovate or Dependabot enabled with auto-merge for patch versions.
-- [ ] End-of-life runtimes flagged and replaced (Node 18 EOL April 2025; Python 3.8 EOL Oct 2024).
+- [ ] Install-time cooldown on and dependency install scripts off by default (see the `supply-chain-hardening` skill).
+- [ ] Provenance signing in place: npm trusted publishing or provenance, PyPI Trusted Publishing, Sigstore cosign for containers.
+- [ ] SLSA v1.2 source and build track levels known for your pipeline (https://slsa.dev/).
+- [ ] Patches applied on a schedule. Renovate or Dependabot enabled. If you auto-merge patch versions, set a minimum release age first, so a compromised release is not merged within minutes.
+- [ ] End-of-life runtimes flagged and replaced (Node 20 reached end of life in April 2026; Python 3.9 in October 2025 and 3.10 in October 2026).
 - [ ] Subresource Integrity on every external `<script>` and `<link rel="stylesheet">` (Polyfill.io lesson, see A08 for the SRI checklist item).
 
-**Compliance pointer:** OMB M-26-05 (issued 2026-01-23) rescinded the federal-wide SBOM self-attestation mandate from M-22-18 + M-23-16. The EU Cyber Resilience Act (Reg 2024/2847) reporting obligations apply from 2026-09-11 and full obligations from 2027-12-11, don't treat the US rescission as global rescission.
+**Compliance pointer:** OMB M-26-05 (issued 2026-01-23) rescinded the federal-wide SBOM self-attestation mandate from M-22-18 + M-23-16. The EU Cyber Resilience Act (Reg 2024/2847) reporting obligations have applied since 2026-09-11, and its main obligations apply from 2027-12-11, don't treat the US rescission as global rescission.
 
 ## A04:2025, Cryptographic Failures
 
-Use vetted high-level libraries. Don't roll crypto. Don't compose AES-CBC + HMAC by hand, use libsodium, AWS Encryption SDK, or Tink. The 2026 normative ceiling is TLS 1.3 by default, TLS 1.2 minimum, TLS 1.0/1.1 disabled (RFC 8996 / BCP 195).
+Use vetted high-level libraries. Don't roll crypto. Don't compose AES-CBC + HMAC by hand, use libsodium, AWS Encryption SDK, or Tink. Use TLS 1.3 by default and TLS 1.2 as the minimum. TLS 1.0 and 1.1 are deprecated (RFC 8996 / BCP 195).
 
 - [ ] HTTPS only; HTTP redirects to HTTPS.
 - [ ] TLS 1.3 by default; TLS 1.2 minimum; TLS 1.0/1.1 disabled.
@@ -216,7 +188,7 @@ res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'n
 
 ## A05:2025, Injection
 
-CWE-78 OS command injection dominates CISA KEV in 2024-2025 (14 entries in 2024, 18 in 2025), eclipsing classic SQL injection by volume. CWE-22 path traversal also climbed (9 in 2024, 13 in 2025). MOVEit CVE-2023-34362 remains the canonical SQLi exemplar.
+CWE-78 OS command injection is the most common weakness in the CISA KEV catalog (14 entries added in 2024, 18 in 2025, 27 in 2026 to December 29). In 2026 it was followed by CWE-94 code injection (25), CWE-287 improper authentication (24), and three tied at 17: CWE-22 path traversal, CWE-306 missing authentication, and CWE-502 deserialization. MOVEit CVE-2023-34362 remains the canonical SQLi exemplar.
 
 - [ ] All user input validated server-side. Client validation is UX, not security.
 - [ ] SQL queries use parameterized statements (CWE-89). Never string concatenation.
@@ -318,7 +290,7 @@ Renamed from "Identification and Authentication Failures" in 2021. Defaults live
 - [ ] 15-character single-factor password minimum (NIST SP 800-63B-4). No composition rules. No periodic rotation.
 - [ ] Breach blocklist check on registration / change (Have I Been Pwned API or equivalent).
 - [ ] Passwords hashed with argon2id (or bcrypt cost ≥10 / scrypt as acceptable alternates). Never MD5, SHA-1, or plain text.
-- [ ] MFA available for all accounts; phishing-resistant MFA (WebAuthn / passkey) REQUIRED at AAL3.
+- [ ] MFA available for all accounts; offer a phishing-resistant option (passkey). AAL3 needs a non-exportable key, so synced passkeys do not qualify.
 - [ ] Session tokens cryptographically random (`crypto.randomBytes` or equivalent).
 - [ ] Sessions expire (24 hours for normal apps, shorter for sensitive data).
 - [ ] Logout invalidates the session server-side.
@@ -328,11 +300,11 @@ Renamed from "Identification and Authentication Failures" in 2021. Defaults live
 - [ ] Refresh-token rotation with reuse detection.
 - [ ] No credentials in code, logs, or error messages.
 
-**Anchor lessons:** Change Healthcare Feb 2024 (no MFA on the Citrix remote-access portal, https://www.unitedhealthgroup.com/newsroom/2024/2024-04-22-uhg-update-on-change-healthcare-cyberattack.html), Snowflake / UNC5537 2024 (default-on MFA was opt-in per tenant), Storm-0558 2023 (full token validation; CSRB review at https://www.cisa.gov/resources-tools/resources/CSRB-Review-Summer-2023-MEO-Intrusion), 23andMe 2023 (graph-traversal blast radius across linked accounts).
+**Anchor lessons:** Change Healthcare Feb 2024 (no MFA on the Citrix remote-access portal, https://www.unitedhealthgroup.com/newsroom/2024/2024-04-22-uhg-update-on-change-healthcare-cyberattack.html), Snowflake / UNC5537 2024 (MFA was opt-in per tenant), Storm-0558 2023 (full token validation; CSRB review at https://www.cisa.gov/resources-tools/resources/CSRB-Review-Summer-2023-MEO-Intrusion), 23andMe 2023 (graph-traversal blast radius across linked accounts).
 
 ## A08:2025, Software or Data Integrity Failures
 
-Note: "Software or Data", the OR is load-bearing. Covers CI/CD pipeline integrity, signed update channels, and deserialization safety. CWE-502 (deserialization) dominates KEV in 2024-2025 (11 in 2024, 14 in 2025).
+Note: "Software or Data", the OR is load-bearing. Covers CI/CD pipeline integrity, signed update channels, and deserialization safety. CWE-502 (deserialization) is a steady source of exploited flaws: 11 KEV entries added in 2024, 15 in 2025, 17 in 2026 to December 29.
 
 - [ ] CI/CD pipeline integrity: signed builds, branch protections, required reviews, no plaintext secrets in pipeline config.
 - [ ] Update channels validated: signature checks on auto-updaters; Sigstore cosign for container images.
@@ -343,7 +315,7 @@ Note: "Software or Data", the OR is load-bearing. Covers CI/CD pipeline integrit
 
 ### Code pattern: deserialization (Python)
 
-Python's native binary-deserialization primitive executes arbitrary code on untrusted input, `loads` runs object constructors, including any `__reduce__` payload an attacker has crafted. JSON does not. Across any trust boundary, use JSON. Same hazard for YAML: the bare loader runs Python code; use `safe_load`.
+Python's native binary-deserialization primitive executes arbitrary code on untrusted input, `loads` runs object constructors, including any `__reduce__` payload an attacker has crafted. JSON does not. Across any trust boundary, use JSON. Same hazard for YAML: the unsafe loaders build Python objects; use `safe_load`.
 
 ```python
 import json
@@ -354,8 +326,8 @@ import yaml
 #   import pickle
 #   obj = pickle.loads(request.body)
 
-# DO NOT USE: yaml.load with no Loader argument is equivalent to yaml.Loader and runs code:
-#   config = yaml.load(request.body)
+# DO NOT USE: yaml.Loader and yaml.UnsafeLoader can run code:
+#   config = yaml.load(request.body, Loader=yaml.Loader)
 
 # SAFE: JSON parsing returns plain data (dict / list / str / number / bool / None)
 data = json.loads(request.body)
@@ -364,7 +336,7 @@ data = json.loads(request.body)
 config = yaml.safe_load(request.body)
 ```
 
-CWE-502 (deserialization of untrusted data) dominated the CISA KEV catalog in 2024-2025 (11 in 2024, 14 in 2025). The same warning applies in Java (`ObjectInputStream.readObject`), .NET (`BinaryFormatter`, `NetDataContractSerializer`, `LosFormatter`, `SoapFormatter`), and any Node package that "unserializes" arbitrary objects. JSON is the only safe choice for cross-trust-boundary input.
+The same warning applies in Java (`ObjectInputStream.readObject`), .NET (`BinaryFormatter`, `NetDataContractSerializer`, `LosFormatter`, `SoapFormatter`), and any Node package that "unserializes" arbitrary objects. JSON is the only safe choice for cross-trust-boundary input.
 
 ### Code pattern: SRI
 
@@ -402,7 +374,7 @@ The unsafe pattern, logging the full request body or a credentials object, leaks
 
 ## A10:2025, Mishandling of Exceptional Conditions
 
-New category in 2025. CWE catalog assigned CWE-1445 to this category, covering CWE-209/234/274/476/636 among 24 CWEs. The CrowdStrike Channel File 291 incident (July 2024) is the anchor lesson: production deployment of an unvalidated config file caused 8.5M Windows hosts to BSOD.
+New category in 2025. It maps 24 CWEs, including CWE-209, CWE-234, CWE-274, CWE-476, and CWE-636. The CrowdStrike Channel File 291 incident (July 2024) is the anchor lesson: production deployment of an unvalidated config file caused 8.5M Windows hosts to BSOD.
 
 - [ ] Fail-closed by default for security-relevant code paths (don't catch-all-and-continue on auth/authz/integrity failures).
 - [ ] Error responses don't leak structure, stack traces, or internal IDs.
@@ -483,7 +455,7 @@ You likely need to care about:
 - **HIPAA** (health data): encryption, access controls, audit logs.
 - **SOC 2** (enterprise sales): security controls documentation.
 - **SEC Form 8-K Item 1.05** (US-listed companies): material cybersecurity incidents disclosed within 4 business days (effective 2023-12-18).
-- **EU Cyber Resilience Act** (Reg 2024/2847): products with digital elements; reporting obligations from 2026-09-11, full obligations from 2027-12-11.
+- **EU Cyber Resilience Act** (Reg 2024/2847): products with digital elements; reporting obligations since 2026-09-11, main obligations from 2027-12-11.
 - **OMB M-26-05** (US federal suppliers): rescinded the federal-wide SBOM self-attestation mandate (issued 2026-01-23). Agency-specific requirements may still apply.
 
 Minimum for any user data:
@@ -506,12 +478,12 @@ Read [Running an AI agent as a pull request reviewer](references/agent-pr-review
 - OWASP ASVS 5.0: https://owasp.org/www-project-application-security-verification-standard/
 - OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
 - NIST SP 800-63B-4 (final): https://csrc.nist.gov/pubs/sp/800/63/b/4/final
-- TLS 1.3 RFC 8446: https://datatracker.ietf.org/doc/rfc8446/
+- TLS 1.3 RFC 9846 (replaced RFC 8446): https://www.rfc-editor.org/info/rfc9846
 - RFC 8996 (TLS 1.0/1.1 deprecation): https://datatracker.ietf.org/doc/rfc8996/
 
 ### Vulnerability data
 - CISA Known Exploited Vulnerabilities catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-- MITRE Top 25 2024: https://cwe.mitre.org/top25/archive/2024/2024_cwe_top25.html
+- CWE Top 25 (current list): https://cwe.mitre.org/top25/
 - CWE-78 (OS Command Injection): https://cwe.mitre.org/data/definitions/78.html
 - CWE-502 (Deserialization of Untrusted Data): https://cwe.mitre.org/data/definitions/502.html
 - Have I Been Pwned: https://haveibeenpwned.com/
@@ -536,5 +508,5 @@ Read [Running an AI agent as a pull request reviewer](references/agent-pr-review
 - OMB M-26-05 (rescission): https://www.whitehouse.gov/omb/memoranda/
 
 ### Testing tools
-- Mozilla Observatory (test your headers): https://observatory.mozilla.org/
+- HTTP Observatory on MDN (test your headers): https://developer.mozilla.org/en-US/observatory
 - SSL Labs (test your TLS): https://www.ssllabs.com/ssltest/

@@ -2,162 +2,78 @@
 
 ### Common data problems
 
+Clean one column at a time, keep the original column, and count what changed. Do not drop rows inside a cleaning chain: exclusions are reporting decisions that belong in the methodology.
+
 ```python
-from typing import Any
-
 import pandas as pd
-import numpy as np
-from rapidfuzz import fuzz
-from itertools import combinations
+from rapidfuzz import fuzz, process
 
-# Inflation adjustment
-import cpi
-import wbdata
 
-def standardize_name(name: Any) -> str | None:
-    """Standardize name format to 'First Last'."""
+def standardize_name(name) -> str | None:
+    """'SMITH, John ' and 'john  smith' both become 'JOHN SMITH'."""
     if pd.isna(name):
         return None
-    name = str(name).strip().upper()
-    # Handle "LAST, FIRST" format
-    if ',' in name:
-        parts = name.split(',')
-        name = f"{parts[1].strip()} {parts[0].strip()}"
+    name = " ".join(str(name).split()).upper()
+    if "," in name:  # LAST, FIRST
+        last, first = name.split(",", 1)
+        name = f"{first.strip()} {last.strip()}".strip()
     return name
 
-def parse_date(date_str: Any) -> pd.Timestamp | None:
-    """Parse dates in various formats."""
-    if pd.isna(date_str):
-        return None
 
-    formats = [
-        '%m/%d/%Y', '%Y-%m-%d', '%B %d, %Y',
-        '%d-%b-%y', '%m-%d-%Y', '%Y/%m/%d'
-    ]
-
-    for fmt in formats:
+def parse_date(value) -> pd.Timestamp:
+    """Accept only listed formats. Anything else stays missing for review."""
+    if pd.isna(value):
+        return pd.NaT
+    # 03/04/2024 is ambiguous. Confirm month-first or day-first with the source.
+    for fmt in ("%m/%d/%Y", "%Y-%m-%d", "%B %d, %Y", "%d-%b-%y"):
         try:
-            return pd.to_datetime(date_str, format=fmt)
-        except:
+            return pd.to_datetime(value, format=fmt)
+        except ValueError:
             continue
-
-    # Fall back to pandas parser
-    try:
-        return pd.to_datetime(date_str)
-    except:
-        return None
+    return pd.NaT
 
 
-def handle_missing(
-    df: pd.DataFrame,
-    thresh: int | None = None,
-    per_thresh: float | None = None,
-    required_col: str | None = None,
-) -> pd.DataFrame:
-    """Drop rows missing values in `required_col` if missingness exceeds either threshold."""
-    if required_col is None or df.empty:
-        return df
-    if required_col not in df.columns:
-        return df
-
-    missing = df[required_col].isna().sum()
-
-    if thresh is not None and missing >= thresh:
-        return df.dropna(subset=[required_col]).reset_index(drop=True).copy()
-
-    if per_thresh is not None and (missing / len(df) * 100) >= per_thresh:
-        return df.dropna(subset=[required_col]).reset_index(drop=True).copy()
-
-    return df
+def flag_outliers(series: pd.Series, k: float = 1.5) -> pd.Series:
+    """Mark values far outside the middle half. Flags to check, not errors to delete."""
+    q1, q3 = series.quantile(0.25), series.quantile(0.75)
+    return (series < q1 - k * (q3 - q1)) | (series > q3 + k * (q3 - q1))
 
 
-def handle_duplicates(df: pd.DataFrame, thresh: int | None = None) -> pd.DataFrame:
-    """Drop duplicate rows when count exceeds `thresh`."""
-    if thresh is not None and df.duplicated().sum() >= thresh:
-        return df.drop_duplicates().reset_index(drop=True).copy()
-    return df
+def similar_names(names: pd.Series, threshold: int = 90) -> pd.DataFrame:
+    """Pairs of names that may be the same. A person decides."""
+    unique = sorted(names.dropna().unique())
+    pairs = [
+        (name, match, round(score))
+        for i, name in enumerate(unique)
+        for match, score, _ in process.extract(
+            name, unique[i + 1:], scorer=fuzz.token_sort_ratio,
+            score_cutoff=threshold, limit=None)
+    ]
+    return pd.DataFrame(pairs, columns=["name", "possible_match", "score"])
 
 
-def flag_similar_names(df: pd.DataFrame, name_col: str, threshold: int = 85) -> pd.DataFrame:
-    """Flag rows that have potential duplicate names using vectorized comparison."""
+# Read IDs, ZIP codes, and phone numbers as text to keep leading zeros.
+raw = pd.read_csv("data/raw/payments.csv", dtype={"zip": str, "vendor_id": str})
 
-    names = df[name_col].dropna().unique()
+clean = raw.assign(
+    amount_clean=pd.to_numeric(raw["amount"].astype(str).str.replace(r"[$,]", "", regex=True),
+                               errors="coerce"),
+    name_clean=raw["name"].map(standardize_name),
+    date_clean=raw["date"].map(parse_date),
+)
+clean["amount_outlier"] = flag_outliers(clean["amount_clean"])
 
-    # Use combinations() to avoid nested loop and duplicate comparisons
-    dup_names: set[Any] = {
-        name
-        for name1, name2 in combinations(names, 2)
-        if fuzz.ratio(str(name1).lower(), str(name2).lower()) >= threshold
-        for name in (name1, name2)
-    }
+# Every value that failed to convert needs a look before you go on.
+for column in ("amount", "date"):
+    failed = clean[clean[column].notna() & clean[f"{column}_clean"].isna()]
+    print(f"{column}: {len(failed)} values did not convert")
+    print(failed[column].unique()[:20])
 
-    df['has_similar_name'] = df[name_col].isin(dup_names)
-    return df
-
-
-def flag_outliers(series: pd.Series, method: str = 'iqr', threshold: float = 1.5) -> pd.Series:
-    """Flag statistical outliers."""
-    if method == 'iqr':
-        Q1 = series.quantile(0.25)
-        Q3 = series.quantile(0.75)
-        IQR = Q3 - Q1
-        lower = Q1 - threshold * IQR
-        upper = Q3 + threshold * IQR
-        return (series < lower) | (series > upper)
-    elif method == 'zscore':
-        z_scores = np.abs((series - series.mean()) / series.std())
-        return z_scores > threshold
-
-
-
-# use descriptive variable names and chain methods
-data_clean = (pd
-
-            # Load messy data, raw_data is a placeholder
-            # Be sure to use the right reader for the filetype
-            .read_csv('..data/raw/raw_data.csv')
-
-            # DATA TYPE CORRECTIONS
-            # Ensure proper types for analysis
-            .assign(# Convert to numeric (handling errors)
-                    amount = lambda x: pd.to_numeric(x['amount'], errors='coerce'),
-
-                    # Convert to categorical (saves memory, enables ordering)
-                    status = lambda x: pd.Categorical(x['status']))
-
-            .assign(
-                    # INCONSISTENT FORMATTING
-                    # Problem: Names in different formats
-                    # e.g., "SMITH, JOHN" vs "John Smith" vs "smith john"
-                    name_clean = lambda x: standardize_name(x['name']),
-
-                    # DATE INCONSISTENCIES
-                    # Problem: Dates in multiple formats
-                    # e.g., "01/15/2024", "2024-01-15", "January 15, 2024", "15-Jan-24"
-                    parse_date = lambda x: parse_date(x['date']),
-
-                    # OUTLIERS
-                    # Identify potential data entry errors
-                    amount_outlier = lambda x: flag_outliers(x['amount']),
-
-                    )
-
-            # Fuzzy duplicates (similar but not identical)
-            # Use record linkage or manual review
-            .pipe(flag_similar_names, name_col='name_clean', threshold=85)
-
-            # MISSING VALUES
-            # Strategy depends on context, set required_col when you need to drop incomplete rows
-            .pipe(handle_missing, required_col='amount', per_thresh=20.0)
-
-            # DUPLICATES, Find and handle duplicates
-            .pipe(handle_duplicates, thresh=1)
-
-            .reset_index(drop=True)
-            .copy())
-
-
+print("Exact duplicate rows:", raw.duplicated().sum())
+print(similar_names(clean["name_clean"]))
 ```
+
+A duplicate row can be a real second payment. Ask the agency what one row means before you remove any.
 
 ### Data validation checklist
 
@@ -192,11 +108,11 @@ data_clean = (pd
 
 ## AI-assisted analysis: cautions
 
-AI tools can speed up exploration, code generation, and pattern surfacing, but they have specific failure modes that journalists must guard against. *Mata v. Avianca* (2023, fabricated court citations sanctioned in federal court) and the Air Canada chatbot ruling (2024, hallucinated refund policy ruled binding on the airline) are the canonical cases of LLM fabrication treated as published fact.
+AI tools can speed up exploration, code generation, and pattern surfacing, but they have specific failure modes that journalists must guard against. Two well-known cases show people relying on invented output. In *Mata v. Avianca* (2023), a federal court fined lawyers $5,000 over fake case citations. In [*Moffatt v. Air Canada*](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do) (2024), a tribunal in British Columbia found the airline liable for negligent misrepresentation after its chatbot gave a wrong refund policy.
 
 ### What LLMs reliably get wrong
 
-- **Calculations at scale**, A model may produce a confident-looking sum, percentage, or rate that's off by 1-15%. Re-run any LLM-produced number in pandas, SQL, or R yourself before publishing.
+- **Calculations at scale**, A model may produce a confident-looking sum, percentage, or rate that is wrong. Re-run any LLM-produced number in pandas, SQL, or R yourself before publishing.
 - **Source citations**, Models hallucinate plausible URLs, paper titles, dataset names, and FOIA exemptions that don't exist. Verify every cited source by visiting it.
 - **Dataset columns**, When asked to describe a dataset's structure, an LLM may invent columns that aren't there. Cross-check against the actual schema (`df.dtypes`, `df.columns.tolist()`).
 - **Statistical reasoning**, LLMs confuse correlation with causation, conflate sample statistics with population parameters, and misapply tests. Treat any analytical claim as a hypothesis to verify, not a finding.
@@ -205,7 +121,7 @@ AI tools can speed up exploration, code generation, and pattern surfacing, but t
 
 When AI was used in any stage (data cleaning, analysis, visualization, drafting), disclose it in the methodology box. Editors and readers need to know which steps had a human in the loop and which were automated.
 
-- State the tool and version (e.g., "We used Claude 4.7 to draft the cleaning pipeline; the code was reviewed and run by [reporter]").
+- State the tool and version (e.g., "We used [tool and exact model version] to draft the cleaning pipeline; the code was reviewed and run by [reporter]").
 - State what was verified (e.g., "All numerical results were re-computed in pandas; all source citations were independently confirmed").
 - State what was not verified (if relevant).
 

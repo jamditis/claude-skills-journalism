@@ -1,6 +1,6 @@
 ---
 name: fact-check-workflow
-description: Structured fact-checking workflow. Use when verifying claims for publication, rating claims, or setting pre-publication checks.
+description: "Check a draft or public statement claim by claim: extract claims, find primary evidence, seek comment, rate, and correct. Use for fact-check articles and pre-publication checks. To authenticate an item or source, use source-verification."
 ---
 
 # Fact-check workflow

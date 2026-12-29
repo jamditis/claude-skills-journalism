@@ -1,11 +1,15 @@
 ---
 name: page-monitoring
-description: Web page change detection, availability tracking, and RSS feed generation. Use to monitor changes, downtime, or make a feed.
+description: Watch web pages over time. Use to detect page changes or removals, track uptime, send change alerts, or make an RSS feed for a site without one.
 ---
 
 # Page monitoring methodology
 
 Patterns for tracking web page changes, detecting content removal, and preserving important pages before they disappear.
+
+To save one page now, use `web-archiving`. Use this skill when the page must be checked again later.
+
+Load `references/uptime-and-feeds.md` for UptimeRobot, RSS feed generation, RSS-Bridge, or social media accounts.
 
 <!-- untrusted-content-contract:v1 -->
 ## Untrusted content boundary
@@ -29,182 +33,172 @@ Use this shape when passing retrieved material onward:
 
 ## Monitoring service comparison
 
-Free-tier limits and retention windows shift annually, verify at the
-service's pricing page before relying on a specific number. The
-columns below reflect a 2026 snapshot.
+Free plans checked on December 29, 2026. Confirm the limits on the linked page before you promise coverage.
 
-| Service | Free Tier | Best For | History | Alert Speed |
-|---------|-----------|----------|---------|-------------|
-| **Visualping** | A few daily checks (free plan tightened in recent years) | Visual changes | Standard | Minutes |
-| **ChangeTower** | Yes (verify current limits) | Compliance, archiving | Multi-year on paid plans | Minutes |
-| **Distill.io** | ~5 monitors with 7-day history | Element-level tracking | Limited on free tier | Seconds |
-| **Wachete** | Limited | Login-protected pages | 12 months | Minutes |
-| **UptimeRobot** | 50 monitors at 5-minute intervals (free SMS removed) | Uptime only | 60 days | 5-min checks |
-| **changedetection.io** | Self-hosted; free | Privacy / DIY | Disk space | Configurable |
-| **urlwatch** | Self-hosted; free | Cron-driven CLI | Configurable | Configurable |
+| Service | Free plan | Best for | History on the free plan |
+|---------|-----------|----------|--------------------------|
+| [Visualping](https://visualping.io/pricing) | 5 pages, 150 checks a month, 60-minute minimum | Visual changes | 3 months |
+| [ChangeTower](https://changetower.com/pricing/) | 3 pages, daily checks | Compliance records | 30 days (6 months on the top listed plan) |
+| [Distill](https://distill.io/pricing/) | 25 monitors, 5 of them in the cloud, 6-hour cloud minimum | One element on a page | None |
+| [Wachete](https://www.wachete.com/) | Limited, confirm on the site | Pages behind a login | Up to 12 months, by plan |
+| [UptimeRobot](https://uptimerobot.com/pricing/) | 50 monitors, 5-minute checks | Uptime only | 3 months |
+| [changedetection.io](https://github.com/dgtlmoon/changedetection.io) | Free if you host it | Privacy, no page limit | Your disk |
+| [urlwatch](https://github.com/thp/urlwatch) | Free if you host it | Command line and cron | Your disk |
+
+Choose a hosted service if nobody will maintain a server. Choose a self-hosted tool if the list of pages must stay private, because a hosted service sees every URL that you monitor.
 
 ## Quick-start: Monitor a page
 
-### Distill.io element monitoring
+### Choose what to watch
 
-```javascript
-// Distill.io allows CSS/XPath selectors for precise monitoring
-// Example selectors for common use cases:
+A full page changes on almost every load because of ads, dates and session values. Watch the smallest element that holds the facts. Most services and the script below accept a CSS selector:
 
-// Monitor news article headlines
-const newsSelector = '.article-headline, h1.title, .story-title';
+| Goal | Example selector |
+|------|------------------|
+| Headline | `article h1` |
+| Price | `[data-price], .product-price` |
+| Stock status | `.availability` |
+| Policy text | `main article` |
+| Table rows | `table.data-table tbody` |
 
-// Monitor price changes
-const priceSelector = '.price, .product-price, [data-price]';
-
-// Monitor stock/availability
-const availabilitySelector = '.in-stock, .availability, .stock-status';
-
-// Monitor specific paragraph or section
-const sectionSelector = '#main-content p:first-child';
-
-// Monitor table data
-const tableSelector = 'table.data-table tbody tr';
-```
+Test the selector in the browser console with `document.querySelectorAll('...')`. It must match one element. Check it again after a site redesign.
 
 ### Python monitoring script
 
+Save this as `monitor.py`. It keeps the full text of each version, and it reports an error if the selector stops matching. A blank result must not look like a normal change.
+
 ```python
-import requests
+# pip install requests beautifulsoup4
+import difflib
 import hashlib
 import json
-import smtplib
-from email.mime.text import MIMEText
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+
+import requests
 from bs4 import BeautifulSoup
 
 class PageMonitor:
-    """Simple page change monitor with local storage."""
+    """Page change monitor with local storage."""
+
+    MAX_BYTES = 5_000_000
 
     def __init__(self, storage_dir: Path):
         self.storage_dir = storage_dir
         self.storage_dir.mkdir(parents=True, exist_ok=True)
-        self.state_file = storage_dir / 'monitor_state.json'
-        self.state = self._load_state()
-
-    def _load_state(self) -> dict:
-        if self.state_file.exists():
-            return json.loads(self.state_file.read_text())
-        return {'pages': {}}
+        self.state_file = storage_dir / 'pages.json'
+        self.pages = (json.loads(self.state_file.read_text(encoding='utf-8'))
+                      if self.state_file.exists() else {})
 
     def _save_state(self):
-        self.state_file.write_text(json.dumps(self.state, indent=2))
+        # Write a new file, then replace the old one. A crash cannot leave half a file.
+        temporary = self.state_file.with_suffix('.tmp')
+        temporary.write_text(json.dumps(self.pages, indent=2), encoding='utf-8')
+        temporary.replace(self.state_file)
 
-    def _get_page_hash(self, url: str, selector: Optional[str] = None) -> tuple[str, str]:
-        """Get content hash and content for a page or element."""
+    def _get_text(self, url: str, selector: Optional[str]) -> str:
+        """Return the visible text of a page or of one element."""
+        with requests.get(url, timeout=30, stream=True,
+                          headers={'User-Agent': 'PageMonitor/1.0'}) as response:
+            response.raise_for_status()
+            body = bytearray()
+            for chunk in response.iter_content(65536):
+                body += chunk
+                if len(body) > self.MAX_BYTES:
+                    raise ValueError('Page is larger than MAX_BYTES')
+        soup = BeautifulSoup(bytes(body), 'html.parser')
+        for tag in soup(['script', 'style', 'noscript', 'template']):
+            tag.decompose()
+        element = soup.select_one(selector) if selector else soup
+        text = element.get_text('\n', strip=True) if element else ''
+        if not text:
+            raise LookupError('No text found. Check the selector.')
+        return text
 
-        response = requests.get(url, timeout=30, headers={
-            'User-Agent': 'Mozilla/5.0 (PageMonitor/1.0)'
-        })
-        response.raise_for_status()
-
-        if selector:
-            soup = BeautifulSoup(response.text, 'html.parser')
-            element = soup.select_one(selector)
-            content = element.get_text(strip=True) if element else ''
-        else:
-            content = response.text
-
-        content_hash = hashlib.sha256(content.encode()).hexdigest()
-        return content_hash, content
+    def _store_version(self, url: str, text: str) -> str:
+        """Save the full text and return its file name."""
+        page_key = hashlib.sha256(url.encode()).hexdigest()[:16]
+        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+        name = f'{page_key}_{stamp}.txt'
+        (self.storage_dir / name).write_text(text, encoding='utf-8')
+        return name
 
     def add_page(self, url: str, name: str, selector: Optional[str] = None):
-        """Add a page to monitor."""
+        """Start to monitor a page, or change its name or selector.
 
-        content_hash, content = self._get_page_hash(url, selector)
-
-        self.state['pages'][url] = {
+        A new selector starts from a new baseline. Old versions stay on disk.
+        """
+        page = self.pages.get(url)
+        if page and page['selector'] == selector:
+            page['name'] = name
+            self._save_state()
+            return
+        text = self._get_text(url, selector)
+        self.pages[url] = {
             'name': name,
             'selector': selector,
-            'last_hash': content_hash,
-            'last_check': datetime.now().isoformat(),
-            'last_content': content[:1000],  # Store preview
-            'change_count': 0
+            'last_file': self._store_version(url, text),
+            'last_check': datetime.now(timezone.utc).isoformat(),
+            'change_count': page['change_count'] if page else 0,
         }
-
         self._save_state()
-        print(f"Added: {name}")
 
-    def check_page(self, url: str) -> Optional[dict]:
-        """Check single page for changes."""
-
-        if url not in self.state['pages']:
-            return None
-
-        page = self.state['pages'][url]
-        selector = page.get('selector')
-
+    def check_page(self, url: str) -> dict:
+        """Compare one page with its last stored version."""
+        page = self.pages[url]
+        result = {'url': url, 'name': page['name']}
         try:
-            new_hash, new_content = self._get_page_hash(url, selector)
-        except Exception as error:
-            return {
-                'url': url,
-                'name': page['name'],
-                'status': 'error',
-                # Exception text can echo a URL or request headers.
-                'error': type(error).__name__
-            }
+            new = self._get_text(url, page['selector'])
+        except (requests.RequestException, LookupError, ValueError) as error:
+            # Exception text can contain a URL or request headers, so keep the type only.
+            # A 404 or 410 can mean that the page was removed. Check it by hand.
+            response = getattr(error, 'response', None)
+            return {**result, 'status': 'error', 'error': type(error).__name__,
+                    'http_status': response.status_code if response is not None else None}
 
-        changed = new_hash != page['last_hash']
+        old = (self.storage_dir / page['last_file']).read_text(encoding='utf-8')
+        page['last_check'] = datetime.now(timezone.utc).isoformat()
+        if new == old:
+            self._save_state()
+            return {**result, 'status': 'unchanged'}
 
-        result = {
-            'url': url,
-            'name': page['name'],
-            'status': 'changed' if changed else 'unchanged',
-            'previous_content': page['last_content'],
-            'new_content': new_content[:1000] if changed else None
-        }
-
-        if changed:
-            page['last_hash'] = new_hash
-            page['last_content'] = new_content[:1000]
-            page['change_count'] += 1
-
-            # Archive the change
-            archive_file = self.storage_dir / f"{hashlib.md5(url.encode()).hexdigest()}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-            archive_file.write_text(new_content)
-
-        page['last_check'] = datetime.now().isoformat()
+        page['last_file'] = self._store_version(url, new)
+        page['change_count'] += 1
         self._save_state()
-
-        return result
+        diff = difflib.unified_diff(old.splitlines(), new.splitlines(),
+                                    'before', 'after', lineterm='', n=1)
+        return {**result, 'status': 'changed', 'diff': '\n'.join(diff),
+                'file': page['last_file']}
 
     def check_all(self) -> list[dict]:
-        """Check all monitored pages."""
-        results = []
-        for url in self.state['pages']:
-            result = self.check_page(url)
-            if result:
-                results.append(result)
-        return results
+        if not self.pages:
+            raise RuntimeError('No pages to monitor. Add one with add_page.')
+        return [self.check_page(url) for url in self.pages]
 
-# Usage
-monitor = PageMonitor(Path('./page_monitor_data'))
-
-# Add pages to monitor
-monitor.add_page(
-    'https://example.com/important-page',
-    'Important Page',
-    selector='.main-content'  # Optional: monitor specific element
-)
-
-# Check for changes
-results = monitor.check_all()
-for result in results:
-    if result['status'] == 'changed':
-        print(f"CHANGED: {result['name']}")
-        print(f"  Previous: {result['previous_content'][:100]}...")
-        print(f"  New: {result['new_content'][:100]}...")
+if __name__ == '__main__':
+    monitor = PageMonitor(Path('./page_monitor_data'))
+    monitor.add_page('https://example.com/', 'Example page', selector='h1')
+    for result in monitor.check_all():
+        print(result['name'], result['status'])
 ```
 
-## Uptime monitoring
+To move from the older version of this script, add its pages again. Each page gets a new baseline, and the old files stay in place:
+
+```python
+import json
+from pathlib import Path
+
+from monitor import PageMonitor
+
+folder = Path('./page_monitor_data')
+monitor = PageMonitor(folder)
+old = json.loads((folder / 'monitor_state.json').read_text())
+for url, page in old['pages'].items():
+    monitor.add_page(url, page['name'], page['selector'])
+```
+
+The script reads HTML only. A page that builds its text with JavaScript needs a browser-based tool, such as changedetection.io with a browser attached.
 
 ## Credential handling
 
@@ -233,275 +227,22 @@ def optional_secret(name: str) -> str | None:
     return os.environ.get(name) or None
 ```
 
-### UptimeRobot API integration
-
-```python
-import requests
-from typing import List, Optional
-
-class UptimeRobotClient:
-    """UptimeRobot API client for monitoring page availability."""
-
-    def __init__(self, api_key: str):
-        self.api_key = api_key
-        # v2 still works as of 2026 but is in maintenance mode; v3 is
-        # the current REST API at https://api.uptimerobot.com/v3 with
-        # a different request shape (Bearer auth, JSON bodies).
-        self.base_url = "https://api.uptimerobot.com/v2"
-
-    def _request(self, endpoint: str, params: dict = None) -> dict:
-        data = {'api_key': self.api_key}
-        if params:
-            data.update(params)
-
-        response = requests.post(
-            f"{self.base_url}/{endpoint}", data=data, timeout=30
-        )
-        response.raise_for_status()
-        return response.json()
-
-    def get_monitors(self) -> List[dict]:
-        """Get all monitors."""
-        result = self._request('getMonitors')
-        return result.get('monitors', [])
-
-    def create_monitor(self, friendly_name: str, url: str,
-                       monitor_type: int = 1) -> dict:
-        """Create a new monitor.
-
-        Types: 1=HTTP(s), 2=Keyword, 3=Ping, 4=Port
-        """
-        return self._request('newMonitor', {
-            'friendly_name': friendly_name,
-            'url': url,
-            'type': monitor_type
-        })
-
-    def get_monitor_uptime(self, monitor_id: int,
-                           custom_uptime_ratios: str = "7-30-90") -> dict:
-        """Get uptime statistics for a monitor."""
-        return self._request('getMonitors', {
-            'monitors': monitor_id,
-            'custom_uptime_ratios': custom_uptime_ratios
-        })
-
-    def pause_monitor(self, monitor_id: int) -> dict:
-        """Pause a monitor."""
-        return self._request('editMonitor', {
-            'id': monitor_id,
-            'status': 0
-        })
-
-    def resume_monitor(self, monitor_id: int) -> dict:
-        """Resume a monitor."""
-        return self._request('editMonitor', {
-            'id': monitor_id,
-            'status': 1
-        })
-
-# Usage
-client = UptimeRobotClient(require_secret('UPTIMEROBOT_API_KEY'))
-
-# Create monitors for important pages
-client.create_monitor('News Homepage', 'https://example-news.com')
-client.create_monitor('API Status', 'https://api.example.com/health')
-
-# Check all monitors
-for monitor in client.get_monitors():
-    status = 'UP' if monitor['status'] == 2 else 'DOWN'
-    print(f"{monitor['friendly_name']}: {status}")
-```
-
-## RSS feed generation
-
-### Generate RSS from pages without feeds
-
-```python
-import requests
-from bs4 import BeautifulSoup
-from feedgen.feed import FeedGenerator
-from datetime import datetime
-import hashlib
-
-class RSSGenerator:
-    """Generate RSS feeds from web pages."""
-
-    def __init__(self, feed_id: str, title: str, link: str):
-        self.fg = FeedGenerator()
-        self.fg.id(feed_id)
-        self.fg.title(title)
-        self.fg.link(href=link)
-        self.fg.description(f'Auto-generated feed for {title}')
-
-    def add_from_page(self, url: str, item_selector: str,
-                      title_selector: str, link_selector: str,
-                      description_selector: Optional[str] = None):
-        """Parse a page and add items to feed.
-
-        Args:
-            url: Page URL to parse
-            item_selector: CSS selector for each item container
-            title_selector: CSS selector for title (relative to item)
-            link_selector: CSS selector for link (relative to item)
-            description_selector: Optional CSS selector for description
-        """
-
-        response = requests.get(url, timeout=30)
-        soup = BeautifulSoup(response.text, 'html.parser')
-
-        items = soup.select(item_selector)
-
-        for item in items[:20]:  # Limit to 20 items
-            title_elem = item.select_one(title_selector)
-            link_elem = item.select_one(link_selector)
-
-            if not title_elem or not link_elem:
-                continue
-
-            title = title_elem.get_text(strip=True)
-            link = link_elem.get('href', '')
-
-            # Make absolute URL if relative
-            if link.startswith('/'):
-                from urllib.parse import urljoin
-                link = urljoin(url, link)
-
-            fe = self.fg.add_entry()
-            fe.id(hashlib.md5(link.encode()).hexdigest())
-            fe.title(title)
-            fe.link(href=link)
-
-            if description_selector:
-                desc_elem = item.select_one(description_selector)
-                if desc_elem:
-                    fe.description(desc_elem.get_text(strip=True))
-
-            fe.published(datetime.now())
-
-    def generate_rss(self) -> str:
-        """Generate RSS XML string."""
-        return self.fg.rss_str(pretty=True).decode()
-
-    def save_rss(self, filepath: str):
-        """Save RSS feed to file."""
-        self.fg.rss_file(filepath)
-
-# Example: Generate feed for a news site without RSS
-rss = RSSGenerator(
-    'https://example.com/news',
-    'Example News Feed',
-    'https://example.com/news'
-)
-
-rss.add_from_page(
-    'https://example.com/news',
-    item_selector='.news-item',
-    title_selector='h2 a',
-    link_selector='h2 a',
-    description_selector='.summary'
-)
-
-# Save the feed
-rss.save_rss('example_feed.xml')
-```
-
-### Using RSS-Bridge (self-hosted)
-
-```bash
-# RSS-Bridge generates feeds for sites without them
-# Supports Twitter, Instagram, YouTube, and many others
-
-# Docker installation
-docker pull rssbridge/rss-bridge
-docker run -d -p 3000:80 rssbridge/rss-bridge
-
-# Access at http://localhost:3000
-# Select a bridge, enter parameters, get RSS feed URL
-```
-
-## Social media monitoring
-
-### Twitter/X archiving with Twarc
-
-```python
-# Twarc requires X (Twitter) API credentials.
-#
-# IMPORTANT (2023+): X eliminated the free Twitter API tier and the
-# free academic research access program. Current X API pricing has
-# shifted multiple times since the 2023 changes, the Basic / Pro /
-# Enterprise tier names and pay-per-use credit model have been
-# revised; check the current pricing page at
-# https://developer.x.com/en/products/x-api before estimating cost.
-# For one-off archiving, the snscrape / nitter / web-scraping path
-# may be more cost-effective, see the web-scraping skill.
-
-# Installation
-# pip install twarc
-
-# Configure (interactive, provides API keys + bearer token)
-# twarc2 configure
-
-import subprocess
-import json
-from pathlib import Path
-
-class TwitterArchiver:
-    """Archive Twitter searches and timelines."""
-
-    def __init__(self, output_dir: Path):
-        self.output_dir = output_dir
-        self.output_dir.mkdir(parents=True, exist_ok=True)
-
-    def search(self, query: str, max_results: int = 100) -> Path:
-        """Search tweets and save to file."""
-
-        output_file = self.output_dir / f"search_{query.replace(' ', '_')}.jsonl"
-
-        subprocess.run([
-            'twarc2', 'search',
-            '--max-results', str(max_results),
-            query,
-            str(output_file)
-        ], check=True)
-
-        return output_file
-
-    def get_timeline(self, username: str, max_results: int = 100) -> Path:
-        """Get user timeline."""
-
-        output_file = self.output_dir / f"timeline_{username}.jsonl"
-
-        subprocess.run([
-            'twarc2', 'timeline',
-            '--max-results', str(max_results),
-            username,
-            str(output_file)
-        ], check=True)
-
-        return output_file
-
-    def parse_archive(self, filepath: Path) -> list[dict]:
-        """Parse archived tweets."""
-
-        tweets = []
-        with open(filepath) as f:
-            for line in f:
-                data = json.loads(line)
-                if 'data' in data:
-                    tweets.extend(data['data'])
-
-        return tweets
-```
+The samples in this skill read these names: `UPTIMEROBOT_API_KEY`, `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_APP_PASSWORD`, `ALERT_FROM_EMAIL` and `ALERT_TO_EMAIL`.
 
 ## Webhook notifications
 
 ### Send alerts on changes
 
+Save this as `alerts.py`. A Slack webhook posts to one channel, which you choose when you create it. The payload cannot change the channel. Page text goes to both services as plain data, so it cannot notify a whole channel.
+
 ```python
-import requests
-from datetime import datetime
+import smtplib
+from datetime import datetime, timezone
+from email.message import EmailMessage
 from typing import Optional
 from urllib.parse import urlsplit, urlunsplit
+
+import requests
 
 def redact_url(url: str) -> str:
     """Remove credentials, query parameters, and fragments from alert text."""
@@ -514,213 +255,166 @@ def redact_url(url: str) -> str:
     return urlunsplit((parts.scheme, host, parts.path, '', ''))
 
 class AlertManager:
-    """Send alerts when monitored pages change."""
+    """Send alerts to each channel that has a configuration."""
 
-    def __init__(self, slack_webhook: str = None,
-                 discord_webhook: str = None,
-                 email_config: dict = None):
+    def __init__(self, slack_webhook: Optional[str] = None,
+                 discord_webhook: Optional[str] = None,
+                 email_config: Optional[dict] = None):
         self.slack_webhook = slack_webhook
         self.discord_webhook = discord_webhook
         self.email_config = email_config
 
-    def send_slack(self, message: str, channel: str = None):
-        """Send Slack notification."""
-        if not self.slack_webhook:
-            return
-
-        payload = {'text': message}
-        if channel:
-            payload['channel'] = channel
-
+    def send_slack(self, message: str):
+        # Escape the three control characters, so page text cannot make a mention.
+        text = message.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         try:
-            response = requests.post(self.slack_webhook, json=payload, timeout=15)
+            response = requests.post(self.slack_webhook, json={'text': text}, timeout=15)
             response.raise_for_status()
         except requests.RequestException:
             raise RuntimeError('Slack webhook request failed') from None
 
     def send_discord(self, message: str):
-        """Send Discord notification."""
-        if not self.discord_webhook:
-            return
-
+        # Discord accepts at most 2,000 characters.
+        payload = {'content': message[:2000], 'allowed_mentions': {'parse': []}}
         try:
-            response = requests.post(
-                self.discord_webhook, json={'content': message}, timeout=15
-            )
+            response = requests.post(self.discord_webhook, json=payload, timeout=15)
             response.raise_for_status()
         except requests.RequestException:
             raise RuntimeError('Discord webhook request failed') from None
 
-    def send_email(self, subject: str, body: str, to: str):
-        """Send email notification."""
-        if not self.email_config:
-            return
+    def send_email(self, subject: str, body: str):
+        config = self.email_config
+        message = EmailMessage()
+        # A page name with a line break would be refused as a header.
+        message['Subject'] = ' '.join(subject.split())
+        message['From'] = config['from']
+        message['To'] = config['to']
+        message.set_content(body)
+        try:
+            with smtplib.SMTP(config['smtp_host'], config['smtp_port'], timeout=30) as server:
+                server.starttls()
+                server.login(config['username'], config['password'])
+                server.send_message(message)
+        except (smtplib.SMTPException, OSError):
+            raise RuntimeError('Email alert failed') from None
 
-        import smtplib
-        from email.mime.text import MIMEText
+    def send(self, subject: str, body: str) -> list[str]:
+        """Send to every configured channel. Return the failures."""
+        text = f'{subject}\n\n{body}'
+        jobs = [
+            (self.slack_webhook, lambda: self.send_slack(text)),
+            (self.discord_webhook, lambda: self.send_discord(text)),
+            (self.email_config, lambda: self.send_email(subject, body)),
+        ]
+        failures = []
+        for configured, job in jobs:
+            if configured:
+                try:
+                    job()
+                except RuntimeError as error:
+                    failures.append(str(error))
+        return failures
 
-        msg = MIMEText(body)
-        msg['Subject'] = subject
-        msg['From'] = self.email_config['from']
-        msg['To'] = to
-
-        with smtplib.SMTP(self.email_config['smtp_host'],
-                         self.email_config['smtp_port']) as server:
-            server.starttls()
-            server.login(self.email_config['username'],
-                        self.email_config['password'])
-            server.send_message(msg)
-
-    def alert_change(self, page_name: str, url: str,
-                     old_content: str, new_content: str):
-        """Send change alert to all configured channels."""
-
-        message = f"""
-Page Changed: {page_name}
-URL: {redact_url(url)}
-Time: {datetime.now().isoformat()}
-
-Previous content (preview):
-{old_content[:200]}...
-
-New content (preview):
-{new_content[:200]}...
-"""
-
-        if self.slack_webhook:
-            self.send_slack(message)
-
-        if self.discord_webhook:
-            self.send_discord(message)
+    def alert_change(self, change: dict) -> list[str]:
+        """Send one result from PageMonitor with the status 'changed'."""
+        body = (f"URL: {redact_url(change['url'])}\n"
+                f"Time: {datetime.now(timezone.utc).isoformat(timespec='seconds')}\n"
+                f"Full text: {change['file']}\n\n{change['diff'][:1500]}")
+        return self.send(f"Page changed: {change['name']}", body)
 ```
 
 ## Scheduled monitoring with cron
 
-### Cron setup for continuous monitoring
+### Cron setup
 
 ```bash
-# Edit crontab
-crontab -e
+# Edit the crontab with: crontab -e
+# Use full paths. Cron starts in your home directory with a short PATH.
+# flock stops a second run while the first one is still active.
 
 # Check pages every 15 minutes
-*/15 * * * * /usr/bin/python3 /path/to/monitor_script.py >> /var/log/monitor.log 2>&1
-
-# Check critical pages every 5 minutes
-*/5 * * * * /usr/bin/python3 /path/to/critical_monitor.py >> /var/log/critical.log 2>&1
-
-# Daily summary report at 8 AM
-0 8 * * * /usr/bin/python3 /path/to/daily_report.py
+*/15 * * * * cd /path/to/monitor && flock -n run.lock .venv/bin/python run_monitor.py >> monitor.log 2>&1
 ```
+
+Cron does not read your shell profile. Load the secrets in the job from a protected file or a secret store, and keep them out of the crontab.
 
 ### Monitoring script template
 
+Save this as `run_monitor.py`. Add the pages once with `add_page` before the first run.
+
 ```python
-#!/usr/bin/env python3
-"""Page monitoring script for cron execution."""
-
-import sys
+"""Check all pages once, send alerts, and exit with 1 if an alert failed."""
 import os
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
-from datetime import datetime
 
-# Add project to path
-sys.path.insert(0, str(Path(__file__).parent))
-
-from monitor import PageMonitor
 from alerts import AlertManager
+from monitor import PageMonitor
 from secure_config import optional_secret, require_secret
 
-def main():
-    # Initialize
-    monitor = PageMonitor(Path('./data'))
-
+def build_alerts() -> AlertManager:
     email_config = None
     if optional_secret('SMTP_HOST'):
         email_config = {
             'from': require_secret('ALERT_FROM_EMAIL'),
+            'to': require_secret('ALERT_TO_EMAIL'),
             'smtp_host': require_secret('SMTP_HOST'),
             'smtp_port': int(os.environ.get('SMTP_PORT', '587')),
             'username': require_secret('SMTP_USERNAME'),
-            'password': require_secret('SMTP_APP_PASSWORD')
+            'password': require_secret('SMTP_APP_PASSWORD'),
         }
-
-    alerts = AlertManager(
+    return AlertManager(
         slack_webhook=optional_secret('SLACK_WEBHOOK_URL'),
         discord_webhook=optional_secret('DISCORD_WEBHOOK_URL'),
-        email_config=email_config
+        email_config=email_config,
     )
 
-    # Check all pages
+def main() -> int:
+    monitor = PageMonitor(Path(__file__).parent / 'page_monitor_data')
+    alerts = build_alerts()
     results = monitor.check_all()
+    failures = []
 
-    # Process results
-    changes = [r for r in results if r['status'] == 'changed']
-    errors = [r for r in results if r['status'] == 'error']
+    for result in results:
+        if result['status'] == 'changed':
+            failures += alerts.alert_change(result)
+        elif result['status'] == 'error':
+            status = result['http_status'] or 'no response'
+            failures += alerts.send(f"Monitor error: {result['name']}",
+                                    f"{result['error']} (HTTP {status})")
 
-    # Alert on changes
-    for change in changes:
-        alerts.alert_change(
-            change['name'],
-            change['url'],
-            change['previous_content'],
-            change['new_content']
-        )
-        print(f"[{datetime.now()}] CHANGE: {change['name']}")
-
-    # Alert on errors
-    for error in errors:
-        alerts.send_slack(f"Monitor error for {error['name']}: {error['error']}")
-        print(f"[{datetime.now()}] ERROR: {error['name']} - {error['error']}")
-
-    # Summary
-    print(f"[{datetime.now()}] Checked {len(results)} pages, "
-          f"{len(changes)} changes, {len(errors)} errors")
+    counts = {s: sum(r['status'] == s for r in results)
+              for s in ('changed', 'unchanged', 'error')}
+    print(datetime.now(timezone.utc).isoformat(timespec='seconds'), counts, failures)
+    return 1 if failures else 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
 ```
+
+A monitor that stops running sends no alert, and that looks the same as "no change". Send a daily "still running" message, or watch the job with a heartbeat service.
 
 ## Archive on change
 
-### Automatic archiving when changes detected
+The stored text shows what changed. It does not prove it to other people. Save a public copy as well with `MultiArchiver` from the `web-archiving` skill (`references/capture-code.md`, saved as `multiarchiver.py`):
 
 ```python
-# `MultiArchiver` is the cascade-archive helper from the sibling
-# web-archiving skill (see research-toolkit/skills/web-archiving/).
-# Replace this import with your own multi-service archiver, or
-# port the MultiArchiver class from that skill.
+from monitor import PageMonitor
 from multiarchiver import MultiArchiver
 
 class ArchivingMonitor(PageMonitor):
-    """Page monitor that archives content when changes detected."""
-
-    def __init__(self, storage_dir: Path):
-        super().__init__(storage_dir)
-        self.archiver = MultiArchiver()
+    """Page monitor that archives a page when it changes."""
 
     def check_page(self, url: str) -> dict:
-        """Check page and archive if changed."""
-
         result = super().check_page(url)
-
-        if result and result['status'] == 'changed':
-            # Archive to multiple services
-            archive_results = self.archiver.archive_url(url)
-
-            successful_archives = [
-                r.archived_url for r in archive_results
-                if r.success
-            ]
-
-            result['archives'] = successful_archives
-
-            # Log archive URLs
-            print(f"Archived {result['name']} to:")
-            for archive_url in successful_archives:
-                print(f"  - {redact_url(archive_url)}")
-
+        if result['status'] == 'changed':
+            saved = MultiArchiver().archive_url(url)
+            result['archives'] = [r.archived_url for r in saved if r.success]
         return result
 ```
+
+Archive each page when you add it too. If the first archived copy comes after the change, the earlier version is lost.
 
 ## Monitoring strategy by use case
 
@@ -742,7 +436,7 @@ class ArchivingMonitor(PageMonitor):
 
 ### Archive strategy:
 - Archive immediately on detection
-- Use both Wayback Machine and Archive.today
+- Save to the Wayback Machine and to a second place, such as a local WARC file
 - Save local copy with timestamp
 ```
 
@@ -752,7 +446,7 @@ class ArchivingMonitor(PageMonitor):
 ## Academic/Research Monitoring
 
 ### Pages to monitor:
-- Preprint servers (arXiv, SSRN)
+- Preprint servers (arXiv, bioRxiv, SSRN)
 - Journal table of contents
 - Conference proceedings
 - Researcher profiles
@@ -762,9 +456,8 @@ class ArchivingMonitor(PageMonitor):
 - Weekly for general monitoring
 
 ### Tools recommended:
+- RSS feeds and email alerts from the server or journal, where available
 - Google Scholar alerts (free, built-in)
-- Semantic Scholar alerts
-- RSS feeds where available
 - Custom monitors for specific pages
 ```
 
@@ -817,29 +510,9 @@ class ArchivingMonitor(PageMonitor):
 - [ ] Verify archives are working
 ```
 
-### Rate limiting
+### Request rate
 
-```python
-import time
-from functools import wraps
-
-def rate_limit(min_interval: float = 1.0):
-    """Decorator to rate limit function calls."""
-    last_call = [0.0]
-
-    def decorator(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            elapsed = time.time() - last_call[0]
-            if elapsed < min_interval:
-                time.sleep(min_interval - elapsed)
-            last_call[0] = time.time()
-            return func(*args, **kwargs)
-        return wrapper
-    return decorator
-
-# Usage
-@rate_limit(min_interval=2.0)  # Max once per 2 seconds
-def check_page(url: str):
-    return requests.get(url)
-```
+- Check each page only as often as the story needs. One check every 15 minutes is 96 requests a day.
+- Wait 1 to 3 seconds between pages on the same site.
+- If the site returns 429 or 503, obey the `Retry-After` header and lower the rate.
+- If the site returns 403, stop and ask for access or use the public archive.

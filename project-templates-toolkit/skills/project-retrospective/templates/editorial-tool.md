@@ -83,6 +83,12 @@
 - [Design principle to follow]
 - [Mistake to avoid]
 
+## Action items
+
+| # | Action | Owner | Deadline | Tracker | Priority |
+|---|--------|-------|----------|---------|----------|
+| 1 | [Specific change] | [Name or role] | [Date] | [Issue URL] | P0 / P1 / P2 |
+
 ## Artifacts worth keeping
 
 | Component | Why |

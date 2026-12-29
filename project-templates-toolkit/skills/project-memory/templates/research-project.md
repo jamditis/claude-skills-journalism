@@ -8,7 +8,6 @@
 
 **Research type:** [Investigative, data analysis, academic, etc.]
 **Timeline:** [Start date - expected completion]
-**Status:** [Planning, data collection, analysis, writing, published]
 **Team:** [Who is working on this]
 
 ## Research question
@@ -83,17 +82,11 @@ project-root/
 - [How findings were verified]
 - [Expert review if applicable]
 
-## Source log
+## Source handling
 
-| Date | Source | Contact | Notes |
-|------|--------|---------|-------|
-| [Date] | [Source name] | [Person/method] | [What was obtained] |
-
-## Key findings
-
-1. [Finding A]: [brief description]
-2. [Finding B]: [brief description]
-3. [Finding C]: [brief description]
+- **Source log:** [Name of the approved private location. Never put source names, contacts, or meeting details in this file.]
+- **Who may open it:** [Role]
+- **Material an AI tool must not read:** [Paths or document types]
 
 ## Ethical considerations
 
@@ -118,4 +111,4 @@ project-root/
 
 ---
 
-*Update status and findings as research progresses.*
+*Update when the method or a source-handling rule changes.*

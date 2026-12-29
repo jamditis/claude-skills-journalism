@@ -1,39 +1,39 @@
 ---
 name: project-retrospective
-description: Generates LESSONS.md files capturing institutional knowledge and failures. Use when closing out projects or investigations.
+description: Write a LESSONS.md, postmortem, or after action review that names what failed, what allowed it, and who owns the fix. Use after a project, investigation, launch, live event, or tool failure ends. For standing instructions to agents, use project-memory.
 ---
 
 # Project retrospective writer
 
-Create LESSONS.md files that capture institutional knowledge, especially failures. Think like a journalist writing about your own project, be specific, be honest, name the actual mistakes.
+Create LESSONS.md files that capture institutional knowledge, especially failures. Write like a journalist covering your own project: be specific, be honest, and name the actual mistakes.
 
 ## Frame the retrospective: blame-aware, not pure-blameless
 
-The 2024–2026 consensus in incident-analysis writing (PagerDuty, J. Paul Reed, Lorin Hochstein) is that pure blamelessness is neurobiologically unrealistic, humans default to blame. Healthier framing: acknowledge the blame bias exists and counter it deliberately. Source: https://postmortems.pagerduty.com/culture/blameless/
+People tend to blame a person, even in a review that is called blameless. J. Paul Reed argues for a "blame-aware" review instead: admit that the tendency exists and counter it on purpose. Source: https://docs.pagerduty.com/ops-guides/postmortem-best-practices/blameless-postmortem
 
 Cognitive biases to counter explicitly:
-- **Fundamental attribution error**, blaming individuals for failures the system permitted
-- **Confirmation bias**, looking for evidence that confirms a pre-formed narrative
-- **Hindsight bias**, judging past decisions by knowledge that wasn't available at the time
-- **Negativity bias**, over-weighting what went wrong vs. what worked
+- **Fundamental attribution error:** blaming individuals for failures the system permitted
+- **Confirmation bias:** looking for evidence that confirms a pre-formed narrative
+- **Hindsight bias:** judging past decisions by knowledge that wasn't available at the time
+- **Negativity bias:** over-weighting what went wrong vs. what worked
 
-The voice rule isn't "no blame", it's "name the system that permitted the human action, not just the action."
+Name the system that permitted the human action, not only the action.
 
 ## Drop the single-root-cause framing
 
-Allspaw's canonical critique (still the dominant view in 2024–2026) calls Five Whys / single-root-cause analysis "seductively satisfying and compellingly simple, but false." It locks analysts into a linear causal chain that terminates in individual blame. Source: https://www.kitchensoap.com/2014/11/14/the-infinite-hows-or-the-dangers-of-the-five-whys/
+The Five Whys method leads to one linear chain of causes, which often ends at a person. John Allspaw's critique argues for asking "how" instead. Source: https://www.kitchensoap.com/2014/11/14/the-infinite-hows-or-the-dangers-of-the-five-whys/
 
-Use "how" narratives instead, gathering on four prompts:
-- **Cues**, what signals were available, who saw them when?
-- **Interpretation**, how did people make sense of those signals?
-- **Goals**, what were people trying to accomplish?
-- **Taking action**, what did they do, and what did they expect to happen?
+Gather accounts with four prompts:
+- **Cues:** what signals were available, who saw them when?
+- **Interpretation:** how did people make sense of those signals?
+- **Goals:** what were people trying to accomplish?
+- **Taking action:** what did they do, and what did they expect to happen?
 
 The retrospective's job is to surface contributing factors, not declare a root cause.
 
 ## When to run a retrospective
 
-Pre-define triggers before incidents happen, not after. Google SRE specifies criteria: user-visible downtime past a threshold, any data loss, on-call rollbacks, monitoring failures requiring manual discovery, stakeholder request. Source: https://sre.google/sre-book/postmortem-culture/
+Pre-define triggers before incidents happen, not after. Google's SRE book lists common ones: user-visible downtime past a threshold, any data loss, on-call intervention such as a rollback, a slow resolution, a monitoring failure, or a stakeholder request. Source: https://sre.google/sre-book/postmortem-culture/
 
 Translated to journalism:
 
@@ -44,11 +44,11 @@ Translated to journalism:
 | Tool failure affecting subscribers | CMS migration regression, paywall logic affecting >X% of readers |
 | Stakeholder request | Editor / publisher / source explicitly asking "what happened?" |
 
-Pre-defined triggers prevent retrospective theater on routine work and ensure they happen on real failures.
+Triggers set in advance keep routine work free of empty reviews and make sure that real failures get one.
 
 ## Timing: aim for under one week
 
-Google's good-vs-bad postmortem comparison cites a "four months later" example as a quality failure because contributors' memories had decayed. Source: https://sre.google/workbook/postmortem-culture/
+Google's SRE workbook criticizes a postmortem that was published four months after the incident, because people had likely forgotten key details by then. Source: https://sre.google/workbook/postmortem-culture/
 
 Recommended cadence:
 
@@ -59,19 +59,19 @@ Recommended cadence:
 | Investigation or publication launch | Within one month of project close |
 | Annual review of ongoing initiative | Once per year, scoped to discrete decision points |
 
-The empirical floor is "fresh in contributors' minds." Past one week and the narrative gets reconstructed rather than remembered.
+These windows are a recommendation, not a standard. If you must wait, collect each person's notes and the logs now.
 
 ## For event-type retros, use AAR structure
 
-The US Army's After Action Review (FM 7-0 Appendix K) was designed for facilitated post-event debriefs and fits live-news realities better than a project-close template. Source: https://www.first.army.mil/Portals/102/FM%207-0%20Appendix%20K.pdf
+The US Army's after action review is a facilitated debrief for the people who took part. It fits live news better than a project-close template. Source: [FM 7-0, Training](https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN35076-FM_7-0-000-WEB-1.pdf), appendix K (June 2021)
 
 Four prompts:
 1. **What was supposed to happen?**
 2. **What did happen?**
-3. **What was right or wrong about the difference?**
-4. **How do we perform to standard next time?**
+3. **What was right or wrong about what happened?**
+4. **How do we meet the standard next time?**
 
-Run AAR immediately after the event with all participants, election night newsroom team, live-blog runners, breaking-news desk. Use `event.md` template for this; project-close templates are wrong for live-event retros.
+Run it right after the event with everyone who took part, such as the election night team or the live-blog runners. Use the `event.md` template.
 
 ## The critical section: "The real problem"
 
@@ -80,7 +80,7 @@ This is the most valuable part of any retrospective. It answers:
 > "What did we THINK we were building vs. what was ACTUALLY needed?"
 
 **Strong example:**
-> We built an admin dashboard for editors when they actually needed a Slack bot. They live in Slack, forcing them to open a web app was friction they'd never accept. The dashboard has 2 monthly active users; the Slack bot prototype we built in a day has 47.
+> We built an admin dashboard for editors when they actually needed a Slack bot. They live in Slack, and forcing them to open a web app was friction they'd never accept. The dashboard has 2 monthly active users; the Slack bot prototype we built in a day has 47.
 
 **Weak example:**
 > We learned the importance of user research.
@@ -137,8 +137,8 @@ The gap cost us: [Time / effort / money wasted]
 ## Action items
 
 Each item must have an owner, a deadline, a tracker URL, and a priority.
-"Postmortems without subsequent action are indistinguishable from no postmortem."
-- Google SRE
+Google's SRE workbook says that a postmortem without follow-up action is, to users,
+indistinguishable from no postmortem.
 
 | # | Action | Owner | Deadline | Tracker | Priority |
 |---|--------|-------|----------|---------|----------|
@@ -175,7 +175,7 @@ Add a 30/60/90-day check-in note: who reviews progress on these, and when.
 
 ## Sourcing-decision retrospectives (journalism-native)
 
-The canonical SRE / AAR / Allspaw frameworks don't cover the editorial-judgment retrospective an investigation needs. The `research-project.md` template adds a "Source decisions revisited" section:
+The frameworks above come from operations and training. They don't cover the editorial decisions that an investigation needs to review. The `research-project.md` template adds a "Source decisions revisited" section:
 
 - Which sources we trusted, and why?
 - Which we declined, and why?
@@ -183,7 +183,7 @@ The canonical SRE / AAR / Allspaw frameworks don't cover the editorial-judgment 
 - What would we reconsider if we ran the investigation again?
 - What patterns should we carry forward to the next investigation?
 
-Newsroom engineering blogs (NYT Open, ProPublica News Apps, WaPo Engineering) publish project descriptions but rarely retrospective methodologies, so this is treated as a journalism-native extension to the system rather than borrowed from precedent.
+**Protect sources in the file.** A LESSONS.md is often in version control and shared widely. Describe source types and decisions, not names, contact details, or facts that would identify someone. A retrospective can also be requested in a lawsuit or a records request. Ask an editor or lawyer before you write about a disputed story.
 
 ## What to include vs exclude
 
@@ -229,7 +229,7 @@ These are placeholders for real insights. Replace them.
 > - The schema validation step was disabled in CI for the data-import script (system) and the freelance reporter who imported new entries didn't know it had been disabled (people). Cost: 3 hours debugging a typo that caused silent failures across 12 published stories.
 > - We built a custom date picker when the browser native input would have worked. Tracker: ENG-1247. Owner: K. Park. 2 days wasted.
 
-## Journalism-specific templates
+## Templates
 
 Templates are in the `templates/` directory:
 
@@ -249,10 +249,6 @@ What kind of project?
 ├── Newsletter/podcast → publication.md
 └── Newsroom tool → editorial-tool.md
 ```
-
-## Last currency sweep
-
-2026-05-09. Sources verified: kitchensoap.com (Allspaw "Infinite Hows"), postmortems.pagerduty.com, sre.google/sre-book and /workbook, first.army.mil FM 7-0 Appendix K, adaptivecapacitylabs.com.
 
 ---
 

@@ -15,7 +15,7 @@
 
 **CMS:** [WordPress, Ghost, Substack, custom, etc.]
 **Hosting:** [Platform or host]
-**Email:** [Mailchimp, ConvertKit, built-in, etc.]
+**Email:** [Mailchimp, Kit, built-in, etc.]
 **Analytics:** [GA4, Plausible, etc.]
 
 ## Commands

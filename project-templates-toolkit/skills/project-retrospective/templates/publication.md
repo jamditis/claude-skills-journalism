@@ -94,13 +94,19 @@
 - [What to skip]
 - [Minimum viable version]
 
+## Action items
+
+| # | Action | Owner | Deadline | Tracker | Priority |
+|---|--------|-------|----------|---------|----------|
+| 1 | [Specific change] | [Name or role] | [Date] | [Issue URL] | P0 / P1 / P2 |
+
 ## Artifacts worth keeping
 
 | Component | Why |
 |-----------|-----|
 | [Style guide] | [Defines voice] |
 | [Templates] | [Speeds production] |
-| [Subscriber data] | [Audience insights] |
+| [Audience research summary] | [What readers want; no subscriber records] |
 
 ## Platform & tools
 - **Publishing platform:** [Substack, Ghost, WordPress, etc.]

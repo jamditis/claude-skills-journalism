@@ -68,6 +68,6 @@ Lei nº 12.527/2011.
 - **No Poder Executivo federal, o art. 12 do Decreto 7.724/2012 exige um
   documento de identificação válido e um endereço físico ou eletrônico para
   comunicações.** O documento não precisa ser CPF. Se o pedido for feito pelo
-  Fala.BR com usuário já identificado, o campo pode ser dispensado.
+  Informa.BR com usuário já identificado, o campo pode ser dispensado.
   *Art. 12 requires a valid ID document, not CPF specifically. Drop the field
-  if filing through an already-identified Fala.BR account.*
+  if filing through an already-identified Informa.BR account.*

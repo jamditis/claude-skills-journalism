@@ -56,73 +56,16 @@
 
 ### Web archiving best practices
 
-For full archiving workflows (rate limits, batch jobs, recovery from broken archives), use the **web-archiving** skill. The snippet here covers the minimum journalist-usable pattern: archive the same URL to Wayback Machine and Archive.today simultaneously so a single archive going down doesn't lose the evidence.
+Archive every primary-source URL when you decide that it could appear in the story. Pages disappear, change, or move behind a paywall.
 
-```python
-import requests
-from urllib.parse import quote
+1. Save the page at `web.archive.org/save`. For more than a few pages, use the Save Page Now API with a free Internet Archive account; anonymous saves are limited to about 3 a minute and 200 a day.
+2. Open the archived copy. Confirm that it shows the text or image you need. A login wall, a consent page, or an error page can also save without a warning.
+3. Make a second, independent copy: Perma.cc, your own PDF or WARC file, or both. Many news publishers block the Wayback Machine, so one service is not enough.
+4. Record the original URL, the archive URL, the capture time with time zone, and a SHA-256 hash of each file that you keep.
 
-def archive_url(url: str, perma_cc_api_key: str | None = None) -> dict:
-    """Archive a URL to Wayback Machine and Archive.today.
+Do not depend on archive.today as the only copy. English Wikipedia deprecated it in February 2026, in part because some snapshots had been altered.
 
-    Returns a dict with the archived URL (or error) for each service.
-    Pass perma_cc_api_key to also archive to Perma.cc (requires an account).
-    """
-    results = {}
-
-    # Internet Archive Wayback Machine
-    try:
-        response = requests.get(
-            f'https://web.archive.org/save/{quote(url, safe="")}',
-            timeout=60,
-            allow_redirects=True,
-        )
-        if response.status_code == 200:
-            results['wayback'] = response.url
-        else:
-            results['wayback_error'] = f'HTTP {response.status_code}'
-    except requests.RequestException as e:
-        results['wayback_error'] = str(e)
-
-    # Archive.today, POST to /submit/, the archived URL appears in the
-    # Refresh header (or the Location header on a 302).
-    try:
-        response = requests.post(
-            'https://archive.ph/submit/',
-            data={'url': url},
-            timeout=120,
-            allow_redirects=False,
-            headers={'User-Agent': 'Mozilla/5.0 (verification archive bot)'},
-        )
-        archived = response.headers.get('Refresh', '').split('url=')[-1] \
-            or response.headers.get('Location', '')
-        if archived:
-            results['archive_today'] = archived
-        else:
-            results['archive_today_error'] = f'no archived URL returned (HTTP {response.status_code})'
-    except requests.RequestException as e:
-        results['archive_today_error'] = str(e)
-
-    # Perma.cc (optional, requires API key from a Perma account)
-    if perma_cc_api_key:
-        try:
-            response = requests.post(
-                'https://api.perma.cc/v1/archives/',
-                json={'url': url},
-                headers={'Authorization': f'ApiKey {perma_cc_api_key}'},
-                timeout=60,
-            )
-            if response.status_code == 201:
-                results['perma_cc'] = f"https://perma.cc/{response.json()['guid']}"
-            else:
-                results['perma_cc_error'] = f'HTTP {response.status_code}'
-        except requests.RequestException as e:
-            results['perma_cc_error'] = str(e)
-
-    return results
-```
-
-Run on every primary-source URL the moment you decide it might appear in the story. Pages disappear, get edited, or go behind paywalls. An archive captured at the moment of reporting is the difference between a defensible quote and one that evaporates before publication.
+Use the **web-archiving** skill for API calls, batch jobs, and recovery of deleted pages.
 
 ### Screenshot documentation
 

@@ -1,6 +1,6 @@
 ---
 name: source-verification
-description: Verify sources, claims, images, video, documents, interviews, and synthetic media with SIFT and a durable evidence trail. Use before relying on uncertain material.
+description: Test whether a source, account, screenshot, image, video, document, or suspected AI-generated item is authentic and what it proves, with SIFT and a durable evidence trail. Use before relying on uncertain material. To rate a stated claim, use fact-check-workflow.
 ---
 
 # Source verification

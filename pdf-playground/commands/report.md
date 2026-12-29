@@ -64,7 +64,7 @@ Content MUST NOT touch or overlap the page footer.
 - It MUST have exactly 3 direct children: `<header class="page-header">`, `<div class="page-body">`, `<footer class="page-footer">`
 - The content wrapper (`.page-body`) MUST have `overflow: hidden` to prevent text bleeding
 - Never use `position: absolute` for footers, keep them in normal document flow as the third grid row
-- After generating, always take a screenshot and visually verify the bottom of each page
+- After generating, check each page for cut-off content: `scrollHeight` must not be greater than `clientHeight` on any `.page` or `.page-body`. A screenshot alone can look correct while content is hidden. Then take a screenshot and look at the bottom of each page
 - If content is too long, **reduce content** rather than shrinking the footer gap
 
 ## Output

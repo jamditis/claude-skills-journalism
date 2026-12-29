@@ -49,7 +49,7 @@ Export at the video’s rendered aspect ratio, usually JPEG quality 82–88 or W
 ## Optimization command
 
 ```bash
-python scripts/optimize_video.py input.mp4 PROJECT/design-package/media/web \
+python3 scripts/optimize_video.py input.mp4 PROJECT/design-package/media/web \
   --name software-demo \
   --width 1280 \
   --fps 24 \
@@ -76,7 +76,7 @@ Requirements:
 ## Favicon generation
 
 ```bash
-python scripts/make_favicons.py source-mark.svg PROJECT/src/assets/brand/direction-a --background transparent
+python3 scripts/make_favicons.py source-mark.svg PROJECT/src/assets/brand/direction-a --background transparent
 ```
 
 The script requires Pillow. SVG input also requires resvg-cli. Inspect 16 px and 32 px results manually; automated resizing cannot fix a mark that is too detailed.

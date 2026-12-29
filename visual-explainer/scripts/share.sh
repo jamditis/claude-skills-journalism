@@ -1,82 +1,38 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Publish a visual-explainer page with the Vercel CLI, without an account.
+# Usage: share.sh <html-file>
+# The CLI prints a public URL, a claim URL, and the expiry time.
 
-# Share Visual Explainer HTML via Vercel
-# Usage: ./share.sh <html-file>
-# Returns: Live URL instantly (no auth required)
+set -euo pipefail
 
-set -e
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-NC='\033[0m'
-
-HTML_FILE="${1}"
-
-if [ -z "$HTML_FILE" ]; then
-    echo -e "${RED}Error: Please provide an HTML file to share${NC}" >&2
+HTML_FILE="${1:-}"
+if [ -z "$HTML_FILE" ] || [ ! -f "$HTML_FILE" ]; then
     echo "Usage: $0 <html-file>" >&2
     exit 1
 fi
-
-if [ ! -f "$HTML_FILE" ]; then
-    echo -e "${RED}Error: File not found: $HTML_FILE${NC}" >&2
+if ! command -v vercel >/dev/null 2>&1; then
+    echo "The Vercel CLI is not installed. Install it with: npm install -g vercel" >&2
     exit 1
 fi
 
-# Find vercel-deploy skill
-VERCEL_SCRIPT=""
-for dir in ~/.pi/agent/skills/vercel-deploy/scripts /mnt/skills/user/vercel-deploy/scripts; do
-    if [ -f "$dir/deploy.sh" ]; then
-        VERCEL_SCRIPT="$dir/deploy.sh"
-        break
+STAGE="$(mktemp -d)"
+CLI_CONFIG="$(mktemp -d)"
+trap 'rm -rf "$STAGE" "$CLI_CONFIG"' EXIT
+
+# Upload the page and only the vendor files that it loads.
+cp "$HTML_FILE" "$STAGE/index.html"
+SOURCE_DIR="$(dirname "$HTML_FILE")"
+{ grep -oE '<(script|link|img)[^>]*(src|href)="(\./)?vendor/[A-Za-z0-9._-]+"' "$HTML_FILE" |
+    grep -oE 'vendor/[A-Za-z0-9._-]+' || true; } | sort -u |
+while IFS= read -r asset; do
+    if [ ! -f "$SOURCE_DIR/$asset" ]; then
+        echo "The page loads $asset, but that file is not beside it." >&2
+        exit 1
     fi
+    mkdir -p "$STAGE/vendor"
+    cp "$SOURCE_DIR/$asset" "$STAGE/$asset"
 done
 
-if [ -z "$VERCEL_SCRIPT" ]; then
-    echo -e "${RED}Error: vercel-deploy skill not found${NC}" >&2
-    echo "Install it with: pi install npm:vercel-deploy" >&2
-    exit 1
-fi
-
-# Create temp directory with index.html
-TEMP_DIR=$(mktemp -d)
-trap 'rm -rf "$TEMP_DIR"' EXIT
-
-# Copy file as index.html (Vercel serves index.html at root)
-cp "$HTML_FILE" "$TEMP_DIR/index.html"
-
-echo -e "${CYAN}Sharing $(basename "$HTML_FILE")...${NC}" >&2
-
-# Deploy via vercel-deploy skill
-# Temporarily disable errexit to capture deployment errors
-set +e
-RESULT=$(bash "$VERCEL_SCRIPT" "$TEMP_DIR" 2>&1)
-DEPLOY_EXIT=$?
-set -e
-
-if [ $DEPLOY_EXIT -ne 0 ]; then
-    echo -e "${RED}Error: Deployment failed${NC}" >&2
-    echo "$RESULT" >&2
-    exit 1
-fi
-
-# Extract preview URL
-PREVIEW_URL=$(echo "$RESULT" | grep -oE 'https://[^"]+\.vercel\.app' | head -1)
-CLAIM_URL=$(echo "$RESULT" | grep -oE 'https://vercel\.com/claim-deployment[^"]+' | head -1)
-
-if [ -z "$PREVIEW_URL" ]; then
-    echo -e "${RED}Error: Deployment failed${NC}" >&2
-    echo "$RESULT" >&2
-    exit 1
-fi
-
-echo "" >&2
-echo -e "${GREEN}✓ Shared successfully!${NC}" >&2
-echo "" >&2
-echo -e "${GREEN}Live URL:  ${PREVIEW_URL}${NC}" >&2
-echo -e "${CYAN}Claim URL: ${CLAIM_URL}${NC}" >&2
-echo "" >&2
-
-# Output JSON for programmatic use (extract from vercel-deploy output)
-echo "$RESULT" | grep -E '^\{' | head -1
+# --temporary works only when logged out, so use an empty CLI configuration.
+cd "$STAGE"
+env -u VERCEL_TOKEN vercel deploy --temporary --global-config "$CLI_CONFIG"

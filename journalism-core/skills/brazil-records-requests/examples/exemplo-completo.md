@@ -59,13 +59,14 @@ state whether it had that knowledge and to identify the source if it did.
 
 *A refiling here would have conceded the point and started over.*
 
-**Request 3 → appeal on the format, within the 10-day window.** The agency
-had a CSV export in its own open-data release (see request 1), so the PDF was
-not full compliance, LAI art. 11 §5 entitles the requester to digitally
+**Request 3 → appeal on the format, within the 10-day window.** The PDF was
+400 pages of rows exported from PGFN's own debt system, with the system name in
+the footer. That showed the agency stores the data digitally, so the PDF was
+not full compliance: LAI art. 11 §5 entitles the requester to digitally
 stored information in that digital format. The appeal cited art. 11 §5
 alongside art. 8 §3º, II and III, and asked for the same content in CSV. A
-fresh request would have worked too, but it forfeits the shorter 10-day
-appeal clock for a new 20-day cycle with no guarantee of a better outcome.
+fresh request would have worked too, but the agency has 5 days to decide an
+appeal and 20 to answer a new request.
 
 ## Timeline
 
@@ -75,10 +76,12 @@ appeal clock for a new 20-day cycle with no guarantee of a better outcome.
 | 18 | Requests 1 and 3 answered |
 | 20 | Request 2 denied |
 | 22 | Appeals filed on 1, 2, and 3 |
-| 31 | Request 1 appeal granted in part |
-| 45 | Request 2 appeal granted after the agency was asked to locate the raw data; request 3 appeal granted, CSV received |
+| 27 | 5-day deadline for all three appeals. Request 1 appeal granted in part; no decision on 2 and 3 |
+| 28 | Second-instance appeals filed on 2 and 3. The 10-day window runs from the missed deadline, so waiting was not safe |
+| 33 | Request 2 appeal granted after the agency was asked to locate the raw data; request 3 appeal granted |
+| 45 | Both exports received |
 
-Seven weeks from filing to usable data, with no denial reaching CGU. Planning
+About six and a half weeks from filing to usable data, with no denial reaching CGU. Planning
 the reporting on a two-month horizon rather than a two-week one was what made
 that acceptable.
 

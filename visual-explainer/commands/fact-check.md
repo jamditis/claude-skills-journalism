@@ -5,7 +5,7 @@ Load the visual-explainer skill, then verify the factual accuracy of a document 
 
 For HTML files: read `./references/css-patterns.md` to match the existing page's styling when inserting the verification summary.
 
-**Target file**, determine what to verify from `$1`:
+**Target file**, determine what to verify from the first argument:
 - Explicit path: verify that specific file (`.html`, `.md`, or any text document)
 - No argument: verify the most recently modified `.html` file in `~/.agent/diagrams/` (`ls -t ~/.agent/diagrams/*.html | head -1`)
 
@@ -60,4 +60,4 @@ Write corrections to the original file.
 
 Ultrathink.
 
-$@
+Arguments: $ARGUMENTS

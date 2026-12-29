@@ -61,8 +61,8 @@ python3 "$skill_root/scripts/progress.py" "my-goal-progress.json" "Goal name" --
 ```
 
 `--telegram` prints real emoji with a plain title for chats that do not render
-emoji codes. Joe prefers the default `[####----]` output in Telegram and
-emoji (`--chat`) in Slack (Dec. 9, 2026).
+emoji codes, such as Telegram. Use `--chat` for Slack. The default
+`[####----]` output works anywhere.
 
 The chat bar uses green squares for complete work, one yellow square for
 partial work, and white squares for the rest. Each row starts with a green,

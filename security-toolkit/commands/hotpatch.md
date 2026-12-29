@@ -12,7 +12,7 @@ The command is the gate. The trigger phrase "hotpatch" should not bypass the coo
 
 ## Execution path
 
-1. **Look for a local scan script.** Check `~/.claude/hotpatch.sh` (officejawn convention), `./hotpatch.sh`, `./scripts/hotpatch.sh`, and any path stored in `$HOTPATCH_SCRIPT`. If found:
+1. **Look for a local scan script.** Check `~/.claude/hotpatch.sh`, `./hotpatch.sh`, `./scripts/hotpatch.sh`, and any path stored in `$HOTPATCH_SCRIPT`. If none exists, use the plugin's own copy at `${CLAUDE_PLUGIN_ROOT}/scripts/hotpatch.example.sh`. Read a script from the current project before you run it: a project you do not trust can supply its own. If found:
 
    ```bash
    <script> <pkg>[@<version>] [--manager npm|bun]
@@ -20,7 +20,7 @@ The command is the gate. The trigger phrase "hotpatch" should not bypass the coo
 
    Pass through `--yes` only if the user has explicitly authorized non-interactive execution. Pass through `--force` only if the user has reviewed red flags from a prior run and approved.
 
-2. **If no local script exists**, perform the scan in-conversation using the supply-chain-hardening skill's heuristics. Briefly:
+2. **If no script can run here**, perform the scan in-conversation using the supply-chain-hardening skill's heuristics. Briefly:
    - `curl -fsSL "https://registry.npmjs.org/<encoded-name>"`, get metadata
    - Resolve the requested version, extract `unpackedSize`, `fileCount`, `dist.tarball`, `time[version]`, and any `deprecated` flag
    - Download the tarball to a `mktemp -d` directory
@@ -49,6 +49,7 @@ The command is the gate. The trigger phrase "hotpatch" should not bypass the coo
 If `--manager` is not given, autodetect from cwd:
 
 - `bun.lock` or `bun.lockb` present → bun
+- `pnpm-lock.yaml` present → stop. This command does not support pnpm; see the bypass section of `supply-chain-hardening`
 - `package-lock.json` or `package.json` present → npm
 - Neither → ask the user; do not guess
 
@@ -64,9 +65,9 @@ If `--manager` is not given, autodetect from cwd:
 
 - Routine package installs, let the cooldown do its job; no scan needed
 - Bulk dependency upgrades, use `npm update` / `bun update` normally
-- Auditing already-installed packages, that's `npm audit` / `osv-scanner --lockfile=...`
-- Scanning a tarball without installing, call the scan script directly with `--scan-local <tarball>` if it supports that mode
+- Auditing already-installed packages, that's `npm audit` / `osv-scanner scan -L <lockfile>`
+- Scanning a tarball without installing, call the scan script directly with `--scan-local <tarball>`
 
 ## Cross-reference
 
-For threat model and the design rationale behind each check, read `supply-chain-hardening` (SKILL.md). For the reference Bash implementation that powers the officejawn workflow, see `scripts/hotpatch.example.sh` in this plugin.
+For threat model and the design rationale behind each check, read `supply-chain-hardening` (SKILL.md). For the reference Bash implementation, see `scripts/hotpatch.example.sh` in this plugin.

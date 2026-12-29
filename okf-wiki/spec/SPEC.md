@@ -144,7 +144,7 @@ For a bundle declaring `okf_version` `0.1` through `0.3`:
 | --- | --- |
 | `type` | one of the type vocab below |
 | `title` | the concept name |
-| `description` | one line |
+| `description` | one line; the validator rejects a line break |
 | `source` | YAML list of provenance pointers (paths, commands, URLs, events) |
 | `verified` | ISO date `YYYY-MM-DD` the fact was last confirmed true (see note below) |
 | `timestamp` | ISO date authored/updated, or in a `0.3` bundle a full ISO 8601 datetime |
@@ -279,8 +279,9 @@ responsibility, entirely outside this format and this validator.
 
 ## Links
 
-Relative markdown links. Every link to a file inside the bundle must resolve to a file that
-exists; a link that escapes the bundle root or dangles fails validation. The bundle is
+Relative markdown links. Every link to a file or directory inside the bundle must resolve to
+one that exists, whatever its extension. This includes images and reference definitions
+(`[label]: path`). A link that escapes the bundle root or dangles fails validation. The bundle is
 validated as one self-contained tree (see Federation for combining several).
 
 A link's case must match the file on disk. Case-insensitive filesystems on macOS

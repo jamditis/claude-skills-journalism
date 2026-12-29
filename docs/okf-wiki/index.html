@@ -159,7 +159,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 Productivity skill
             </div>
             <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">okf-wiki</h1>
-            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T10:12:06-05:00" data-updated-slug="okf-wiki">Updated <time datetime="2026-12-29T10:12:06-05:00">Dec 29, 2026</time></p>
+            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T13:54:15-05:00" data-updated-slug="okf-wiki">Updated <time datetime="2026-12-29T13:54:15-05:00">Dec 29, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
                 One command scaffolds a knowledge base that agents and your team can both read: small markdown files, one concept each, every fact carrying its own provenance. You get the spec, a validator that fails on a broken or stale concept, and optional Claude Code session hooks.
@@ -390,7 +390,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 <p class="text-white">&nbsp;&nbsp;README.md<span class="text-white/50">            # how the bundle is laid out</span></p>
                 <p class="text-white">&nbsp;&nbsp;scripts/validate.py<span class="text-white/50">  # the validator, copied in</span></p>
                 <p class="text-white">&nbsp;&nbsp;bundle/<span class="text-white/50">              # the only validated tree</span></p>
-                <p class="text-white">&nbsp;&nbsp;&nbsp;&nbsp;index.md<span class="text-white/50">           # carries okf_version: "0.2"</span></p>
+                <p class="text-white">&nbsp;&nbsp;&nbsp;&nbsp;index.md<span class="text-white/50">           # carries okf_version: "0.3"</span></p>
                 <p class="text-white">&nbsp;&nbsp;&nbsp;&nbsp;concepts/</p>
                 <p class="text-white">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;index.md</p>
                 <p class="text-white">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;example-concept.md<span class="text-white/50">  # a filled-in starter concept</span></p>
@@ -425,9 +425,9 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="text-clay/80 mb-2">In one pass the validator checks:</p>
             <ul class="list-disc list-inside space-y-1 text-clay/80 text-sm mb-6">
                 <li>the required frontmatter keys and the supported <code class="bg-black/5 px-1.5 py-0.5 rounded">type</code> vocabulary</li>
-                <li>ISO dates, and list-shaped <code class="bg-black/5 px-1.5 py-0.5 rounded">source</code> and <code class="bg-black/5 px-1.5 py-0.5 rounded">tags</code></li>
+                <li>one-line descriptions, ISO dates, and list-shaped <code class="bg-black/5 px-1.5 py-0.5 rounded">source</code> and <code class="bg-black/5 px-1.5 py-0.5 rounded">tags</code></li>
                 <li>reserved <code class="bg-black/5 px-1.5 py-0.5 rounded">index.md</code> and <code class="bg-black/5 px-1.5 py-0.5 rounded">log.md</code> files</li>
-                <li>relative links that resolve inside the bundle</li>
+                <li>relative links, images, and reference links that resolve inside the bundle</li>
                 <li>a secret-value scan that fails the build on a leaked token</li>
             </ul>
 
@@ -454,7 +454,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 <figcaption class="text-clay/75 text-sm mt-2">The okf-wiki plugin, documented in the example wiki of this repo.</figcaption>
             </figure>
             <p class="text-clay/70 text-sm">
-                Browse the full example, 16 concepts across two sections, on
+                Browse the full example, 119 concepts across four sections, on
                 <a href="https://github.com/jamditis/claude-skills-journalism/tree/master/okf-wiki/example" class="text-accentDark hover:text-accentDark underline underline-offset-2" target="_blank" rel="noopener noreferrer">GitHub</a>.
                 It is a plain scaffold, run on this repo and filled in with real concepts.
             </p>
@@ -584,8 +584,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <p class="text-clay/70 text-sm">
                     Treat the wiki as a published view, not the source of truth. GitHub wikis are flatter than an OKF
-                    tree and use their own link syntax, so nested directories and relative links need adapting. v0.1
-                    ships the bootstrap step; an automatic bundle-to-wiki sync is not built yet.
+                    tree and use their own link syntax, so nested directories and relative links need adapting. The skill
+                    creates only the first page. There is no automatic bundle-to-wiki sync.
                 </p>
             </div>
         </section>

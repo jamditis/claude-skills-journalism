@@ -86,9 +86,15 @@ complete-design-assets.zip
 
 The builder creates deterministic, cross-platform ZIP metadata, stores already-compressed media without recompressing it, and keeps the deployment handoff separate.
 
+## What Drop does with the ZIP
+
+[Cloudflare Drop](https://www.cloudflare.com/drop/) accepts a folder, a ZIP, or one HTML file, with no account. The site is public at once. It is deleted after 60 minutes unless someone claims it. The claim URL gives ownership of the deployment, so give it only to the site owner and keep it out of reports and chat logs. Get the user's approval before you upload client work.
+
 ## Size policy
 
-Default hard limit per static file: 25,000,000 bytes. Set a lower project-specific limit when practical.
+The packager stops at 25,000,000 bytes for one file. Change it with `package PROJECT_DIR --max-file-bytes N`.
+
+Cloudflare publishes no separate limits for Drop (checked December 29, 2026). Its [temporary preview deployments](https://developers.cloudflare.com/workers/platform/claim-deployments/) allow 1,000 files and 5 MiB for each file, and an ordinary account allows [25 MiB for each file](https://developers.cloudflare.com/workers/platform/limits/). For a Drop upload, use `--max-file-bytes 5242880`.
 
 Recommended targets:
 
@@ -103,7 +109,7 @@ Recommended targets:
 Serve `dist` through HTTP, not `file://`:
 
 ```bash
-python -m http.server 8123 --directory PROJECT_DIR/dist
+python3 -m http.server 8123 --directory PROJECT_DIR/dist
 ```
 
 Test:

@@ -1,11 +1,11 @@
 ---
 name: template-selector
-description: Selects the correct project instruction or LESSONS.md template via decision trees. Use when starting a project or unsure which fits.
+description: Pick which journalism project template fits - editorial tool, event website, publication, research project, content pipeline, or digital archive. Use only when it is unclear which project-memory or project-retrospective template to start from.
 ---
 
 # Template selector
 
-Match projects to the correct template category. Don't guess, use the decision tree.
+Match a project to a template category with the decision tree.
 
 ## Quick reference
 
@@ -31,7 +31,7 @@ Is it for journalism/publishing?
 │   └── Investigation with scope? → research-project
 │
 └── No (general software) →
-    Use general template or another collection
+    Use the minimum starter in project-memory
 ```
 
 ## Detailed category descriptions
@@ -102,7 +102,7 @@ Is it for journalism/publishing?
 |---------|-------------|--------------|-----|
 | Newsletter dashboard | editorial-tool | publication | It's about the publication, not the tech |
 | AI fact-checker | research-project | editorial-tool | It's a tool, not a one-off investigation |
-| Event registration system | event-website | editorial-tool | It's a tool that serves events |
+| Reusable event registration system | event-website | editorial-tool | It's a tool that serves many events |
 | Podcast website | content-pipeline | publication | It's a publication, not automation |
 | Document search tool | digital-archive | editorial-tool | It's a tool, not the archive itself |
 | FOIA tracking system | research-project | editorial-tool | It's a tool that supports research |
@@ -135,15 +135,15 @@ If you're still unsure, ask:
 
 ### For retrospectives (LESSONS.md)
 1. Identify project category
-2. Copy appropriate template from `project-retrospective/templates/`
+2. Copy appropriate template from `project-retrospective/templates/`. Use `event.md` for an event website or live event, and `editorial-tool.md` for a content pipeline or digital archive
 3. Fill in as the project progresses or at completion
-4. Be specific about failures, that's the valuable part
+4. Be specific about failures; that's the valuable part
 
 ## Template locations
 
 ```
 claude-skills-journalism/
-├── project-memory/templates/
+├── project-templates-toolkit/skills/project-memory/templates/
 │   ├── editorial-tool.md
 │   ├── event-website.md
 │   ├── publication.md
@@ -151,7 +151,7 @@ claude-skills-journalism/
 │   ├── content-pipeline.md
 │   └── digital-archive.md
 │
-└── project-retrospective/templates/
+└── project-templates-toolkit/skills/project-retrospective/templates/
     ├── editorial-tool.md
     ├── event.md
     ├── publication.md
@@ -160,4 +160,4 @@ claude-skills-journalism/
 
 ---
 
-*Pick the specific template that fits. "General" is a last resort.*
+*Pick the specific template that fits. The minimum starter is a last resort.*

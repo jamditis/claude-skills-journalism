@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Generate project instruction files that transfer institutional knowledge, not obvious information. Use when setting up new journalism projects, onboarding collaborators, or documenting project-specific quirks. Includes templates for editorial tools, event websites, publications, research projects, content pipelines, and digital archives.">
+    <meta name="description" content="Write or restructure a project&#x27;s AGENTS.md or CLAUDE.md so that it carries institutional knowledge. Use when setting up a project, onboarding a person or agent, or cutting an instruction file that is too long. For lessons from a finished project or investigation, use project-retrospective.">
     <title>Project memory - Agent skills for journalism</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/tailwind/project-memory.css" data-tailwind-build="3.4.19">
@@ -112,7 +112,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <!-- Open Graph -->
     <meta property="og:title" content="Project memory - Agent skills for journalism">
-    <meta property="og:description" content="Generate project instruction files that transfer institutional knowledge, not obvious information. Use when setting up new journalism projects, onboarding collaborators, or documenting project-specific quirks. Includes templates for editorial tools, event websites, publications, research projects, content pipelines, and digital archives.">
+    <meta property="og:description" content="Write or restructure a project&#x27;s AGENTS.md or CLAUDE.md so that it carries institutional knowledge. Use when setting up a project, onboarding a person or agent, or cutting an instruction file that is too long. For lessons from a finished project or investigation, use project-retrospective.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skills.amditis.tech/project-memory/">
     <meta property="og:image" content="https://skills.amditis.tech/project-memory/og-image.png">
@@ -122,7 +122,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Project memory - Agent skills for journalism">
-    <meta name="twitter:description" content="Generate project instruction files that transfer institutional knowledge, not obvious information. Use when setting up new journalism projects, onboarding collaborators, or documenting project-specific quirks. Includes templates for editorial tools, event websites, publications, research projects, content pipelines, and digital archives.">
+    <meta name="twitter:description" content="Write or restructure a project&#x27;s AGENTS.md or CLAUDE.md so that it carries institutional knowledge. Use when setting up a project, onboarding a person or agent, or cutting an instruction file that is too long. For lessons from a finished project or investigation, use project-retrospective.">
     <meta name="twitter:image" content="https://skills.amditis.tech/project-memory/og-image.png">
 <script src="../ask-ai.js" defer></script>
     <!-- a11y-patch-v1 -->
@@ -159,7 +159,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 Documentation skill
             </div>
             <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">Project memory</h1>
-            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-10-23T22:37:32-04:00" data-updated-slug="project-memory">Updated <time datetime="2026-10-23T22:37:32-04:00">Oct 23, 2026</time></p>
+            <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-12-29T13:50:35-05:00" data-updated-slug="project-memory">Updated <time datetime="2026-12-29T13:50:35-05:00">Dec 29, 2026</time></p>
 
             <p class="text-xl text-white/90 max-w-2xl">
                 Generate project instruction files that transfer institutional knowledge, not obvious information.
@@ -216,7 +216,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Voice guidelines</h3>
-                    <p class="text-sm text-clay/70">Direct, terse notes. No marketing language. No "Welcome to..." introductions.</p>
+                    <p class="text-sm text-clay/70">Short, direct sentences. No marketing language and no "Welcome to..." introductions.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30">
                     <h3 class="font-semibold mb-2">Good vs. bad examples</h3>
@@ -283,11 +283,11 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-5 border border-mist/30 text-sm text-clay/70">
                     <p class="font-semibold text-ink mb-2">Claude Code</p>
-                    <p><code>/etc/claude-code/CLAUDE.md</code> or the documented macOS and Windows managed-policy paths; <code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>; <code>~/.claude/CLAUDE.md</code>; and gitignored <code>./CLAUDE.local.md</code>.</p>
+                    <p><code>/etc/claude-code/CLAUDE.md</code> or the documented macOS and Windows managed-policy paths; <code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>; <code>~/.claude/CLAUDE.md</code>; and gitignored <code>./CLAUDE.local.md</code>. Version 2.1.281 and later also reads <code>AGENTS.md</code> when no project <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> applies.</p>
                 </div>
                 <div class="bg-white rounded-xl p-5 border border-mist/30 text-sm text-clay/70">
                     <p class="font-semibold text-ink mb-2">Codex</p>
-                    <p><code>~/.codex/AGENTS.md</code>, then <code>AGENTS.md</code> files from the repository root through the working directory. <code>AGENTS.override.md</code> replaces the file at the same scope.</p>
+                    <p><code>~/.codex/AGENTS.md</code>, then <code>AGENTS.md</code> files from the repository root through the working directory. <code>AGENTS.override.md</code> is read instead of <code>AGENTS.md</code> in the same directory. Codex stops adding files at 32 KiB in total.</p>
                 </div>
             </div>
         </section>
@@ -295,8 +295,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <!-- Memory and example -->
         <section class="mb-12">
             <h2 class="font-display text-2xl font-semibold mb-4">Memory and institutional knowledge</h2>
-            <p class="text-clay/80 mb-4">In Claude Code v2.1.59 and later, auto memory stores corrections under <code>~/.claude/projects/&lt;project&gt;/memory/</code>. Do not ask users to copy those notes into shared project instructions.</p>
-            <div class="bg-ink rounded-xl p-5 font-mono text-sm overflow-x-auto text-white"><pre class="!bg-transparent !p-0 !m-0"><code># Project instructions
+            <p class="text-clay/80 mb-4">In Claude Code v2.1.59 and later, auto memory stores its own notes under <code>~/.claude/projects/&lt;project&gt;/memory/</code>. The first 200 lines or 25 KB of its <code>MEMORY.md</code> load into each session. Do not copy those notes into shared project instructions.</p>
+            <div class="bg-ink rounded-xl p-5 font-mono text-sm overflow-x-auto text-white" tabindex="0" role="region" aria-label="Example project instruction file"><pre class="!bg-transparent !p-0 !m-0"><code># Project instructions
 
 ## Gotchas
 - Story slugs must be unique across all desks, not only metro.
@@ -377,7 +377,7 @@ The Supabase key is in the 1Password "Metro Desk" vault, not .env.</code></pre><
             <div class="bg-white rounded-xl p-5 border border-mist/30">
                 <p class="text-clay/80">Treat <strong>200 lines as a review threshold</strong>, not a target. If the file grows, move procedures to skills, narrow rules to nested instruction files, and transient notes to client memory.</p>
                 <p class="text-clay/70 text-sm mt-3 italic">The best project instruction files capture quirks that caused real mistakes.</p>
-                <p class="text-clay/70 text-sm mt-3">Sources: <a class="text-accentDark underline" href="https://code.claude.com/docs/en/memory">Claude Code memory</a>, <a class="text-accentDark underline" href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a>, and <a class="text-accentDark underline" href="https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide#using-agentsmd">official Codex AGENTS.md guidance</a>. Claude sources last swept May 9, 2026; Codex scoping checked Oct. 23, 2026.</p>
+                <p class="text-clay/70 text-sm mt-3">Sources: <a class="text-accentDark underline" href="https://code.claude.com/docs/en/memory">Claude Code memory</a>, <a class="text-accentDark underline" href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a>, and <a class="text-accentDark underline" href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">official Codex AGENTS.md guidance</a>. Checked December 2026.</p>
             </div>
         </section>
 
