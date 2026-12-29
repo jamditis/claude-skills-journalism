@@ -22,6 +22,7 @@ on:
       - 'pdf-playground/skills/document-design/templates/**'
       - 'README.md'
       - 'docs/index.html'
+      - 'okf-wiki/example/bundle/**'
       - 'docs/superjawn/index.html'
       - 'docs/skill-behavior-evaluations.md'
       - 'superjawn/README.md'

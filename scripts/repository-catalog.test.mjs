@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
@@ -113,4 +113,23 @@ test('every homepage total comes from the catalog', () => {
 
   const homepage = readFileSync(join(ROOT, 'docs', 'index.html'), 'utf8');
   assert.equal(stampCounts(homepage, loadCatalog()), homepage);
+});
+
+test('the okf-wiki example lists the skills of the catalog', () => {
+  const bundle = join(ROOT, 'okf-wiki', 'example', 'bundle');
+  const { packages, skills } = loadCatalog();
+  const index = readFileSync(join(bundle, 'skills', 'index.md'), 'utf8');
+  const linked = (source, pattern) => [...source.matchAll(pattern)].map((match) => match[1]).sort();
+  const concepts = readdirSync(join(bundle, 'skills'))
+    .filter((file) => file !== 'index.md')
+    .map((file) => file.replace(/\.md$/u, ''));
+  assert.deepEqual(concepts.sort(), skills.map((skill) => skill.name).sort());
+
+  for (const { name } of packages) {
+    const expected = skills.filter((skill) => skill.package === name).map((skill) => skill.name).sort();
+    const section = index.split(/^## /mu).find((part) => part.startsWith(`[${name}]`)) ?? '';
+    const page = readFileSync(join(bundle, 'plugins', `${name}.md`), 'utf8');
+    assert.deepEqual(linked(section, /\]\(([\w-]+)\.md\)/gu), expected, `skills/index.md: ${name}`);
+    assert.deepEqual(linked(page, /\]\(\.\.\/skills\/([\w-]+)\.md\)/gu), expected, `plugins/${name}.md`);
+  }
 });
