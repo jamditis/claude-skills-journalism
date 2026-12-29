@@ -105,7 +105,7 @@ Content MUST NOT touch or overlap the slide footer.
 - The `.slide-body` MUST have `overflow: hidden` to prevent text bleeding
 - Never use `position: absolute` for footers, keep them in normal document flow as the third grid row
 - Title and section slides that don't have footers can use flex layout instead
-- After generating, check each slide for cut-off content: `scrollHeight` must not be greater than `clientHeight` on each slide or its body. A screenshot alone can look correct while content is hidden. Then take a screenshot and look at the bottom of each slide
+- After generating, check each slide for cut-off content: `scrollHeight` must not be greater than `clientHeight` on any `.slide` or `.slide-body`. A screenshot alone can look correct while content is hidden. Then take a screenshot and look at the bottom of each slide
 - If content is too long, **reduce content** rather than shrinking the footer gap
 
 ## Output
