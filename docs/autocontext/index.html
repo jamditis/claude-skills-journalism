@@ -161,7 +161,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <p class="updated-tape updated-tape-hero mt-5" data-updated-at="2026-11-04T11:55:34-05:00" data-updated-slug="autocontext">Updated <time datetime="2026-11-04T11:55:34-05:00">Nov 4, 2026</time></p>
 
             <p class="text-xl md:text-2xl text-white/90 max-w-2xl mb-4 font-light">A Claude Code plugin that gives your AI assistant a memory for each project.</p>
-            <p class="text-base md:text-lg text-white/70 max-w-2xl mb-10">Every time you correct Claude, "no, use the other API", "you forgot to clear the cache", autocontext saves that as a lesson. Next session, it loads those lessons before Claude starts working, so the same mistakes don't happen twice.</p>
+            <p class="text-base md:text-lg text-white/70 max-w-2xl mb-10">Every time you correct Claude, "no, use the other API", "you forgot to clear the cache", autocontext keeps the correction. You decide which ones become lessons. Next session, Claude starts with them, so the same mistakes don't happen twice.</p>
             <div class="flex flex-wrap gap-4">
                 <a href="#install" class="inline-flex items-center gap-2 bg-white text-accentDark font-semibold px-6 py-3 rounded-lg hover:bg-white/90 transition-colors"><i data-lucide="download" class="w-5 h-5"></i> Install plugin</a>
                 <a href="#demo" class="inline-flex items-center gap-2 bg-white/10 text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/20 transition-colors border border-white/20"><i data-lucide="play" class="w-5 h-5"></i> Try the demo</a>
@@ -187,7 +187,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <div class="flex-1">
                                 <div class="inline-block px-3 py-1 bg-amber-700/10 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase text-amber-800 mb-3">New in v1.1</div>
                                 <h2 class="font-display text-2xl md:text-3xl font-black text-amber-950 leading-tight mb-3">Skill evolution: skills that rewrite themselves</h2>
-                                <p class="text-amber-900/80 text-base md:text-lg max-w-2xl mb-4">AutoContext now tracks which skills are active when corrections happen. Lessons accumulate per-skill with confidence scores. When enough evidence builds up, run <code class="bg-amber-800/10 px-2 py-0.5 rounded text-amber-900 text-sm font-mono">/autocontext:evolve</code> and Claude will rewrite the skill file itself, weaving validated lessons into the existing content.</p>
+                                <p class="text-amber-900/80 text-base md:text-lg max-w-2xl mb-4">AutoContext now tracks which skills are active when corrections happen. You promote a lesson about a skill to a store that all your projects share. When enough evidence builds up, run <code class="bg-amber-800/10 px-2 py-0.5 rounded text-amber-900 text-sm font-mono">/autocontext:evolve</code> and Claude drafts a new version of the skill file with those lessons in it. You approve the diff.</p>
                                 <div class="flex flex-wrap gap-4 text-sm text-amber-800/70">
                                     <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-amber-700"></i> Per-skill lesson tracking</span>
                                     <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-amber-700"></i> Claude-powered skill rewriting</span>
@@ -239,14 +239,14 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <div>
                                 <p class="text-ink font-medium mb-1">You correct Claude during a session</p>
                                 <p class="text-sm">"No, always use <code>pytest -x</code> here, not <code>pytest</code>"</p>
-                                <p class="text-xs text-accent mt-1">Autocontext captures this as a lesson candidate</p>
+                                <p class="text-xs text-accent mt-1">Autocontext keeps this on your computer, and <code>/autocontext:review</code> turns it into a lesson</p>
                             </div>
                         </div>
                         <div class="feature-card p-6 rounded-xl flex gap-4 items-start">
                             <span class="text-accentDark font-bold text-xl mt-0.5">2</span>
                             <div>
                                 <p class="text-ink font-medium mb-1">Next session, Claude is about to run <code>pytest</code></p>
-                                <p class="text-sm">Autocontext injects a warning: "lesson: always use <code>pytest -x</code> in this project"</p>
+                                <p class="text-sm">Autocontext shows Claude the lesson beside the command: "always use <code>pytest -x</code> in this project"</p>
                                 <p class="text-xs text-accent mt-1">Claude follows the lesson instead of repeating the mistake</p>
                             </div>
                         </div>
@@ -254,8 +254,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             <span class="text-accentDark font-bold text-xl mt-0.5">3</span>
                             <div>
                                 <p class="text-ink font-medium mb-1">Over time, lessons gain or lose confidence</p>
-                                <p class="text-sm">Lessons that keep proving useful get stronger. Lessons that go stale or get contradicted fade out.</p>
-                                <p class="text-xs text-accent mt-1">Your project builds a curated knowledge base automatically</p>
+                                <p class="text-sm">A lesson that comes up during a session gets stronger, unless you correct Claude on the same subject. A lesson that nobody uses fades out.</p>
+                                <p class="text-xs text-accent mt-1">Your project builds a knowledge base that you reviewed</p>
                             </div>
                         </div>
                     </div>
@@ -285,8 +285,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             </div>
                             <div>
                                 <p class="text-ink font-medium mb-1">The lesson gains confidence over multiple sessions</p>
-                                <p class="text-sm">Each session that uses the lesson without contradicting it bumps its confidence score. Across projects, evidence accumulates.</p>
-                                <p class="text-xs text-accent mt-1">Validated 5+ times across 2 projects &#8594; high confidence</p>
+                                <p class="text-sm">Each session where the lesson comes up, and where you make no correction about it, raises its confidence by 0.1.</p>
+                                <p class="text-xs text-accent mt-1">Used in three sessions &#8594; confidence 1.0</p>
                             </div>
                         </div>
                         <div class="feature-card p-6 rounded-xl flex gap-4 items-start">
@@ -295,7 +295,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             </div>
                             <div>
                                 <p class="text-ink font-medium mb-1">You promote it to the global skill store</p>
-                                <p class="text-sm">During <code>/autocontext:review</code>, select "Promote to global" on a high-confidence skill-tagged lesson. It moves from your project's local store to <code>~/.claude/skill-lessons/</code>.</p>
+                                <p class="text-sm">During <code>/autocontext:review</code>, select "Promote" on a lesson about a skill. It is copied from your project to <code>~/.claude/skill-lessons/</code>.</p>
                                 <p class="text-xs text-accent mt-1">Now available across all projects that use this skill</p>
                             </div>
                         </div>
@@ -305,7 +305,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             </div>
                             <div>
                                 <p class="text-ink font-medium mb-1">Run <code>/autocontext:evolve</code> to rewrite the skill</p>
-                                <p class="text-sm">Claude reads the current skill file and all eligible lessons, then generates an improved version with the lessons woven in. You review a diff and approve, reject, or edit.</p>
+                                <p class="text-sm">Claude reads the skill file and the lessons that are ready, then drafts a version with the lessons in it. You review a diff and approve, reject, or edit.</p>
                                 <p class="text-xs text-accent mt-1">The skill file itself gets better &#8212; not just a sidecar</p>
                             </div>
                         </div>
@@ -315,7 +315,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                             </div>
                             <div>
                                 <p class="text-ink font-medium mb-1">The cycle repeats</p>
-                                <p class="text-sm">New corrections happen, new lessons accumulate, and the skill keeps improving. Each evolution builds on the last. Every backup is timestamped, and <code>--rollback</code> can undo any change.</p>
+                                <p class="text-sm">New corrections happen, new lessons accumulate, and the skill keeps improving. Each evolution builds on the last. Each change makes a backup, and <code>--rollback</code> undoes the latest one.</p>
                                 <p class="text-xs text-accent mt-1">Skills get better every time you use them</p>
                             </div>
                         </div>
@@ -326,16 +326,16 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <h3 class="font-display text-lg font-bold mb-6 text-center">The full data flow</h3>
                         <div class="font-mono text-xs md:text-sm text-mist space-y-1 overflow-x-auto" tabindex="0" role="region" aria-label="Scrollable content">
                             <div class="text-ink font-semibold">Capture</div>
-                            <div class="pl-4">Use skill &#8594; post-tool-use.sh tracks active skill</div>
-                            <div class="pl-4">Correct Claude &#8594; user-prompt-submit.sh tags with skill name</div>
-                            <div class="pl-4">Next session &#8594; session-start.sh curator adds skill/scope fields</div>
+                            <div class="pl-4">Use skill &#8594; the PreToolUse hook notes its name</div>
+                            <div class="pl-4">Correct Claude &#8594; the UserPromptSubmit hook keeps the correction with that name</div>
+                            <div class="pl-4">/autocontext:review &#8594; you accept it as a lesson about the skill</div>
                             <div class="mt-3 text-ink font-semibold">Validate</div>
-                            <div class="pl-4">Each session &#8594; session-end.sh bumps confidence if unchallenged</div>
+                            <div class="pl-4">Lesson comes up &#8594; the SessionEnd hook raises its confidence if you did not correct it</div>
                             <div class="pl-4">Multiple sessions &#8594; lesson reaches high confidence (0.85+)</div>
                             <div class="mt-3 text-ink font-semibold">Promote</div>
-                            <div class="pl-4">/autocontext:review &#8594; "Promote to global" &#8594; ~/.claude/skill-lessons/</div>
+                            <div class="pl-4">/autocontext:review &#8594; "Promote" &#8594; ~/.claude/skill-lessons/</div>
                             <div class="mt-3 text-ink font-semibold">Evolve</div>
-                            <div class="pl-4">/autocontext:evolve &#8594; scan eligible &#8594; claude -p rewrites skill</div>
+                            <div class="pl-4">/autocontext:evolve &#8594; list ready lessons &#8594; Claude drafts the skill</div>
                             <div class="pl-4">Review diff &#8594; accept/reject/edit &#8594; skill file updated</div>
                             <div class="pl-4">Lessons marked as folded &#8594; backup created</div>
                         </div>
@@ -349,37 +349,37 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="max-w-6xl mx-auto">
                 <div class="text-center mb-16 reveal">
                     <h2 class="font-display text-4xl md:text-5xl font-light italic mb-4">Five hooks, <span class="font-black not-italic">one feedback loop</span></h2>
-                    <p class="text-lg text-mist max-w-3xl mx-auto">Knowledge flows through five hook events that capture, validate, and surface lessons automatically.</p>
+                    <p class="text-lg text-mist max-w-3xl mx-auto">One script runs at five hook events. It does nothing in a project until you run <code>/autocontext:init</code> there.</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-4 reveal">
                     <div class="feature-card p-5 rounded-xl relative">
                         <div class="text-xs font-mono font-medium text-accent mb-2 uppercase tracking-wider">SessionStart</div>
-                        <h3 class="font-display text-base font-bold mb-1">Load + curate</h3>
-                        <p class="text-mist text-xs">Loads lessons, curates pending candidates, applies confidence decay.</p>
+                        <h3 class="font-display text-base font-bold mb-1">Load</h3>
+                        <p class="text-mist text-xs">Loads the lessons with the most confidence and the newest corrections that wait for review.</p>
                         <div class="hidden md:block absolute top-1/2 -right-3 text-accent">&#8594;</div>
                     </div>
                     <div class="feature-card p-5 rounded-xl relative">
                         <div class="text-xs font-mono font-medium text-accent mb-2 uppercase tracking-wider">PreToolUse</div>
-                        <h3 class="font-display text-base font-bold mb-1">Warn</h3>
-                        <p class="text-mist text-xs">Before edits and commands, checks if relevant lessons exist. Prevents known mistakes.</p>
+                        <h3 class="font-display text-base font-bold mb-1">Remind</h3>
+                        <p class="text-mist text-xs">Shows a lesson when a command or file path contains one of its tags, once per session.</p>
                         <div class="hidden md:block absolute top-1/2 -right-3 text-accent">&#8594;</div>
                     </div>
                     <div class="feature-card p-5 rounded-xl relative">
                         <div class="text-xs font-mono font-medium text-accent mb-2 uppercase tracking-wider">UserPromptSubmit</div>
                         <h3 class="font-display text-base font-bold mb-1">Detect</h3>
-                        <p class="text-mist text-xs">Scans for correction patterns. Captures "no, use X instead" as lesson candidates.</p>
+                        <p class="text-mist text-xs">Looks for phrases such as "no, use X" and keeps the text around them for review.</p>
                         <div class="hidden md:block absolute top-1/2 -right-3 text-accent">&#8594;</div>
                     </div>
                     <div class="feature-card p-5 rounded-xl relative">
                         <div class="text-xs font-mono font-medium text-accent mb-2 uppercase tracking-wider">PostToolUse</div>
                         <h3 class="font-display text-base font-bold mb-1">Check</h3>
-                        <p class="text-mist text-xs">Tracks performance baselines. Flags tautological tests and missing edge cases.</p>
+                        <p class="text-mist text-xs">Notes slow test and build commands, assertions that are always true, and missing error cases.</p>
                         <div class="hidden md:block absolute top-1/2 -right-3 text-accent">&#8594;</div>
                     </div>
                     <div class="feature-card p-5 rounded-xl">
                         <div class="text-xs font-mono font-medium text-accent mb-2 uppercase tracking-wider">SessionEnd</div>
-                        <h3 class="font-display text-base font-bold mb-1">Persist</h3>
-                        <p class="text-mist text-xs">Bumps confidence on validated lessons. Saves candidates for next session. Pure file I/O.</p>
+                        <h3 class="font-display text-base font-bold mb-1">Score</h3>
+                        <p class="text-mist text-xs">Raises the confidence of the lessons that came up and that you did not correct.</p>
                     </div>
                 </div>
             </div>
@@ -389,7 +389,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             <div class="max-w-6xl mx-auto">
                 <div class="text-center mb-16 reveal">
                     <h2 class="font-display text-4xl md:text-5xl font-light italic mb-4 text-white">Lesson lifecycle</h2>
-                    <p class="text-lg text-white/60 max-w-2xl mx-auto">Watch how lessons are created, validated, and aged. Click the buttons to simulate session events.</p>
+                    <p class="text-lg text-white/60 max-w-2xl mx-auto">Watch how lessons are created, used, and aged. Click the buttons to simulate session events.</p>
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 reveal">
                     <div>
@@ -428,37 +428,37 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="shield-check" class="w-6 h-6 text-accent"></i></div>
                         <h3 class="font-display text-xl font-bold mb-2">Test quality rules</h3>
-                        <p class="text-mist text-sm">Catches tautological tests, missing edge cases, bare assertions, and mock-as-assertion patterns.</p>
+                        <p class="text-mist text-sm">Notes an assertion that is always true, and a test file where no test name mentions an error or edge case.</p>
                     </div>
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="git-merge" class="w-6 h-6 text-accent"></i></div>
                         <h3 class="font-display text-xl font-bold mb-2">Cross-developer sharing</h3>
-                        <p class="text-mist text-sm">Lessons sync via git with a custom merge driver. Additive counters, tag union, tombstone deletion.</p>
+                        <p class="text-mist text-sm">Lessons travel in your Git repository. A merge driver keeps the lessons from both branches, and a deleted lesson stays deleted.</p>
                     </div>
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="trending-down" class="w-6 h-6 text-accent"></i></div>
                         <h3 class="font-display text-xl font-bold mb-2">Confidence decay</h3>
-                        <p class="text-mist text-sm">Lessons that aren't validated lose confidence over time. Stale knowledge fades. Fresh knowledge stays.</p>
+                        <p class="text-mist text-sm">After 60 days without use, a lesson loses 0.1 for each further 30 days. Below 0.3 it no longer loads.</p>
                     </div>
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="gauge" class="w-6 h-6 text-accent"></i></div>
                         <h3 class="font-display text-xl font-bold mb-2">Performance baselines</h3>
-                        <p class="text-mist text-sm">Tracks test and build timing. Flags regressions above 10%. Stores baselines per command.</p>
+                        <p class="text-mist text-sm">Times test and build commands. Notes a run that takes over 1.5 times the first one and over 2 seconds more.</p>
                     </div>
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="sparkles" class="w-6 h-6 text-accent"></i></div>
                         <h3 class="font-display text-xl font-bold mb-2">Skill evolution</h3>
-                        <p class="text-mist text-sm">Skills improve themselves. Lessons accumulate per-skill, then get folded back into the skill's markdown via Claude-powered rewriting.</p>
+                        <p class="text-mist text-sm">Skills improve themselves. Lessons about a skill collect in one store, then Claude folds them into the skill's Markdown after your approval.</p>
                     </div>
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="user-check" class="w-6 h-6 text-accent"></i></div>
-                        <h3 class="font-display text-xl font-bold mb-2">12-step setup wizard</h3>
-                        <p class="text-mist text-sm">Interactive wizard covers identity, test rules, loading, persistence, staleness, injection mode, correction sensitivity, baselines, playbook, multi-machine, skill learning, and evolution settings.</p>
+                        <h3 class="font-display text-xl font-bold mb-2">Optional setup</h3>
+                        <p class="text-mist text-sm">Eight questions set your defaults for all projects: name, number of lessons, correction phrases, reminders, aging, checks, playbook, and skill lessons.</p>
                     </div>
                     <div class="feature-card p-6 rounded-xl">
                         <div class="w-12 h-12 bg-accentLight rounded-lg flex items-center justify-center mb-4"><i data-lucide="file-text" class="w-6 h-6 text-accent"></i></div>
                         <h3 class="font-display text-xl font-bold mb-2">CLAUDE.md seeding</h3>
-                        <p class="text-mist text-sm">Already have a CLAUDE.md full of gotchas? Seed your initial lessons from it automatically.</p>
+                        <p class="text-mist text-sm">Already have a CLAUDE.md full of gotchas? Claude can draft your first lessons from it, and you choose which ones to keep.</p>
                     </div>
                 </div>
             </div>
@@ -472,13 +472,13 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                         <p class="text-lg text-mist mb-8">Everything runs through slash commands. The hooks do the heavy lifting in the background.</p>
                     </div>
                     <div class="space-y-4">
-                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:setup</code><p class="text-mist text-sm mt-2">One-time wizard. 12 steps covering identity, test rules, loading, persistence, staleness, pre-edit warnings, correction sensitivity, performance baselines, playbook generation, multi-machine support, skill learning, and evolution settings.</p></div>
-                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:init</code><p class="text-mist text-sm mt-2">Initialize in a project. Creates <code>.autocontext/</code>, optionally seeds from CLAUDE.md.</p></div>
-                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:review</code><p class="text-mist text-sm mt-2">Curate lessons interactively. Approve, edit, delete, supersede, or promote to global skill store.</p></div>
-                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:status</code><p class="text-mist text-sm mt-2">Quick stats. Lesson counts, confidence averages, stalest lessons, merge driver status.</p></div>
+                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:setup</code><p class="text-mist text-sm mt-2">Optional. Eight questions that set your defaults for all projects.</p></div>
+                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:init</code><p class="text-mist text-sm mt-2">Turn autocontext on in a project. Creates <code>.autocontext/</code>, and can draft lessons from CLAUDE.md. <code class="text-sm">--off</code> turns it off and deletes what it captured.</p></div>
+                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:review</code><p class="text-mist text-sm mt-2">Turn corrections into lessons. Approve, edit, replace, delete, or promote a lesson.</p></div>
+                        <div class="feature-card p-5 rounded-xl"><code class="text-accent font-semibold">/autocontext:status</code><p class="text-mist text-sm mt-2">Lesson counts, confidence, oldest lessons, and what waits for review.</p></div>
                         <div class="feature-card p-5 rounded-xl border-2 border-accent/20" style="background: linear-gradient(135deg, rgba(26, 107, 90, 0.05) 0%, white 100%);">
                             <div class="flex items-center gap-2"><code class="text-accent font-semibold">/autocontext:evolve</code><span class="text-[9px] font-bold tracking-wider uppercase bg-accent/10 text-accentDark px-2 py-0.5 rounded">new</span></div>
-                            <p class="text-mist text-sm mt-2">Fold validated lessons into skill files. Claude rewrites the skill with lessons woven in. Supports <code>--rollback</code>, <code>--export</code>, and <code>--import</code> for backup and cross-machine sync.</p>
+                            <p class="text-mist text-sm mt-2">Fold proven lessons into skill files. Claude drafts the change and you approve the diff. Supports <code>--rollback</code>, <code>--export</code>, and <code>--import</code> for backup and cross-machine sync.</p>
                         </div>
                     </div>
                 </div>
@@ -488,7 +488,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         <section id="install" class="py-24 px-6">
             <div class="max-w-4xl mx-auto reveal">
                 <h2 class="font-display text-4xl md:text-5xl font-light italic text-center mb-6">Get started</h2>
-                <p class="text-center text-mist text-lg mb-16 max-w-2xl mx-auto">You need <strong><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/en/overview" class="text-accentDark hover:underline">Claude Code</a></strong> installed. Open your terminal and run <code>claude --version</code> to check.</p>
+                <p class="text-center text-mist text-lg mb-16 max-w-2xl mx-auto">You need <strong><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/en/overview" class="text-accentDark hover:underline">Claude Code</a></strong> and Python 3.7 or later installed. Open your terminal and run <code>claude --version</code> to check.</p>
                 <div class="space-y-8">
                     <div class="feature-card p-8 rounded-xl">
                         <div class="flex items-center gap-4 mb-4"><span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">1</span><h3 class="font-display text-xl font-bold">Add the plugin source</h3></div>
@@ -498,13 +498,18 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     <div class="feature-card p-8 rounded-xl">
                         <div class="flex items-center gap-4 mb-4"><span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">2</span><h3 class="font-display text-xl font-bold">Install autocontext</h3></div>
                         <p class="text-mist mb-4">Install the plugin from the marketplace.</p>
-                        <pre tabindex="0"><code>claude plugin install autocontext</code></pre>
+                        <pre tabindex="0"><code>claude plugin install autocontext@claude-skills-journalism</code></pre>
                     </div>
                     <div class="feature-card p-8 rounded-xl">
-                        <div class="flex items-center gap-4 mb-4"><span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">3</span><h3 class="font-display text-xl font-bold">Set up and initialize</h3></div>
-                        <p class="text-mist mb-4">Run the setup wizard, then initialize in your project.</p>
-                        <pre tabindex="0"><code>/autocontext:setup    # one-time global config
-/autocontext:init     # per-project initialization</code></pre>
+                        <div class="flex items-center gap-4 mb-4"><span class="w-8 h-8 bg-accent text-white rounded-full flex items-center justify-center font-bold text-sm">3</span><h3 class="font-display text-xl font-bold">Turn it on in a project</h3></div>
+                        <p class="text-mist mb-4">Start Claude Code in your project and run this command. It shows you any lessons that are already in the project, then asks before it turns anything on.</p>
+                        <pre tabindex="0"><code>/autocontext:init</code></pre>
+                    </div>
+                    <div class="feature-card p-8 rounded-xl">
+                        <h3 class="font-display text-xl font-bold mb-4">What it stores, and where</h3>
+                        <p class="text-mist mb-4">A captured correction holds up to 400 characters of your prompt. It stays on your computer, in the plugin's data directory, until you review it. It can hold private text.</p>
+                        <p class="text-mist mb-4">A lesson that you accept goes into <code>.autocontext/lessons.json</code> in your project. It can hold parts of a prompt too, so read that file before you commit it.</p>
+                        <p class="text-mist">The hooks make no network requests. Lessons and corrections that load into a session go to the model with the rest of your conversation. <code>/autocontext:init --off</code> stops the hooks and deletes what they captured.</p>
                     </div>
                 </div>
             </div>
@@ -521,23 +526,23 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
                     </div>
                     <div class="feature-card p-5 rounded-xl">
                         <h3 class="font-display text-base font-bold mb-1">Global skill store</h3>
-                        <p class="text-mist text-sm">Lessons are promoted from per-project storage to a global store at <code>~/.claude/skill-lessons/</code>. Knowledge transfers across projects.</p>
+                        <p class="text-mist text-sm">You promote a lesson from a project to a shared store at <code>~/.claude/skill-lessons/</code>. Knowledge transfers across projects.</p>
                     </div>
                     <div class="feature-card p-5 rounded-xl">
                         <h3 class="font-display text-base font-bold mb-1">Claude-powered rewriting</h3>
-                        <p class="text-mist text-sm">Run <code>/autocontext:evolve</code> and Claude rewrites the skill file with validated lessons woven in. Review the diff before accepting.</p>
+                        <p class="text-mist text-sm">Run <code>/autocontext:evolve</code> and Claude drafts the skill file with proven lessons in it. Review the diff before you accept it.</p>
                     </div>
                     <div class="feature-card p-5 rounded-xl">
                         <h3 class="font-display text-base font-bold mb-1">Backup and rollback</h3>
-                        <p class="text-mist text-sm">Every evolution creates a timestamped backup. Restore any skill with <code>--rollback</code> if the changes don't work out.</p>
+                        <p class="text-mist text-sm">Each change to a skill file makes a backup. Restore any skill with <code>--rollback</code> if the changes don't work out.</p>
                     </div>
                     <div class="feature-card p-5 rounded-xl">
                         <h3 class="font-display text-base font-bold mb-1">Cross-machine sync</h3>
-                        <p class="text-mist text-sm">Export and import skill lessons between machines with <code>--export</code> and <code>--import</code>. Union merge keeps everything consistent.</p>
+                        <p class="text-mist text-sm">Export and import skill lessons between machines with <code>--export</code> and <code>--import</code>. A second import of the same file changes nothing.</p>
                     </div>
                     <div class="feature-card p-5 rounded-xl">
                         <h3 class="font-display text-base font-bold mb-1">Fully opt-in</h3>
-                        <p class="text-mist text-sm">Disabled by default. Enable via <code>/autocontext:setup</code> step 11, or set <code>skill_learning.enabled: true</code> in config. Zero overhead if you don't use it.</p>
+                        <p class="text-mist text-sm">Off by default. Turn it on with <code>/autocontext:setup</code>, or set <code>skill_learning.enabled: true</code> in <code class="text-sm">~/.claude/autocontext.json</code>.</p>
                     </div>
                 </div>
             </div>
@@ -572,14 +577,14 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
 
     <script>
         const sampleLessons = [
-            { text: "POST /api/ideas/ requires trailing slash", category: "efficiency", tags: ["api", "fastapi"] },
-            { text: "DeepL handles 7 languages, Google handles ht/hi/ur", category: "codebase", tags: ["translation"] },
-            { text: "Belt items use distance-offset struct for O(1) updates", category: "codebase", tags: ["game-engine"] },
-            { text: "quality_scores_json is nullable - jobs complete even if scoring times out", category: "efficiency", tags: ["scorer"] },
-            { text: "Graffiti wall sticker resize causes layout thrash - batch DOM updates", category: "optimization", tags: ["rendering"] },
-            { text: "Always use timeout --foreground in tmux sessions", category: "efficiency", tags: ["tmux"] },
-            { text: "ReviewAssignment.diff_json stores human edits but no feedback pipeline exists yet", category: "codebase", tags: ["review"] },
-            { text: "Glossary terms are in DB (terms_json), not a static file", category: "codebase", tags: ["glossary"] },
+            { text: "POST /api/ideas/ requires trailing slash", category: "workflow", tags: ["api"] },
+            { text: "DeepL handles 7 languages, Google handles ht/hi/ur", category: "architecture", tags: ["translation"] },
+            { text: "Belt items use distance-offset struct for O(1) updates", category: "architecture", tags: ["game-engine"] },
+            { text: "quality_scores_json is nullable - jobs complete even if scoring times out", category: "workflow", tags: ["scorer"] },
+            { text: "Graffiti wall sticker resize causes layout thrash - batch DOM updates", category: "gotcha", tags: ["rendering"] },
+            { text: "Always use timeout --foreground in tmux sessions", category: "workflow", tags: ["tmux"] },
+            { text: "ReviewAssignment.diff_json stores human edits but no feedback pipeline exists yet", category: "architecture", tags: ["review"] },
+            { text: "Glossary terms are in DB (terms_json), not a static file", category: "architecture", tags: ["glossary"] },
         ];
         let lessons = [];
         let sampleIndex = 0;
@@ -587,21 +592,21 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
         function addSampleLesson() {
             if (sampleIndex >= sampleLessons.length) sampleIndex = 0;
             const s = sampleLessons[sampleIndex++];
-            lessons.push({ id: 'l_' + crypto.randomUUID().slice(0, 8), ...s, confidence: 0.5, validated_count: 0, deleted: false });
-            logEvent('+ New lesson added (confidence: 0.5)');
+            lessons.push({ id: 'l_' + crypto.randomUUID().slice(0, 8), ...s, confidence: 0.7, validated_count: 0, deleted: false });
+            logEvent('+ You accepted a correction as a lesson (confidence: 0.7)');
             renderAll();
         }
 
         function simulateSessionEnd() {
             let n = 0;
-            lessons.forEach(l => { if (!l.deleted) { l.validated_count++; l.confidence = Math.min(1.0, +(l.confidence + 0.1).toFixed(2)); n++; } });
-            logEvent('Session ended. Validated ' + n + ' lessons (+0.1 each).');
+            lessons.forEach(l => { if (l.corrected) { l.corrected = false; } else { l.validated_count++; l.confidence = Math.min(1.0, +(l.confidence + 0.1).toFixed(2)); n++; } });
+            logEvent('Session ended. ' + n + ' lessons came up without a correction (+0.1 each).');
             renderAll();
         }
 
         function simulateDecay() {
             lessons.forEach(l => { if (!l.deleted) l.confidence = Math.max(0, +(l.confidence - 0.1).toFixed(2)); });
-            logEvent('30 days passed. All lessons decayed by -0.1.');
+            logEvent('30 more days without use, after the first 60 (-0.1 each).');
             renderAll();
         }
 
@@ -609,8 +614,8 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             const active = lessons.filter(l => !l.deleted);
             if (!active.length) { logEvent('No lessons to correct.'); return; }
             const t = active[Math.floor(Math.random() * active.length)];
-            t.confidence = Math.max(0, +(t.confidence - 0.2).toFixed(2));
-            logEvent('Correction detected (-0.2 confidence).');
+            t.corrected = true;
+            logEvent('You corrected Claude on this subject: no gain at the end of this session for "' + t.text + '"');
             renderAll();
         }
 
@@ -671,7 +676,7 @@ strong[class~="text-accentDark"], em[class~="text-accentDark"] { color: #1e293b 
             addLine('# Project playbook (auto-generated)', '#e6edf3');
             addLine('Last updated: now | ' + active.length + ' active lessons', '#8b949e');
             if (!active.length) { const e = document.createElement('div'); e.className = 'mt-4 italic'; e.style.color = '#484f58'; e.textContent = 'Empty.'; el.appendChild(e); return; }
-            ['efficiency', 'codebase', 'optimization'].forEach(cat => {
+            ['architecture', 'gotcha', 'workflow'].forEach(cat => {
                 const items = (groups[cat] || []).sort((a, b) => b.confidence - a.confidence);
                 if (!items.length) return;
                 const h = document.createElement('div'); h.className = 'mt-4'; h.style.color = '#e6edf3';
