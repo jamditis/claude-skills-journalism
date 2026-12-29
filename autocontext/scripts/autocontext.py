@@ -39,10 +39,15 @@ class StateError(Exception):
 # Files
 
 class locked:
-    """Exclusive lock on one file. The operating system frees it if we exit."""
+    """Exclusive lock on one file. The operating system frees it if we exit.
 
-    def __init__(self, path):
+    `valid` is checked once the lock is held, because another session can turn
+    autocontext off while this one waits.
+    """
+
+    def __init__(self, path, valid=None):
         self.path = path
+        self.valid = valid
 
     def __enter__(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
@@ -54,6 +59,9 @@ class locked:
             import msvcrt
             self.handle.seek(0)
             msvcrt.locking(self.handle.fileno(), msvcrt.LK_LOCK, 1)
+        if self.valid and not self.valid():
+            self.__exit__()
+            raise StateError("autocontext was turned off for this project")
         return self
 
     def __exit__(self, *_):
@@ -122,7 +130,8 @@ class Project:
                 and not os.path.islink(self.dir))
 
     def lock(self):
-        return locked(os.path.join(self.state, "lock"))
+        # Beside the state folder, so that deleting the folder keeps the lock.
+        return locked(self.state + ".lock", self.enabled)
 
     def lessons(self):
         lessons = read_json(self.lessons_path, [], list)
@@ -281,14 +290,15 @@ def on_session_start(project, config, event):
     chosen = loadable(project.lessons(), config)[:limit]
     pending = [p for p in project.pending() if isinstance(p, dict)]
     lines = []
-    if chosen:
-        lines.append("Lessons saved for this project in .autocontext/lessons.json:")
-        for score, lesson in chosen:
-            lines.append(f"- {quote(lesson['text'])} (confidence {score:.2f})")
+    # First, so that long lessons cannot use up the space.
     if pending:
         lines.append("Corrections from earlier prompts that the user has not reviewed yet "
                      f"with /autocontext:review ({len(pending)} in total, newest first):")
         lines += [f"- {quote(p.get('text', ''))}" for p in reversed(pending[-5:])]
+    if chosen:
+        lines.append("Lessons saved for this project in .autocontext/lessons.json:")
+        for score, lesson in chosen:
+            lines.append(f"- {quote(lesson['text'])} (confidence {score:.2f})")
     if not lines:
         return None
     return "\n".join([DATA_NOTE] + fit(lines, MAX_CONTEXT_CHARS))
@@ -330,7 +340,11 @@ def on_user_prompt(project, config, event):
     start = max(0, match.start() - 100)
     text = " ".join(prompt[start:match.start() + 300].split())
     with project.lock():
-        session = read_json(project.session_path(event["session_id"]), {}, dict)
+        path = project.session_path(event["session_id"])
+        session = read_json(path, {}, dict)
+        # The end of the session needs this, and a review can empty the pending list first.
+        session.setdefault("corrections", []).append(text)
+        write_json(path, session)
         pending = project.pending()
         pending.append({
             "id": "pending_" + uuid.uuid4().hex[:8],
@@ -465,11 +479,10 @@ def on_session_end(project, config, event):
     """Raise lessons that matched this session's work and that no correction mentions."""
     with project.lock():
         path = project.session_path(event["session_id"])
-        used = set(read_json(path, {}, dict).get("used", []))
+        session = read_json(path, {}, dict)
+        used = set(session.get("used", []))
         if used:
-            corrections = " ".join(
-                str(p.get("text", "")) for p in project.pending()
-                if isinstance(p, dict) and p.get("session_id") == event["session_id"])
+            corrections = " ".join(session.get("corrections", []))
             lessons = project.lessons()
             staleness = number(config, "staleness_days", 60, 1, 3650)
             changed = False
@@ -563,7 +576,11 @@ def enable(project, share):
 def disable(project):
     """Forget the consent and everything captured. The project's own files stay."""
     import shutil
-    shutil.rmtree(project.state, ignore_errors=True)
+    if project.enabled():
+        with project.lock():
+            shutil.rmtree(project.state)
+    else:
+        shutil.rmtree(project.state, ignore_errors=True)
     return {"disabled": project.root}
 
 

@@ -67,5 +67,17 @@ def test_a_second_import_changes_nothing(machine, tmp_path):
     assert other.ready() == before and before[0]["validated_count"] == 4
 
 
+def test_an_import_keeps_the_stronger_evidence_of_both_machines(machine, tmp_path):
+    machine.promote("a", {**LESSON, "confidence": 0.95, "validated_count": 4})
+    export = tmp_path / "export.json"
+    machine.run("export", "--file", export)
+    other = Machine(tmp_path / "two")
+    other.promote("b", {**LESSON, "confidence": 0.85, "validated_count": 6})
+    other.run("import", "--file", export)
+    (lesson,) = other.ready()
+    assert (lesson["confidence"], lesson["validated_count"]) == (0.95, 6)
+    assert lesson["source_projects"] == ["a", "b"]
+
+
 def test_a_path_is_not_a_skill_name(machine):
     assert "not a skill name" in machine.run("promote", "../../x", "--project", "a", stdin=LESSON, ok=False)

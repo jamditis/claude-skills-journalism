@@ -199,6 +199,41 @@ def test_session_end_raises_only_used_lessons_without_a_correction(work):
     assert {l["id"]: (l["confidence"], l["validated_count"]) for l in work.lessons()} == scores
 
 
+def test_a_reviewed_correction_still_counts_at_the_end_of_the_session(work):
+    lesson, = work.add({"text": "Run pytest from the root.", "category": "workflow", "tags": ["pytest"]})
+    before = work.lessons()[0]["confidence"]
+    work.bash("pytest -q")
+    work.prompt("No, use pytest -x here")
+    pending = work.cli("status")["pending"]
+    work.cli("apply", stdin={"drop_pending": [p["id"] for p in pending]})
+    work.hook("SessionEnd", reason="other")
+    assert work.lessons()[0]["confidence"] == before
+
+
+def test_pending_corrections_are_shown_beside_long_lessons(work):
+    work.add(*({"text": f"{n} " + "x" * 490, "category": "pattern", "tags": []} for n in range(15)))
+    work.prompt("That's wrong, the port is 8080")
+    assert "the port is 8080" in work.context("SessionStart", "s2", source="startup")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the test takes the lock with fcntl")
+def test_a_waiting_hook_writes_nothing_after_autocontext_is_turned_off(work):
+    import fcntl
+    work.prompt("That's wrong, the port is 8080")
+    state, = (work.data / "projects").glob("*/project.json")
+    with open(f"{state.parent}.lock", "a+b") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        hook = subprocess.Popen(work.command("UserPromptSubmit"), env=work.env, text=True,
+                                stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        hook.stdin.write(work.payload("UserPromptSubmit", "s2", prompt="No, use the staging port"))
+        hook.stdin.close()
+        with pytest.raises(subprocess.TimeoutExpired):
+            hook.wait(timeout=1)
+        shutil.rmtree(state.parent)
+    assert hook.wait(timeout=10) == 0
+    assert not state.parent.exists()
+
+
 def test_old_lessons_lose_confidence_once_not_once_per_session(work):
     path = work.root / ".autocontext" / "lessons.json"
     path.write_text(json.dumps([{"id": "old", "text": "Old", "confidence": 0.9,
