@@ -1,6 +1,6 @@
 {
   "name": "claude-skills-journalism",
-  "version": "2.10.1",
+  "version": "2.10.2",
   "description": "Agent skills and Claude Code plugins for journalism, research, and media organizations",
   "owner": {
     "name": "Joe Amditis",
@@ -109,7 +109,7 @@
     {
       "name": "security-toolkit",
       "description": "Five defensive security skills covering OWASP Top 10, supply-chain hardening, and secret scanning: pre-deployment audit checklists, secure authentication (hashing, sessions, JWT, OAuth, passkeys), API hardening (rate limiting, CORS, throttling), npm, pnpm and bun install-time cooldown with a sandboxed bypass scan, and local Gitleaks scans for private repositories.",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": {
         "name": "Joe Amditis",
         "email": "jamditis@gmail.com"

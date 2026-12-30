@@ -123,7 +123,7 @@ test('published package versions stay aligned with the marketplace', () => {
   const marketplace = JSON.parse(
     readFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'),
   );
-  assert.equal(marketplace.version, '2.10.1', 'marketplace version');
+  assert.equal(marketplace.version, '2.10.2', 'marketplace version');
   const expected = new Map([
     ['autocontext', '1.2.0'],
     ['dev-toolkit', '2.3.1'],
@@ -134,7 +134,7 @@ test('published package versions stay aligned with the marketplace', () => {
     ['pdf-playground', '1.4.0'],
     ['project-templates-toolkit', '1.2.0'],
     ['research-toolkit', '1.2.0'],
-    ['security-toolkit', '1.4.0'],
+    ['security-toolkit', '1.4.1'],
     ['superjawn', '2.2.0'],
     ['video-toolkit', '1.1.1'],
     ['web-design-picker', '1.0.2'],

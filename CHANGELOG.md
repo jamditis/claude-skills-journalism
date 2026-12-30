@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removed, so check those posts by hand.
 - **okf-wiki 0.9.1:** the example wiki has the current description of
   `template-selector`.
+- **security-toolkit 1.4.1:** `secure-auth` keeps password storage, password policy,
+  sessions, password reset, breach lessons, and the checklist in `SKILL.md`. The JWT,
+  passkey, OAuth, and MFA recipes move unchanged to `references/`, so a password login
+  loads about half as much text.
 - **Hooks:** the checklist hook reads the full lines around an edit, so a change to only
   the text of a link or an `alt` value now gets its reminder. `source-diversity-check`
   also runs on articles without quotation marks. `pre-commit-review` asks when a safety
