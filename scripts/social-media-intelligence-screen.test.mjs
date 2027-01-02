@@ -53,4 +53,19 @@ test('the similar-text screen finds near copies and reports the posts that it sk
     sizes: [],
     message: '3 posts were too short to compare',
   });
+
+  // Short Thai, Lao, Burmese, and Khmer phrases with vowel/tone marks stay single
+  // tokens instead of splitting on combining marks into 6+ "words".
+  for (const phrase of ['ที่นี่ดีที่สุด', 'ທີ່ນີ້ດີທີ່ສຸດ', 'ဒီနေရာကောင်းပါ', 'ទីនេះល្អបំផុត']) {
+    assert.deepEqual(screen([phrase, phrase, phrase]), {
+      sizes: [],
+      message: '3 posts were too short to compare',
+    });
+  }
+
+  const thai = 'สภาเมืองจะตัดโครงการอาหารกลางวันโรงเรียนสัปดาห์หน้า';
+  assert.deepEqual(
+    screen([thai, `${thai}!`, `https://example.com/a${thai}`]),
+    { sizes: [3], message: '' },
+  );
 });
