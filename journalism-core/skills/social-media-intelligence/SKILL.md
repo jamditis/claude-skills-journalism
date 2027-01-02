@@ -121,6 +121,7 @@ This screen finds clusters of similar text from different accounts in a short wi
 ```python
 import re
 import sys
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 
@@ -132,7 +133,13 @@ def normalize(text: str) -> str:
     """Drop links, mentions, case, and punctuation so small edits still match."""
     # Stop at unspaced scripts, so text directly after a link stays
     text = re.sub(rf"https?://[^\s{UNSPACED}]+|@\w+", " ", text.lower())
-    return " ".join(re.sub(r"[^\w\s#]", " ", text).split())
+    # Keep combining marks so Thai, Lao, Burmese, and Khmer vowel marks stay attached
+    text = re.sub(
+        r"[^\w\s#]",
+        lambda match: match.group(0) if unicodedata.category(match.group(0)).startswith("M") else " ",
+        text,
+    )
+    return " ".join(text.split())
 
 
 def similar_text_clusters(posts, window=timedelta(minutes=30), similarity=0.9,
